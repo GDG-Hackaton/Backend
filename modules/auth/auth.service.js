@@ -1,46 +1,183 @@
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import User from "./auth.model.js";
-import { JWT_SECRET, JWT_EXPIRES_IN } from "../../config/env.js";
+// server/modules/auth/auth.service.js
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import User from './auth.model.js';
+import { env } from '../../config/env.js';
 
-export const generateToken = (payload) => {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-};
+export const register = async (payload) => {
+  const { name, email, phone, password } = payload;
 
-export const register = async ({ name, email, password }) => {
-  const existingUser = await User.findOne({ email });
+  // Check if user exists
+  const existingUser = await User.findOne({
+    $or: [
+      { email: email?.toLowerCase() },
+      { phone: phone || null }
+    ].filter(Boolean)
+  });
+
   if (existingUser) {
-    const error = new Error("Email already in use");
-    error.statusCode = 400;
-    throw error;
+    const field = existingUser.email === email ? 'email' : 'phone';
+    throw new Error(`${field} already registered`);
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const user = await User.create({ name, email, password: hashedPassword });
+  // Hash password
+  const hashedPassword = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
+
+  // Create user
+  const user = await User.create({
+    name,
+    email: email.toLowerCase(),
+    phone,
+    password: hashedPassword,
+    authProvider: 'email',
+  });
+
+  // Generate tokens
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRE }
+  );
+
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    env.JWT_REFRESH_SECRET,
+    { expiresIn: env.JWT_REFRESH_EXPIRE }
+  );
+
+  // Save refresh token
+  user.refreshTokens.push({
+    token: refreshToken,
+    device: 'web',
+  });
+  await user.save();
 
   return {
-    user,
-    token: generateToken({ id: user.id, role: user.role }),
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+    token,
+    refreshToken,
   };
 };
 
-export const login = async ({ email, password }) => {
-  const user = await User.findOne({ email });
+export const login = async (payload) => {
+  const { email, password } = payload;
+
+  // Find user
+  const user = await User.findOne({
+    $or: [
+      { email: email.toLowerCase() },
+      { phone: email } // Allow login with phone
+    ]
+  }).select('+password');
+
   if (!user) {
-    const error = new Error("Invalid credentials");
-    error.statusCode = 401;
-    throw error;
+    throw new Error('Invalid credentials');
   }
 
-  const matched = await bcrypt.compare(password, user.password);
-  if (!matched) {
-    const error = new Error("Invalid credentials");
-    error.statusCode = 401;
-    throw error;
+  // Check password
+  const isValid = await bcrypt.compare(password, user.password);
+  if (!isValid) {
+    throw new Error('Invalid credentials');
   }
+
+  // Check account status
+  if (user.status !== 'active') {
+    throw new Error('Account is not active');
+  }
+
+  // Update last login
+  user.lastLogin = new Date();
+  await user.save();
+
+  // Generate tokens
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRE }
+  );
+
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    env.JWT_REFRESH_SECRET,
+    { expiresIn: env.JWT_REFRESH_EXPIRE }
+  );
 
   return {
-    user,
-    token: generateToken({ id: user.id, role: user.role }),
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+    token,
+    refreshToken,
   };
+};
+
+export const logout = async (userId, refreshToken) => {
+  await User.findByIdAndUpdate(userId, {
+    $pull: { refreshTokens: { token: refreshToken } }
+  });
+};
+
+export const refreshToken = async (token) => {
+  try {
+    const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const newToken = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRE }
+    );
+
+    return { token: newToken };
+  } catch (error) {
+    throw new Error('Invalid refresh token');
+  }
+};
+
+export const sendResetLink = async (email) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    // Don't reveal if user exists
+    return;
+  }
+
+  const resetToken = crypto.randomBytes(32).toString('hex');
+  user.resetPasswordToken = resetToken;
+  user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  await user.save();
+
+  // Send email with reset link
+  // TODO: Implement email sending
+};
+
+export const resetPassword = async (payload) => {
+  const { token, password } = payload;
+
+  const user = await User.findOne({
+    resetPasswordToken: token,
+    resetPasswordExpires: { $gt: new Date() },
+  });
+
+  if (!user) {
+    throw new Error('Invalid or expired token');
+  }
+
+  user.password = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
 };

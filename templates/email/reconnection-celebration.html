@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Source Sans Pro', -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #2C2825;
+      background: #FDFBF7;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      background: linear-gradient(135deg, #5B8C6F 0%, #7AA88C 100%);
+      padding: 45px 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 600;
+      font-family: Georgia, serif;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .celebration-box {
+      background: linear-gradient(135deg, #FDFBF7 0%, #F5F0E8 100%);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      margin: 20px 0;
+      border: 3px dashed #5B8C6F;
+    }
+    .story-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-style: italic;
+      border-left: 4px solid #5B8C6F;
+    }
+    .button {
+      display: inline-block;
+      padding: 16px 36px;
+      background: #5B8C6F;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      margin: 20px 0;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .button:hover {
+      background: #4A7C5F;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      background: #FDFBF7;
+      color: #8B8580;
+      font-size: 13px;
+      border-top: 1px solid #E8E3D9;
+    }
+    .emoji {
+      font-size: 64px;
+      margin-bottom: 15px;
+    }
+    .confetti {
+      font-size: 24px;
+      letter-spacing: 10px;
+    }
+  </style>
+</head>
+<body style="padding: 20px;">
+  <div class="container">
+    <div class="header">
+      <div class="emoji">🎉</div>
+      <div class="confetti">✨ 🎊 ✨</div>
+      <h1>{{#if amharic}}እንኳን ደስ አለዎት!{{else}}Congratulations!{{/if}}</h1>
+      <p style="margin: 10px 0 0; opacity: 0.95;">
+        {{#if amharic}}እንደገና ተገናኝተዋል!{{else}}You've Reconnected!{{/if}}
+      </p>
+    </div>
+    
+    <div class="content">
+      <div class="celebration-box">
+        <p style="font-size: 20px; margin: 0 0 10px;">
+          {{#if amharic}}
+          ✨ {{name}} እና የሚፈልጉት ሰው ተገናኝተዋል! ✨
+          {{else}}
+          ✨ {{name}} and who you were looking for have reunited! ✨
+          {{/if}}
+        </p>
+        <p style="margin: 0; color: #5B8C6F;">
+          "{{postTitle}}"
+        </p>
+      </div>
+      
+      {{#if successStory}}
+      <div class="story-box">
+        <p style="margin: 0;">💬 "{{successStory}}"</p>
+      </div>
+      {{/if}}
+      
+      <p>
+        {{#if amharic}}
+        ታሪክዎ ሌሎችን ያነሳሳል! እባክዎ የስኬት ታሪክዎን በማካፈል ሌሎች ተስፋ እንዲያገኙ ያድርጉ።
+        {{else}}
+        Your story inspires others! Please share your success story to give hope to others who are still searching.
+        {{/if}}
+      </p>
+      
+      <div style="text-align: center;">
+        <a href="{{shareStoryUrl}}" class="button">
+          {{#if amharic}}📖 ታሪክዎን ያካፍሉ{{else}}📖 Share Your Story{{/if}}
+        </a>
+      </div>
+      
+      <p style="margin-top: 30px;">
+        {{#if amharic}}
+        ወይም <a href="{{frontendUrl}}/wanted/stories" style="color: #5B8C6F;">የሌሎችን የስኬት ታሪኮች ይመልከቱ</a>
+        {{else}}
+        Or <a href="{{frontendUrl}}/wanted/stories" style="color: #5B8C6F;">see other success stories</a>
+        {{/if}}
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ • ሰዎችን በጋራ ትዝታዎች እንደገና ማገናኘት
+        {{else}}
+        Falagiye • Reconnecting people through shared memories
+        {{/if}}
+      </p>
+      <p style="margin-top: 20px; opacity: 0.6;">
+        © {{year}} {{appName}}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,26 +1,55 @@
-import mongoose from "mongoose";
-import logger from "../utils/logger.js";
-import { MONGODB_URI } from "./env.js";
+import mongoose from 'mongoose';
+import { env } from './env.js';
+import logger from '../utils/logger.js';
+
+let listenersBound = false;
+
+const bindConnectionEvents = () => {
+  if (listenersBound) {
+    return;
+  }
+
+  mongoose.connection.on('error', (error) => {
+    logger.error('MongoDB connection error', { error: error.message, stack: error.stack });
+  });
+
+  mongoose.connection.on('disconnected', () => {
+    logger.warn('MongoDB disconnected');
+  });
+
+  mongoose.connection.on('reconnected', () => {
+    logger.info('MongoDB reconnected');
+  });
+
+  listenersBound = true;
+};
 
 export const connectDB = async () => {
   try {
-    mongoose.set("strictQuery", false);
+    if (mongoose.connection.readyState === 1) {
+      return mongoose.connection;
+    }
 
-    const conn = await mongoose.connect(MONGODB_URI, {
-      maxPoolSize: 20,
-      minPoolSize: 5,
-      serverSelectionTimeoutMS: 6000,
-      socketTimeoutMS: 50000,
-      connectTimeoutMS: 10000,
-      autoIndex: false,
-    });
+    const options = {
+      autoIndex: env.NODE_ENV !== 'production',
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      family: 4,
+    };
 
-    logger.info(`MongoDB connected: ${conn.connection.host}`);
-    return conn;
+    await mongoose.connect(env.MONGODB_URI, options);
+    bindConnectionEvents();
+
+    return mongoose.connection;
   } catch (error) {
-    logger.error("MongoDB connection error", error);
+    logger.error('Failed to connect to MongoDB', { error: error.message, stack: error.stack });
     throw error;
   }
 };
 
-export default connectDB;
+export const disconnectDB = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+};

@@ -1,0 +1,28 @@
+// server/templates/email/claim-rejected.txt
+{{#if amharic}}
+ሰላም {{claimantName}}፣
+
+ስለ "{{postTitle}}" ያቀረቡት የይገባኛል ጥያቄ በሚያሳዝን ሁኔታ አልጸደቀም።
+
+ይህ በተለያዩ ምክንያቶች ሊሆን ይችላል። ነገር ግን ተስፋ አይቁረጡ!
+
+ሌሎች ልጥፎችን ማሰስ ወይም የራስዎን ልጥፍ መፍጠር ይችላሉ፡
+{{browseUrl}}
+
+ማንኛውም ጥያቄ ካለዎት {{supportEmail}} ያግኙን።
+
+- ፈላጊዬ ቡድን
+{{else}}
+Hello {{claimantName}},
+
+Unfortunately, your claim for "{{postTitle}}" was not approved.
+
+This could be for various reasons. But don't lose hope!
+
+You can browse other posts or create your own post:
+{{browseUrl}}
+
+If you have any questions, contact us at {{supportEmail}}.
+
+- The Falagiye Team
+{{/if}}

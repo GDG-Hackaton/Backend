@@ -1,31 +1,57 @@
-import http from "http";
-import app from "./app.js";
-import connectDB from "./config/db.js";
-import logger from "./utils/logger.js";
-import { PORT, NODE_ENV } from "./config/env.js";
+import app from './app.js';
+import logger from './utils/logger.js';
 
-const server = http.createServer(app);
+let shutdownPromise = null;
 
-const startServer = async () => {
-  await connectDB();
+const shutdown = async (signal, exitCode = 0) => {
+  if (shutdownPromise) {
+    return shutdownPromise;
+  }
 
-  server.listen(PORT, () => {
-    logger.info(`Server running in ${NODE_ENV} mode on port ${PORT}`);
-  });
+  shutdownPromise = (async () => {
+    try {
+      logger.info(`${signal} received`);
+      await app.stop();
+      process.exit(exitCode);
+    } catch (error) {
+      logger.error('Graceful shutdown failed', {
+        error: error.message,
+        stack: error.stack,
+      });
+      process.exit(1);
+    }
+  })();
+
+  return shutdownPromise;
 };
 
-startServer().catch((error) => {
-  logger.error("Server startup failed", error);
-  process.exit(1);
-});
+const start = async () => {
+  try {
+    await app.start();
+  } catch (error) {
+    logger.error('Server startup failed', { error: error.message, stack: error.stack });
+    process.exit(1);
+  }
+};
 
-process.on("unhandledRejection", (reason) => {
-  logger.error("Unhandled Rejection", reason);
-});
+start();
 
-process.on("SIGTERM", () => {
-  logger.info("SIGTERM received, closing server");
-  server.close(() => {
-    logger.info("HTTP server closed");
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled rejection', {
+    reason: reason instanceof Error ? reason.message : String(reason),
+    stack: reason instanceof Error ? reason.stack : undefined,
   });
+});
+
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught exception', { error: error.message, stack: error.stack });
+  void shutdown('uncaughtException', 1);
+});
+
+process.on('SIGTERM', () => {
+  void shutdown('SIGTERM');
+});
+
+process.on('SIGINT', () => {
+  void shutdown('SIGINT');
 });

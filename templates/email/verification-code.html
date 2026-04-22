@@ -1,0 +1,120 @@
+<!-- server/templates/email/verification-code.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Source Sans Pro', -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #2C2825;
+      background: #FDFBF7;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      background: linear-gradient(135deg, #D4A54A 0%, #E5C07A 100%);
+      padding: 35px 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      font-family: Georgia, serif;
+    }
+    .content {
+      padding: 40px 30px;
+      text-align: center;
+    }
+    .code {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: #D4A54A;
+      background: #FDFBF7;
+      padding: 20px 30px;
+      border-radius: 16px;
+      margin: 30px 0;
+      border: 2px dashed #D4A54A;
+      font-family: monospace;
+    }
+    .timer {
+      color: #8B8580;
+      font-size: 14px;
+      margin-top: -15px;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      background: #FDFBF7;
+      color: #8B8580;
+      font-size: 13px;
+      border-top: 1px solid #E8E3D9;
+    }
+    .emoji {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body style="padding: 20px;">
+  <div class="container">
+    <div class="header">
+      <div class="emoji">🔐</div>
+      <h1>{{#if amharic}}የማረጋገጫ ኮድ{{else}}Verification Code{{/if}}</h1>
+    </div>
+    
+    <div class="content">
+      <p>
+        {{#if amharic}}
+        የማረጋገጫ ኮድዎ ይኸውና፡
+        {{else}}
+        Your verification code is:
+        {{/if}}
+      </p>
+      
+      <div class="code">{{code}}</div>
+      
+      <p class="timer">
+        {{#if amharic}}
+        ⏰ ይህ ኮድ በ10 ደቂቃ ውስጥ ያበቃል
+        {{else}}
+        ⏰ This code will expire in 10 minutes
+        {{/if}}
+      </p>
+      
+      <p style="margin-top: 30px; color: #8B8580; font-size: 14px;">
+        {{#if amharic}}
+        ይህን ኮድ ካልጠየቁት ችላ ይበሉት።
+        {{else}}
+        If you didn't request this code, please ignore this email.
+        {{/if}}
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ • ሰዎችን በጋራ ትዝታዎች እንደገና ማገናኘት
+        {{else}}
+        Falagiye • Reconnecting people through shared memories
+        {{/if}}
+      </p>
+      <p style="margin-top: 20px; opacity: 0.6;">
+        © {{year}} {{appName}}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

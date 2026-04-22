@@ -1,0 +1,144 @@
+<!-- server/templates/email/claim-approved.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Source Sans Pro', -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #2C2825;
+      background: #FDFBF7;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      background: linear-gradient(135deg, #5B8C6F 0%, #7AA88C 100%);
+      padding: 40px 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      font-family: Georgia, serif;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .celebration-box {
+      background: linear-gradient(135deg, #FDFBF7 0%, #F5F0E8 100%);
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      margin: 20px 0;
+      border: 2px dashed #5B8C6F;
+    }
+    .button {
+      display: inline-block;
+      padding: 16px 36px;
+      background: #5B8C6F;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      margin: 20px 0;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .button:hover {
+      background: #4A7C5F;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      background: #FDFBF7;
+      color: #8B8580;
+      font-size: 13px;
+      border-top: 1px solid #E8E3D9;
+    }
+    .emoji {
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body style="padding: 20px;">
+  <div class="container">
+    <div class="header">
+      <div class="emoji">🎉</div>
+      <h1>{{#if amharic}}የምስራች! ጥያቄዎ ጸድቋል!{{else}}Good News! Claim Approved!{{/if}}</h1>
+    </div>
+    
+    <div class="content">
+      <p style="font-size: 18px; margin-bottom: 20px;">
+        {{#if amharic}}
+        ሰላም {{claimantName}}፣
+        {{else}}
+        Hello {{claimantName}},
+        {{/if}}
+      </p>
+      
+      <div class="celebration-box">
+        <p style="font-size: 20px; margin: 0 0 10px;">
+          {{#if amharic}}
+          ✨ የሚፈልጉት ሰው አገኘዎታል! ✨
+          {{else}}
+          ✨ You found who you were looking for! ✨
+          {{/if}}
+        </p>
+        <p style="margin: 0; color: #5B8C6F;">
+          "{{postTitle}}"
+        </p>
+      </div>
+      
+      <p>
+        {{#if amharic}}
+        የይገባኛል ጥያቄዎ ጸድቋል! አሁን መወያየት መጀመር ይችላሉ።
+        {{else}}
+        Your claim has been approved! You can now start chatting.
+        {{/if}}
+      </p>
+      
+      <div style="text-align: center;">
+        <a href="{{chatUrl}}" class="button">
+          {{#if amharic}}💬 ቻት ይጀምሩ{{else}}💬 Start Chatting{{/if}}
+        </a>
+      </div>
+      
+      <p style="font-size: 14px; color: #8B8580; margin-top: 30px;">
+        {{#if amharic}}
+        ወይም ይህን ሊንክ ይቅዱ፡<br>
+        <a href="{{chatUrl}}" style="color: #5B8C6F;">{{chatUrl}}</a>
+        {{else}}
+        Or copy this link:<br>
+        <a href="{{chatUrl}}" style="color: #5B8C6F;">{{chatUrl}}</a>
+        {{/if}}
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ • ሰዎችን በጋራ ትዝታዎች እንደገና ማገናኘት
+        {{else}}
+        Falagiye • Reconnecting people through shared memories
+        {{/if}}
+      </p>
+      <p style="margin-top: 20px; opacity: 0.6;">
+        © {{year}} {{appName}}
+      </p>
+    </div>
+  </div>
+</body>
+</html>
