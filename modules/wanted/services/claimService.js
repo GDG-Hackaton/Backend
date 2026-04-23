@@ -32,111 +32,56 @@ class ClaimService {
     });
   }
 
-  async submitClaim(postId, userId, claimData, preferredLanguage = 'en') {
-    if (!postId || !userId) {
-      throw new Error('INVALID_CLAIM_REQUEST');
-    }
-
-    if (!claimData || !Array.isArray(claimData.answers) || claimData.answers.length === 0) {
-      throw new Error('INVALID_CLAIM_REQUEST');
-    }
-
-    const post = await WantedPost.findById(postId);
-
-    if (!post) {
-      throw new Error('POST_NOT_FOUND');
-    }
-
-    if (post.status !== 'active') {
-      throw new Error(post.status === 'expired' ? 'POST_EXPIRED' : 'POST_ALREADY_CLAIMED');
-    }
-
-    if (post.poster.toString() === userId.toString()) {
-      throw new Error('CANNOT_CLAIM_OWN_POST');
-    }
-
-    const canSubmit = await Claim.canSubmitClaim(postId, userId);
-
-    if (!canSubmit) {
-      throw new Error('MAX_ATTEMPTS_EXCEEDED');
-    }
-
-    const profile = await WantedProfile.findOne({ userId });
-
-    if (!profile) {
-      throw new Error('PROFILE_NOT_FOUND');
-    }
-
-    const verificationResults = await this.verifyAnswers(post.secretQuestions, claimData.answers);
-    const attemptNumber =
-      (await Claim.countDocuments({
-        post: postId,
-        claimant: userId,
-      })) + 1;
-
-    const claim = await Claim.create({
-      post: postId,
-      claimant: userId,
-      claimantProfile: profile._id,
-      answers: claimData.answers,
-      messageToPoster: claimData.messageToPoster,
-      claimedPersonIndex: claimData.claimedPersonIndex,
-      attemptNumber,
-    });
-
-    if (post.isGroupPost && claimData.claimedPersonIndex !== undefined) {
-      const personIndex = claimData.claimedPersonIndex;
-
-      if (post.soughtPeople[personIndex] && !post.soughtPeople[personIndex].claimedBy) {
-        post.soughtPeople[personIndex].claimedBy = userId;
-        await post.save();
-      }
-    }
-
-    await this.notifyPosterAboutClaim(post, claim, profile, preferredLanguage);
-
-    await redis.setex(`wanted:claim:${claim._id}`, 3600, JSON.stringify(claim));
-
-    return {
-      claim,
-      verificationResults,
-      attemptNumber,
-    };
+async submitClaim(postId, userId, claimData) {
+  // Get post
+  const post = await WantedPost.findById(postId);
+  if (!post) {
+    throw new Error('POST_NOT_FOUND');
   }
-
-  async verifyAnswers(secretQuestions, providedAnswers) {
-    const results = [];
-
-    for (const provided of providedAnswers) {
-      const question = secretQuestions[provided.questionIndex];
-
-      if (!question) {
-        results.push({
-          questionIndex: provided.questionIndex,
-          correct: false,
-          reason: 'Invalid question index',
-        });
-        continue;
-      }
-
-      const isCorrect = await bcrypt.compare(
-        provided.answer.toLowerCase().trim(),
-        question.answerHash,
-      );
-
-      results.push({
-        questionIndex: provided.questionIndex,
-        correct: isCorrect,
-      });
-    }
-
-    return {
-      results,
-      totalCorrect: results.filter((entry) => entry.correct).length,
-      totalQuestions: secretQuestions.length,
-      passed: results.every((entry) => entry.correct),
-    };
+  
+  // Check post status
+  if (post.status !== 'active') {
+    throw new Error(post.status === 'expired' ? 'POST_EXPIRED' : 'POST_ALREADY_CLAIMED');
   }
+  
+  // Check if user is the poster
+  if (post.poster.toString() === userId.toString()) {
+    throw new Error('CANNOT_CLAIM_OWN_POST');
+  }
+  
+  // Check attempt limit
+  const canSubmit = await Claim.canSubmitClaim(postId, userId);
+  if (!canSubmit) {
+    throw new Error('MAX_ATTEMPTS_EXCEEDED');
+  }
+  
+  // Get claimant profile
+  const profile = await WantedProfile.findOne({ userId });
+  if (!profile) {
+    throw new Error('PROFILE_NOT_FOUND');
+  }
+  
+  // Get attempt number
+  const attemptNumber = await Claim.countDocuments({
+    post: postId,
+    claimant: userId,
+  }) + 1;
+  
+  // ✅ Create claim with just message
+  const claim = await Claim.create({
+    post: postId,
+    claimant: userId,
+    claimantProfile: profile._id,
+    messageToPoster: claimData.messageToPoster,
+    claimedPersonIndex: claimData.claimedPersonIndex,
+    attemptNumber,
+  });
+  
+  // Notify poster
+  await this.notifyPosterAboutClaim(post, claim, profile);
+  
+  return { claim, attemptNumber };
+}
 
   async notifyPosterAboutClaim(post, claim, claimantProfile, language = 'en') {
     try {

@@ -1,4 +1,3 @@
-// server/scripts/cleanCloudRedis.js
 import Redis from 'ioredis';
 import 'dotenv/config';
 import path from 'path';
@@ -35,7 +34,6 @@ const cleanCloudRedis = async () => {
       console.log('Sample:', allWantedKeys.slice(0, 5));
     }
 
-    // Optional: Clear everything (careful!)
     const readline = await import('readline');
     const rl = readline.createInterface({
       input: process.stdin,

@@ -1,4 +1,3 @@
-// server/modules/wanted/socket/chatHandler.js
 import { ChatRoom } from '../models/ChatRoom.js';
 import { Message } from '../models/Message.js';
 import { WantedProfile } from '../models/WantedProfile.js';
@@ -10,14 +9,12 @@ import { getMessage } from '../utils/messages.js';
 class ChatHandler {
   constructor(io) {
     this.io = io;
-    this.userSockets = new Map(); // userId -> Set of socket IDs
-    this.socketUsers = new Map(); // socketId -> userId
-    this.typingTimeouts = new Map(); // roomId:userId -> timeout
+    this.userSockets = new Map(); 
+    this.socketUsers = new Map(); 
+    this.typingTimeouts = new Map();
   }
 
-  /**
-   * Initialize Socket.io with authentication
-   */
+
   initialize() {
     this.io.use(async (socket, next) => {
       try {
@@ -79,6 +76,36 @@ class ChatHandler {
     socket.on('disconnect', () => this.handleDisconnect(socket));
   }
 
+
+
+ 
+//  notify poster when a new claim is received
+
+async handleNewClaim(claim) {
+  try {
+    const post = await WantedPost.findById(claim.post);
+    if (!post) return;
+
+    const posterId = post.poster.toString();
+    const posterSockets = this.userSockets.get(posterId);
+    
+    if (posterSockets && posterSockets.size > 0) {
+      const claimantProfile = await WantedProfile.findById(claim.claimantProfile);
+      
+      posterSockets.forEach(socketId => {
+        this.io.to(socketId).emit('new-claim', {
+          claimId: claim._id,
+          postId: post._id,
+          claimantName: claimantProfile?.realName || 'Someone',
+          message: claim.messageToPoster,
+          timestamp: new Date(),
+        });
+      });
+    }
+  } catch (error) {
+    console.error('Failed to send claim notification:', error);
+  }
+}
   /**
    * Join all user's chat rooms
    */
@@ -448,7 +475,7 @@ class ChatHandler {
 
     return `
       <div style="font-family: 'Source Sans Pro', Arial, sans-serif;">
-        <h2 style="color: #2C2825;">New Message in Your Falagiye Chat</h2>
+        <h2 style="color: #2C2825;">New Message in Your Reunite Chat</h2>
         <p style="color: #8B8580;">You have a new message:</p>
         <div style="background: #F5F0E8; padding: 15px; border-radius: 10px; margin: 15px 0;">
           <p style="color: #2C2825;">${preview}${message.content.length > 100 ? '...' : ''}</p>
@@ -457,7 +484,7 @@ class ChatHandler {
           Open Chat
         </a>
         <p style="color: #8B8580; font-size: 12px; margin-top: 20px;">
-          - The Falagiye Team
+          - The Reunite Team
         </p>
       </div>
     `;

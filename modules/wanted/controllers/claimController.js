@@ -5,32 +5,66 @@ import channelService from '../../../telegram/wanted/services/channelService.js'
 import logger from '../../../utils/logger.js';
 
 class ClaimController {
-  async submitClaim(req, res) {
-    try {
-      const { id: postId } = req.params;
-      const userId = req.user.id;
-      const preferredLanguage = req.preferredLanguage || 'en';
-      const validatedData = createClaimSchema(preferredLanguage).parse(req.body);
+async submitClaim(req, res) {
+  try {
+    const { id: postId } = req.params;
+    const userId = req.user.id;
+    const { messageToPoster, claimedPersonIndex } = req.body;
+    const preferredLanguage = req.preferredLanguage || 'en';
 
-      const result = await claimService.submitClaim(
-        postId,
-        userId,
-        validatedData,
-        preferredLanguage,
-      );
+    console.log('📥 Claim submission:', { postId, userId, messageToPoster, claimedPersonIndex });
 
-      return res.status(201).json({
-        success: true,
-        message: getMessage('success', 'claim_submitted', preferredLanguage),
-        data: {
-          claim: result.claim,
-          attemptNumber: result.attemptNumber,
-        },
+    // Validate message exists
+    if (!messageToPoster || messageToPoster.trim().length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: preferredLanguage === 'am'
+          ? 'መልእክት ቢያንስ 10 ቁምፊዎች መሆን አለበት'
+          : 'Message must be at least 10 characters',
       });
-    } catch (error) {
-      return this.handleError(error, res, req.preferredLanguage || 'en');
     }
+
+    const result = await claimService.submitClaim(
+      postId,
+      userId,
+      { messageToPoster: messageToPoster.trim(), claimedPersonIndex },
+      preferredLanguage
+    );
+  const chatHandler = (await import('../../socket/chatHandler.js')).default;
+    chatHandler.handleNewClaim(result.claim);
+    
+    res.status(201).json({
+      success: true,
+      message: preferredLanguage === 'am'
+        ? 'ጥያቄዎ በተሳካ ሁኔታ ቀርቧል'
+        : 'Claim submitted successfully',
+      data: {
+        claim: result.claim,
+        attemptNumber: result.attemptNumber,
+      },
+    });
+  } catch (error) {
+    console.error('Submit claim error:', error);
+    
+    if (error.message === 'POST_NOT_FOUND') {
+      return res.status(404).json({ success: false, message: 'Post not found' });
+    }
+    if (error.message === 'POST_EXPIRED') {
+      return res.status(400).json({ success: false, message: 'Post has expired' });
+    }
+    if (error.message === 'CANNOT_CLAIM_OWN_POST') {
+      return res.status(400).json({ success: false, message: 'Cannot claim your own post' });
+    }
+    if (error.message === 'MAX_ATTEMPTS_EXCEEDED') {
+      return res.status(400).json({ success: false, message: 'Maximum claim attempts exceeded' });
+    }
+    
+    res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to submit claim',
+    });
   }
+}
 
   async getPendingClaims(req, res) {
     try {

@@ -43,17 +43,6 @@ export const createPostSchema = (lang = 'en') => z.object({
     description: z.string().optional(),
   })).max(5).optional(),
   
-  secretQuestions: z.array(z.object({
-    question: z.object({
-      en: z.string().min(1),
-      am: z.string().min(1),
-    }),
-    answer: z.string().min(1),
-    hint: z.object({
-      en: z.string().optional(),
-      am: z.string().optional(),
-    }).optional(),
-  })).min(2).max(3),
 });
 
 // Update Post Schema

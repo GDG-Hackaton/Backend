@@ -14,7 +14,7 @@ class SuccessStoryController {
 
   /**
    * Get success stories
-   * @route GET /api/falagiye/stories
+   * @route GET /api/wanted/stories
    */
   async getStories(req, res) {
     try {
@@ -75,7 +75,7 @@ class SuccessStoryController {
 
   /**
    * Like a success story
-   * @route POST /api/falagiye/stories/:postId/like
+   * @route POST /api/wanted/stories/:postId/like
    */
   async likeStory(req, res) {
     try {
@@ -133,7 +133,7 @@ class SuccessStoryController {
 
   /**
    * Share success story (for poster to publish their story)
-   * @route POST /api/falagiye/stories/share
+   * @route POST /api/wanted/stories/share
    */
   async shareStory(req, res) {
     try {
@@ -194,7 +194,7 @@ class SuccessStoryController {
 
   /**
    * Get featured success stories
-   * @route GET /api/falagiye/stories/featured
+   * @route GET /api/wanted/stories/featured
    */
   async getFeaturedStories(req, res) {
     try {
@@ -253,7 +253,7 @@ class SuccessStoryController {
 
   /**
    * Get impact statistics
-   * @route GET /api/falagiye/impact-stats
+   * @route GET /api/wanted/impact-stats
    */
   async getImpactStats(req, res) {
     try {

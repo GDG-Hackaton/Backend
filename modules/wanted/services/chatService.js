@@ -1,37 +1,40 @@
-import { ChatRoom, Message, WantedProfile } from '../index.js';
-import { redis } from '../../../config/redis.js';
-import { env } from '../../../config/env.js';
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs/promises';
-import sharp from 'sharp';
-import { Server } from 'socket.io';
-import jwt from 'jsonwebtoken';
-import emailService from '../../../services/emailService.js';
-import { getMessage } from '../utils/messages.js';
-import logger from '../../../utils/logger.js';
+import { ChatRoom, Message, WantedProfile } from "../index.js";
+import { redis } from "../../../config/redis.js";
+import { env } from "../../../config/env.js";
+import multer from "multer";
+import path from "path";
+import fs from "fs/promises";
+import sharp from "sharp";
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+import emailService from "../../../services/emailService.js";
+import { getMessage } from "../utils/messages.js";
+import logger from "../../../utils/logger.js";
 
 class ChatService {
   constructor() {
     this.io = null;
-    this.userSockets = new Map(); // userId -> socketId
+    this.userSockets = new Map(); 
     this.setupFileUpload();
   }
-  
+
   // Setup file upload with multer
   setupFileUpload() {
     const storage = multer.diskStorage({
       destination: async (req, file, cb) => {
-        const uploadDir = path.join(env.UPLOAD_PATH, 'chat');
+        const uploadDir = path.join(env.UPLOAD_PATH, "chat");
         await fs.mkdir(uploadDir, { recursive: true });
         cb(null, uploadDir);
       },
       filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+        cb(
+          null,
+          file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname),
+        );
       },
     });
-    
+
     this.upload = multer({
       storage,
       limits: {
@@ -42,21 +45,24 @@ class ChatService {
         if (allowedTypes.includes(file.mimetype)) {
           cb(null, true);
         } else {
-          cb(new Error('Invalid file type'), false);
+          cb(new Error("Invalid file type"), false);
         }
       },
     });
   }
-  
+
   // Initialize Socket.io
   initializeSocket(server) {
     this.io = new Server(server, {
       cors: {
         origin: env.CLIENT_URLS,
+        methods: ["GET", "POST"],
         credentials: true,
       },
+      allowEIO3: true,
+      transports: ["websocket", "polling"],
     });
-    
+
     // Authentication middleware
     this.io.use(async (socket, next) => {
       try {
@@ -65,123 +71,123 @@ class ChatService {
         socket.userId = userId;
         next();
       } catch (error) {
-        next(new Error('Authentication failed'));
+        next(new Error("Authentication failed"));
       }
     });
-    
-    this.io.on('connection', (socket) => {
+
+    this.io.on("connection", (socket) => {
       this.handleConnection(socket);
     });
-    
-    console.log('✅ Socket.io initialized for Falagiye Chat');
+
+    console.log("✅ Socket.io initialized for Falagiye Chat");
   }
-  
+
   // Verify JWT token
   async verifyToken(token) {
     // Implement JWT verification
     const decoded = jwt.verify(token, env.JWT_SECRET);
     return decoded.id;
   }
-  
+
   // Handle socket connection
   handleConnection(socket) {
     const userId = socket.userId;
-    
+
     // Store socket mapping
     this.userSockets.set(userId.toString(), socket.id);
-    
+
     console.log(`👤 User ${userId} connected to chat`);
-    
+
     // Join user's chat rooms
     this.joinUserChatRooms(socket, userId);
-    
+
     // Handle events
-    socket.on('join-room', (roomId) => this.handleJoinRoom(socket, roomId));
-    socket.on('leave-room', (roomId) => this.handleLeaveRoom(socket, roomId));
-    socket.on('send-message', (data) => this.handleSendMessage(socket, data));
-    socket.on('mark-read', (data) => this.handleMarkRead(socket, data));
-    socket.on('typing', (data) => this.handleTyping(socket, data));
-    socket.on('disconnect', () => this.handleDisconnect(socket));
+    socket.on("join-room", (roomId) => this.handleJoinRoom(socket, roomId));
+    socket.on("leave-room", (roomId) => this.handleLeaveRoom(socket, roomId));
+    socket.on("send-message", (data) => this.handleSendMessage(socket, data));
+    socket.on("mark-read", (data) => this.handleMarkRead(socket, data));
+    socket.on("typing", (data) => this.handleTyping(socket, data));
+    socket.on("disconnect", () => this.handleDisconnect(socket));
   }
-  
+
   // Join all user's chat rooms
   async joinUserChatRooms(socket, userId) {
     try {
       const chatRooms = await ChatRoom.find({
-        'participants.user': userId,
-        'participants.hasLeft': false,
+        "participants.user": userId,
+        "participants.hasLeft": false,
       });
-      
-      chatRooms.forEach(room => {
+
+      chatRooms.forEach((room) => {
         socket.join(`chat:${room._id}`);
       });
-      
+
       // Get unread counts
       const unreadCounts = {};
       for (const room of chatRooms) {
         unreadCounts[room._id] = await room.getUnreadCount(userId);
       }
-      
-      socket.emit('unread-counts', unreadCounts);
+
+      socket.emit("unread-counts", unreadCounts);
     } catch (error) {
-      console.error('Error joining chat rooms:', error);
+      console.error("Error joining chat rooms:", error);
     }
   }
-  
+
   // Handle joining a specific room
   async handleJoinRoom(socket, roomId) {
     try {
       const userId = socket.userId;
-      
+
       // Verify user is participant
       const chatRoom = await ChatRoom.findById(roomId);
       if (!chatRoom || !chatRoom.isParticipant(userId)) {
-        socket.emit('error', { message: 'Access denied' });
+        socket.emit("error", { message: "Access denied" });
         return;
       }
-      
+
       socket.join(`chat:${roomId}`);
-      
+
       // Send recent messages
       const messages = await Message.find({ chatRoom: roomId })
         .sort({ createdAt: -1 })
         .limit(50)
-        .populate('sender', 'realName displayName');
-      
-      socket.emit('room-joined', {
+        .populate("sender", "realName displayName");
+
+      socket.emit("room-joined", {
         roomId,
         messages: messages.reverse(),
       });
-      
+
       // Update participant's last read
       const participant = chatRoom.participants.find(
-        p => p.user.toString() === userId.toString()
+        (p) => p.user.toString() === userId.toString(),
       );
       if (participant) {
         participant.lastRead = new Date();
         await chatRoom.save();
       }
     } catch (error) {
-      console.error('Error joining room:', error);
-      socket.emit('error', { message: 'Failed to join room' });
+      console.error("Error joining room:", error);
+      socket.emit("error", { message: "Failed to join room" });
     }
   }
-  
+
   // Handle leaving room
   handleLeaveRoom(socket, roomId) {
     socket.leave(`chat:${roomId}`);
-    socket.emit('room-left', { roomId });
+    socket.emit("room-left", { roomId });
   }
 
-  async sendMessage(roomId, userId, { content, type = 'text', metadata = {} }) {
+  async sendMessage(roomId, userId, { content, type = "text", metadata = {} }) {
     const chatRoom = await ChatRoom.findById(roomId);
 
     if (!chatRoom || !chatRoom.isParticipant(userId)) {
-      throw new Error('ACCESS_DENIED');
+      throw new Error("ACCESS_DENIED");
     }
 
     if (new Date() > chatRoom.expiresAt) {
-      throw new Error('CHAT_EXPIRED');
+      throw new Error("CHAT_EXPIRED");
     }
 
     const message = await Message.create({
@@ -192,7 +198,7 @@ class ChatService {
       metadata,
     });
 
-    await message.populate('sender', 'realName displayName');
+    await message.populate("sender", "realName displayName");
 
     chatRoom.lastMessageAt = new Date();
     await chatRoom.save();
@@ -207,57 +213,78 @@ class ChatService {
       return;
     }
 
-    this.io.to(`chat:${message.chatRoom}`).emit('new-message', message);
+    this.io.to(`chat:${message.chatRoom}`).emit("new-message", message);
   }
-  
+
   // Handle sending message
   async handleSendMessage(socket, data) {
     try {
-      const { roomId, content, type = 'text', metadata = {} } = data;
+      const { roomId, content, type = "text", metadata = {} } = data;
       const userId = socket.userId;
-      const message = await this.sendMessage(roomId, userId, { content, type, metadata });
+      const message = await this.sendMessage(roomId, userId, {
+        content,
+        type,
+        metadata,
+      });
 
       this.broadcastMessage(message);
     } catch (error) {
-      socket.emit('error', {
-        message: error.message === 'CHAT_EXPIRED' ? 'Chat has expired' : 'Failed to send message',
+      socket.emit("error", {
+        message:
+          error.message === "CHAT_EXPIRED"
+            ? "Chat has expired"
+            : "Failed to send message",
       });
     }
   }
-  
+
   // Send notifications for new message
   async sendMessageNotifications(chatRoom, message, senderId) {
     try {
-      const offlineParticipants = chatRoom.participants.filter(p => {
+      const offlineParticipants = chatRoom.participants.filter((p) => {
         const socketId = this.userSockets.get(p.user.toString());
-        return !socketId && p.user.toString() !== senderId.toString() && !p.hasLeft;
+        return (
+          !socketId && p.user.toString() !== senderId.toString() && !p.hasLeft
+        );
       });
-      
+
       for (const participant of offlineParticipants) {
-        const profile = await WantedProfile.findById(participant.profile)
-          .populate('userId', 'email');
-        
-        if (profile?.userId?.email && profile.privacySettings.allowNotifications) {
+        const profile = await WantedProfile.findById(
+          participant.profile,
+        ).populate("userId", "email");
+
+        if (
+          profile?.userId?.email &&
+          profile.privacySettings.allowNotifications
+        ) {
           // Send email notification
-          const subject = getMessage('email', 'new_message_subject', profile.preferredLanguage);
-          
+          const subject = getMessage(
+            "email",
+            "new_message_subject",
+            profile.preferredLanguage,
+          );
+
           await emailService.sendEmail({
             to: profile.userId.email,
             subject,
-            html: this.generateNewMessageEmail(chatRoom, message, profile.preferredLanguage),
+            html: this.generateNewMessageEmail(
+              chatRoom,
+              message,
+              profile.preferredLanguage,
+            ),
           });
         }
       }
     } catch (error) {
-      console.error('Error sending message notifications:', error);
+      console.error("Error sending message notifications:", error);
     }
   }
-  
+
   // Generate new message email
   generateNewMessageEmail(chatRoom, message, language) {
     const chatUrl = `${env.CLIENT_URL}/wanted/chat/${chatRoom._id}`;
-    
-    if (language === 'am') {
+
+    if (language === "am") {
       return `
         <div dir="ltr" style="font-family: Arial, sans-serif;">
           <h2>በፈላጊዬ ቻት ውስጥ አዲስ መልእክት</h2>
@@ -268,7 +295,7 @@ class ChatService {
         </div>
       `;
     }
-    
+
     return `
       <div style="font-family: Arial, sans-serif;">
         <h2>New Message in Your Falagiye Chat</h2>
@@ -279,18 +306,18 @@ class ChatService {
       </div>
     `;
   }
-  
+
   // Handle marking messages as read
   async handleMarkRead(socket, data) {
     try {
       const { roomId, messageIds } = data;
       const userId = socket.userId;
-      
+
       // Update messages
       await Message.updateMany(
         {
           _id: { $in: messageIds },
-          'readBy.user': { $ne: userId },
+          "readBy.user": { $ne: userId },
         },
         {
           $push: {
@@ -299,160 +326,159 @@ class ChatService {
               readAt: new Date(),
             },
           },
-        }
+        },
       );
-      
+
       // Update participant's last read in chat room
       const chatRoom = await ChatRoom.findById(roomId);
       if (chatRoom) {
         const participant = chatRoom.participants.find(
-          p => p.user.toString() === userId.toString()
+          (p) => p.user.toString() === userId.toString(),
         );
         if (participant) {
           participant.lastRead = new Date();
           await chatRoom.save();
         }
       }
-      
+
       // Notify others that messages were read
-      socket.to(`chat:${roomId}`).emit('messages-read', {
+      socket.to(`chat:${roomId}`).emit("messages-read", {
         userId,
         messageIds,
       });
-      
     } catch (error) {
-      console.error('Error marking messages as read:', error);
+      console.error("Error marking messages as read:", error);
     }
   }
-  
+
   // Handle typing indicator
   handleTyping(socket, data) {
     const { roomId, isTyping } = data;
     const userId = socket.userId;
-    
-    socket.to(`chat:${roomId}`).emit('user-typing', {
+
+    socket.to(`chat:${roomId}`).emit("user-typing", {
       userId,
       isTyping,
     });
   }
-  
+
   // Handle disconnect
   handleDisconnect(socket) {
     const userId = socket.userId;
     this.userSockets.delete(userId.toString());
     console.log(`👤 User ${userId} disconnected from chat`);
   }
-  
+
   // Upload photo
   async uploadPhoto(file, userId) {
     // Optimize image
-    const optimizedPath = file.path.replace(/(\.[\w]+)$/, '-optimized$1');
-    
+    const optimizedPath = file.path.replace(/(\.[\w]+)$/, "-optimized$1");
+
     await sharp(file.path)
-      .resize(1920, 1920, { fit: 'inside', withoutEnlargement: true })
+      .resize(1920, 1920, { fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 85 })
       .toFile(optimizedPath);
-    
+
     // Replace original with optimized
     await fs.rename(optimizedPath, file.path);
-    
+
     // Return URL
     const url = `${env.API_URL}/uploads/chat/${file.filename}`;
-    
+
     // Get image dimensions
     const metadata = await sharp(file.path).metadata();
-    
+
     return {
       url,
       width: metadata.width,
       height: metadata.height,
     };
   }
-  
+
   // Get chat history
   async getChatHistory(roomId, userId, page = 1, limit = 50) {
     const chatRoom = await ChatRoom.findById(roomId);
     if (!chatRoom || !chatRoom.isParticipant(userId)) {
-      throw new Error('ACCESS_DENIED');
+      throw new Error("ACCESS_DENIED");
     }
-    
+
     const skip = (page - 1) * limit;
-    
+
     const messages = await Message.find({ chatRoom: roomId })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .populate('sender', 'realName displayName');
-    
+      .populate("sender", "realName displayName");
+
     return messages.reverse();
   }
-  
+
   // Get user's chat rooms
   async getUserChatRooms(userId) {
     const chatRooms = await ChatRoom.find({
-      'participants.user': userId,
-      'participants.hasLeft': false,
+      "participants.user": userId,
+      "participants.hasLeft": false,
     })
-      .populate('participants.profile', 'realName displayName')
+      .populate("participants.profile", "realName displayName")
       .populate({
-        path: 'claim',
+        path: "claim",
         populate: {
-          path: 'post',
-          select: 'memoryText city year',
+          path: "post",
+          select: "memoryText city year",
         },
       })
       .sort({ lastMessageAt: -1 });
-    
+
     // Get last message and unread count for each room
     const roomsWithDetails = await Promise.all(
       chatRooms.map(async (room) => {
         const lastMessage = await Message.findOne({ chatRoom: room._id })
           .sort({ createdAt: -1 })
-          .populate('sender', 'realName');
-        
+          .populate("sender", "realName");
+
         const unreadCount = await room.getUnreadCount(userId);
-        
+
         return {
           ...room.toObject(),
           lastMessage,
           unreadCount,
         };
-      })
+      }),
     );
-    
+
     return roomsWithDetails;
   }
-  
+
   // Leave chat room
   async leaveChatRoom(roomId, userId) {
     const chatRoom = await ChatRoom.findById(roomId);
     if (!chatRoom) {
-      throw new Error('CHAT_NOT_FOUND');
+      throw new Error("CHAT_NOT_FOUND");
     }
-    
+
     const participant = chatRoom.participants.find(
-      p => p.user.toString() === userId.toString()
+      (p) => p.user.toString() === userId.toString(),
     );
-    
+
     if (!participant) {
-      throw new Error('NOT_PARTICIPANT');
+      throw new Error("NOT_PARTICIPANT");
     }
-    
+
     participant.hasLeft = true;
     await chatRoom.save();
-    
+
     // Add system message
     const profile = await WantedProfile.findOne({ userId });
     await Message.create({
       chatRoom: roomId,
       sender: userId,
-      type: 'system',
-      content: `${profile?.realName || 'User'} has left the chat`,
+      type: "system",
+      content: `${profile?.realName || "User"} has left the chat`,
       metadata: {
-        systemAction: 'user_left',
+        systemAction: "user_left",
       },
     });
-    
+
     return true;
   }
 }

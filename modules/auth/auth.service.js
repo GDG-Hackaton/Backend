@@ -1,4 +1,3 @@
-// server/modules/auth/auth.service.js
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from './auth.model.js';
@@ -7,59 +6,46 @@ import { env } from '../../config/env.js';
 export const register = async (payload) => {
   const { name, email, phone, password } = payload;
 
-  // Check if user exists
-  const existingUser = await User.findOne({
-    $or: [
-      { email: email?.toLowerCase() },
-      { phone: phone || null }
-    ].filter(Boolean)
-  });
+  const checkConditions = [{ email: email.toLowerCase() }];
+  
+  if (phone && phone.trim() !== "") {
+    checkConditions.push({ phone: phone.trim() });
+  }
+
+  const existingUser = await User.findOne({ $or: checkConditions });
 
   if (existingUser) {
-    const field = existingUser.email === email ? 'email' : 'phone';
+    const field = existingUser.email === email.toLowerCase() ? 'email' : 'phone';
     throw new Error(`${field} already registered`);
   }
 
-  // Hash password
   const hashedPassword = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
 
-  // Create user
   const user = await User.create({
     name,
     email: email.toLowerCase(),
-    phone,
+    phone: (phone && phone.trim() !== "") ? phone.trim() : undefined,
     password: hashedPassword,
     authProvider: 'email',
   });
 
-  // Generate tokens
   const token = jwt.sign(
     { id: user._id, email: user.email, role: user.role },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRE }
+    { expiresIn: env.JWT_EXPIRE || '1h' } 
   );
 
   const refreshToken = jwt.sign(
     { id: user._id },
     env.JWT_REFRESH_SECRET,
-    { expiresIn: env.JWT_REFRESH_EXPIRE }
+    { expiresIn: env.JWT_REFRESH_EXPIRE || '7d' }
   );
 
-  // Save refresh token
-  user.refreshTokens.push({
-    token: refreshToken,
-    device: 'web',
-  });
+  // 5. Save refresh token & Profile
+  user.refreshTokens.push({ token: refreshToken, device: 'web' });
   await user.save();
-
   return {
-    user: {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      role: user.role,
-    },
+    user: { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role },
     token,
     refreshToken,
   };
@@ -99,13 +85,13 @@ export const login = async (payload) => {
   const token = jwt.sign(
     { id: user._id, email: user.email, role: user.role },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRE }
+    { expiresIn: env.JWT_EXPIRE || '1d'}
   );
 
   const refreshToken = jwt.sign(
     { id: user._id },
     env.JWT_REFRESH_SECRET,
-    { expiresIn: env.JWT_REFRESH_EXPIRE }
+    { expiresIn: env.JWT_REFRESH_EXPIRE || "7d"}
   );
 
   return {

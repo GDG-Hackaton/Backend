@@ -40,18 +40,6 @@ export const createProfileSchema = (lang = 'en') => z.object({
 });
 
 export const updateProfileSchema = (lang = 'en') => createProfileSchema(lang).partial();
-
-export const secretQuestionSchema = (lang = 'en') => z.object({
-  question: z.object({
-    en: z.string().min(1, getError('required_field', lang)),
-    am: z.string().min(1, getError('required_field', lang)),
-  }),
-  answer: z.string().min(1, getError('required_field', lang)),
-  hint: z.object({
-    en: z.string().optional(),
-    am: z.string().optional(),
-  }).optional(),
-});
 export const userIdParamSchema = z.object({
   userId: z.string().min(1),
 });

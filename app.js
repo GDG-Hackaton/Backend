@@ -250,6 +250,7 @@ class Application {
     try {
       chatService.initializeSocket(this.server);
       await emailService.initialize();
+      logger.info('Starting Telegram Bot initialization...');
       await initTelegramBot();
 
       if (env.isProduction) {
@@ -291,10 +292,16 @@ class Application {
       await this.initialize();
     }
 
+   logger.info('Attempting to start listener...');
     return new Promise((resolve, reject) => {
-      this.server.once('error', reject);
+      this.server.once('error', (err) => {
+    logger.error('Server failed to start', err); // Log the actual error
+    reject(err);
+  });
       this.server.listen(env.PORT, () => {
         this.server.removeListener('error', reject);
+        console.log(">>> DEBUG: Trying to listen on port:", env.PORT);
+
         logger.info('Falagiye server running', {
           port: env.PORT,
           environment: env.NODE_ENV,

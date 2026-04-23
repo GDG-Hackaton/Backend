@@ -91,22 +91,6 @@ const wantedPostSchema = new mongoose.Schema({
     ],
   },
   
-  // Secret Questions (answers hashed)
-  secretQuestions: [{
-    question: {
-      en: { type: String, required: true },
-      am: { type: String, required: true },
-    },
-    answerHash: {
-      type: String,
-      required: true,
-    },
-    hint: {
-      en: { type: String },
-      am: { type: String },
-    },
-  }],
-  
   // Group Post Configuration
   isGroupPost: {
     type: Boolean,

@@ -52,6 +52,13 @@ class ProfileController {
     try {
       const profile = req.wantedProfile;
 
+      if (!profile) {
+        return res.json({
+          success: true,
+          data: null,
+        });
+      }
+
       // Get additional stats
       const [activePosts, reconnectedPosts, pendingClaims] = await Promise.all([
         WantedPost.countDocuments({ poster: req.user.id, status: 'active' }),

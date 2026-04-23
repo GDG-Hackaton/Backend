@@ -10,18 +10,8 @@ class PostService {
     if (!profile) {
       throw new Error('PROFILE_NOT_FOUND');
     }
-
-    const secretQuestions = await Promise.all(
-      postData.secretQuestions.map(async (question) => ({
-        ...question,
-        answerHash: await bcrypt.hash(question.answer.toLowerCase().trim(), env.BCRYPT_ROUNDS),
-        answer: undefined,
-      })),
-    );
-
     const post = await WantedPost.create({
       ...postData,
-      secretQuestions,
       poster: userId,
       posterProfile: profile._id,
       status: 'active',
@@ -123,7 +113,6 @@ class PostService {
       throw new Error('POST_NOT_FOUND');
     }
 
-    delete updateData.secretQuestions;
     delete updateData.status;
     delete updateData.approvedClaimants;
 

@@ -61,10 +61,10 @@ class VerificationService {
 
   getVerificationMessage(code, language = 'en') {
     if (language === 'am') {
-      return `[Falagiye] Your verification code is ${code}. It expires in 10 minutes.`;
+      return `[Reunite] Your verification code is ${code}. It expires in 10 minutes.`;
     }
 
-    return `[Falagiye] Your verification code is: ${code}. This code will expire in 10 minutes.`;
+    return `[Reunite] Your verification code is: ${code}. This code will expire in 10 minutes.`;
   }
 
   async verifyPhoneCode(phoneNumber, userId, code) {
@@ -105,31 +105,52 @@ class VerificationService {
     return code;
   }
 
-  async verifyTelegram(code, telegramId) {
-    const userId = await redis.get(`wanted:verify:telegram:${code}`);
-
-    if (!userId) {
-      throw new Error('INVALID_OR_EXPIRED_CODE');
-    }
-
-    await WantedProfile.findOneAndUpdate(
-      { userId },
-      {
-        telegramId,
-        telegramVerified: true,
-      },
-      { upsert: true },
-    );
-
-    const trustService = (await import('./trustService.js')).default;
-    await trustService.verifyTelegram(userId);
-    await redis.del(`wanted:verify:telegram:${code}`);
-
-    return {
-      success: true,
-      userId,
-    };
+async verifyTelegram(code, telegramId) {
+  console.log('🔑 Verifying code:', code, 'for telegram:', telegramId);
+  
+  // Try multiple ways to find the code
+  let userId = null;
+  
+  // 1. Exact match
+  userId = await redis.get(`wanted:verify:telegram:${code}`);
+  
+  // 2. Lowercase match
+  if (!userId) {
+    userId = await redis.get(`wanted:verify:telegram:${code.toLowerCase()}`);
   }
+  
+  // 3. Search all keys
+  if (!userId) {
+    const keys = await redis.keys('wanted:verify:telegram:*');
+    for (const key of keys) {
+      const storedCode = key.replace('wanted:verify:telegram:', '');
+      if (storedCode.toLowerCase() === code.toLowerCase()) {
+        userId = await redis.get(key);
+        await redis.del(key); // Delete old key
+        break;
+      }
+    }
+  }
+
+  if (!userId) {
+    console.log('❌ Code not found in Redis');
+    throw new Error('INVALID_OR_EXPIRED_CODE');
+  }
+
+  console.log('✅ Code valid for user:', userId);
+
+  // Update profile
+  await WantedProfile.findOneAndUpdate(
+    { userId },
+    { telegramId, telegramVerified: true },
+    { upsert: true }
+  );
+
+  // Delete code
+  await redis.del(`wanted:verify:telegram:${code}`);
+
+  return { success: true, userId };
+}
 
   formatPhoneNumber(phoneNumber) {
     const cleaned = phoneNumber.replace(/\D/g, '');

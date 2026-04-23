@@ -6,7 +6,12 @@ import profileController from '../controllers/profileController.js';
 import verificationController from '../controllers/verificationController.js';
 import videoCallController from '../controllers/videoCallController.js';
 import successStoryController from '../controllers/successStoryController.js';
-import { requireBaseAuth, requireWantedAuth, optionalWantedAuth } from '../middleware/auth.js';
+import { 
+  requireBaseAuth, 
+  requireWantedAuth, 
+  optionalWantedAuth,
+  requireBaseAuthWithProfile 
+} from '../middleware/auth.js';
 import { validate, validateQuery, validateParams } from '../middleware/validate.js';
 import { rateLimiters } from '../middleware/rateLimit.js';
 import { chatUpload, handleUploadError } from '../middleware/upload.js';
@@ -105,7 +110,7 @@ router.post(
 
 router.get(
   '/profile',
-  requireWantedAuth,
+  requireBaseAuthWithProfile,
   profileController.getProfile
 );
 

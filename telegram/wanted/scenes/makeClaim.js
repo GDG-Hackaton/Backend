@@ -12,34 +12,7 @@ export const makeClaimScene = new Scenes.WizardScene(
     // Post ID should be passed in state
     return ctx.wizard.next();
   },
-  // Step 2: Answer secret question
-  async (ctx) => {
-    const postId = ctx.wizard.state.postId;
-    const post = await WantedPost.findById(postId);
-    
-    if (!post || !post.secretQuestions?.length) {
-      await ctx.reply(
-        ctx.session.language === 'am'
-          ? 'ይህ ልጥፍ ሚስጥራዊ ጥያቄዎች የሉትም።'
-          : 'This post has no secret questions.',
-        removeKeyboard
-      );
-      return ctx.scene.leave();
-    }
-    
-    ctx.wizard.state.post = post;
-    const question = post.secretQuestions[0];
-    
-    await ctx.reply(
-      ctx.session.language === 'am'
-        ? `🔐 *ማንነት ማረጋገጫ*\n\nጥያቄ: ${question.question.am || question.question.en}\n\nእባክዎ መልስዎን ያስገቡ:`
-        : `🔐 *Identity Verification*\n\nQuestion: ${question.question.en || question.question.am}\n\nPlease enter your answer:`,
-      { parse_mode: 'Markdown', ...getCancelKeyboard(ctx.session.language) }
-    );
-    
-    return ctx.wizard.next();
-  },
-  // Step 3: Verify answer and submit claim
+
   async (ctx) => {
     const answer = ctx.message.text;
     
@@ -66,23 +39,13 @@ export const makeClaimScene = new Scenes.WizardScene(
       }
       
       const post = ctx.wizard.state.post;
-      const question = post.secretQuestions[0];
       
-      // Verify answer
-      const isCorrect = await bcrypt.compare(
-        answer.toLowerCase().trim(),
-        question.answerHash
-      );
       
       // Create claim regardless of answer (poster will review)
       const claim = await Claim.create({
         post: post._id,
         claimant: profile.userId,
         claimantProfile: profile._id,
-        answers: [{
-          questionIndex: 0,
-          answer: answer,
-        }],
         status: 'pending',
       });
       

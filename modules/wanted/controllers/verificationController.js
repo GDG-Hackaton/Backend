@@ -34,7 +34,7 @@ class VerificationController {
         success: true,
         message:
           preferredLanguage === 'am'
-            ? 'á‹¨áˆ›áˆ¨áŒ‹áŒˆáŒ« áŠ®á‹µ á‰ áŠ¤áˆµáŠ¤áˆáŠ¤áˆµ á‰°áˆáŠ³áˆ'
+            ? 'Verification code sent via SMS'
             : 'Verification code sent via SMS',
         data: {
           expiresIn: result.expiresIn,
@@ -80,7 +80,7 @@ class VerificationController {
           success: false,
           message:
             preferredLanguage === 'am'
-              ? 'á‰´áˆŒáŒáˆ«áˆ áŠ áˆµá‰€á‹µáˆž á‰°áˆ¨áŒ‹áŒáŒ§áˆ'
+              ? 'Telegram already verified'
               : 'Telegram already verified',
         });
       }
@@ -91,7 +91,7 @@ class VerificationController {
         success: true,
         message:
           preferredLanguage === 'am'
-            ? 'á‹¨á‰´áˆŒáŒáˆ«áˆ áˆ›áˆ¨áŒ‹áŒˆáŒ« áŠ®á‹µ á‰°áˆáŒ¥áˆ¯áˆ'
+            ? 'Telegram verification code generated'
             : 'Telegram verification code generated',
         data: {
           code,
@@ -134,7 +134,7 @@ class VerificationController {
           success: false,
           message:
             preferredLanguage === 'am'
-              ? 'áˆáŠ•áˆ áˆµáˆáŠ­ á‰áŒ¥áˆ­ áŠ áˆá‰°áŒˆáŠ˜áˆ'
+              ? 'No phone number found'
               : 'No phone number found',
         });
       }
@@ -150,7 +150,7 @@ class VerificationController {
 
       return res.json({
         success: true,
-        message: preferredLanguage === 'am' ? 'áŠ®á‹µ áŠ¥áŠ•á‹°áŒˆáŠ“ á‰°áˆáŠ³áˆ' : 'Code resent successfully',
+        message: preferredLanguage === 'am' ? 'Code resent successfully' : 'Code resent successfully',
         data: result,
       });
     } catch (error) {
@@ -166,12 +166,12 @@ class VerificationController {
         status: 429,
         message:
           preferredLanguage === 'am'
-            ? 'á‰ áŒ£áˆ á‰¥á‹™ áˆ™áŠ¨áˆ«á‹Žá‰½á¢ áŠ¥á‰£áŠ­á‹Ž á‰†á‹­á‰°á‹ á‹­áˆžáŠ­áˆ©á¢'
+            ? 'Too many attempts. Please try again later.'
             : 'Too many attempts. Please try again later.',
       },
       SMS_SEND_FAILED: {
         status: 500,
-        message: preferredLanguage === 'am' ? 'áŠ¤áˆµáŠ¤áˆáŠ¤áˆµ áˆ˜áˆ‹áŠ­ áŠ áˆá‰°áˆ³áŠ«áˆá¢' : 'Failed to send SMS.',
+        message: preferredLanguage === 'am' ? 'Failed to send SMS.' : 'Failed to send SMS.',
       },
       CODE_EXPIRED: {
         status: 400,

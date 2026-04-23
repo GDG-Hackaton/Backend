@@ -6,23 +6,19 @@ const getError = (key, lang = 'en') => {
 };
 
 export const createClaimSchema = (lang = 'en') => z.object({
-  answers: z.array(z.object({
-    questionIndex: z.number().int().min(0),
-    answer: z.string().min(1, getError('required_field', lang)),
-  })).min(2),
-  
   messageToPoster: z.string()
-    .max(500, getError('max_length', lang, 500))
-    .optional(),
-  
+    .min(10, lang === 'am' 
+      ? 'መልእክት ቢያንስ 10 ቁምፊዎች መሆን አለበት' 
+      : 'Message must be at least 10 characters')
+    .max(500, lang === 'am'
+      ? 'መልእክት ከ500 ቁምፊዎች መብለጥ የለበትም'
+      : 'Message cannot exceed 500 characters'),
   claimedPersonIndex: z.number().int().min(0).optional(),
 });
 
 export const reviewClaimSchema = (lang = 'en') => z.object({
-  status: z.enum(['approved', 'rejected'], {
-    required_error: getError('required_field', lang)
-  }),
-  rejectionReason: z.string().optional(),
+  status: z.enum(['approved', 'rejected']),
+  rejectionReason: z.string().max(500).optional(),
 });
 
 // Claim ID Parameter Schema

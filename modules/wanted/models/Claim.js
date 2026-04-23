@@ -19,22 +19,12 @@ const claimSchema = new mongoose.Schema({
     required: true,
   },
   
-  // Answers provided by claimant
-  answers: [{
-    questionIndex: {
-      type: Number,
-      required: true,
-    },
-    answer: {
-      type: String,
-      required: true,
-    },
-  }],
   
   // Optional message to poster
-  messageToPoster: {
+ messageToPoster: {
     type: String,
-    maxlength: [500, 'Message cannot exceed 500 characters'],
+    required: true,
+    maxlength: 1000,
   },
   
   // For group posts - which person is being claimed

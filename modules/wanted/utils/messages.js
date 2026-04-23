@@ -81,10 +81,6 @@ export const messages = {
       en: 'Maximum claim attempts exceeded',
       am: 'ከፍተኛ የጥያቄ ሙከራዎች አልፈዋል'
     },
-    incorrect_answers: {
-      en: 'Answers do not match what the poster expects',
-      am: 'መልሶች ለጣፊው ከሚጠብቀው ጋር አይዛመዱም'
-    },
     
     // Chat Errors
     chat_not_authorized: {
@@ -162,19 +158,19 @@ export const messages = {
   // Email Templates
   email: {
     claim_notification_subject: {
-      en: 'Someone claims to know you - Falagiye',
+      en: 'Someone claims to know you - Reunite',
       am: 'አንድ ሰው እርስዎን እንደሚያውቅ ተናግሯል - ፈላጊዬ'
     },
     claim_approved_subject: {
-      en: 'Your claim was approved! - Falagiye',
+      en: 'Your claim was approved! - Reunite',
       am: 'ጥያቄዎ ጸድቋል! - ፈላጊዬ'
     },
     claim_rejected_subject: {
-      en: 'Update on your claim - Falagiye',
+      en: 'Update on your claim - Reunite',
       am: 'በጥያቄዎ ላይ ዝመና - ፈላጊዬ'
     },
     new_message_subject: {
-      en: 'New message in your reconnection chat - Falagiye',
+      en: 'New message in your reconnection chat - Reunite',
       am: 'በዳግም መገናኘት ቻትዎ ውስጥ አዲስ መልእክት - ፈላጊዬ'
     }
   }

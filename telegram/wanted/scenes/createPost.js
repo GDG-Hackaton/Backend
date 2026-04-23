@@ -178,13 +178,6 @@ export const createPostScene = new Scenes.WizardScene(
         city: ctx.wizard.state.data.city,
         year: ctx.wizard.state.data.year,
         category: ctx.wizard.state.data.category,
-        secretQuestions: [{
-          question: {
-            en: ctx.wizard.state.data.questionText,
-            am: ctx.wizard.state.data.questionText,
-          },
-          answerHash: hashedAnswer,
-        }],
         status: 'active',
       });
       
