@@ -1,0 +1,6 @@
+.env
+.env*
+!.git.example
+node_modules/
+test-ai.js
+package-lock.json
