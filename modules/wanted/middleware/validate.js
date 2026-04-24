@@ -1,4 +1,3 @@
-// server/modules/wanted/middleware/validate.js
 import { getMessage } from '../utils/messages.js';
 import { z } from 'zod';
 

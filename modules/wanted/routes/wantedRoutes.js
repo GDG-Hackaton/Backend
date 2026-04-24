@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import postController from '../controllers/postController.js';
-import claimController from '../controllers/claimController.js';
+import { submitClaim, getPendingClaims, getMyClaims, reviewClaim, withdrawClaim } from '../controllers/claimController.js';
 import chatController from '../controllers/chatController.js';
 import profileController from '../controllers/profileController.js';
 import verificationController from '../controllers/verificationController.js';
@@ -32,9 +32,9 @@ import { z } from 'zod';
 
 const router = Router();
 
-// ============================================================================
+
 // PUBLIC ROUTES (No authentication required)
-// ============================================================================
+
 
 router.get(
   '/posts',
@@ -96,9 +96,9 @@ router.get(
   profileController.getPublicProfile
 );
 
-// ============================================================================
+
 // PROFILE ROUTES
-// ============================================================================
+
 
 router.post(
   '/profile',
@@ -127,9 +127,9 @@ router.delete(
   profileController.deleteProfile
 );
 
-// ============================================================================
+
 // VERIFICATION ROUTES
-// ============================================================================
+
 
 router.get(
   '/verify/status',
@@ -170,9 +170,9 @@ router.post(
   verificationController.generateTelegramCode
 );
 
-// ============================================================================
+
 // POST MANAGEMENT ROUTES
-// ============================================================================
+
 
 router.post(
   '/posts',
@@ -219,49 +219,45 @@ router.post(
   postController.markReconnected
 );
 
-// ============================================================================
+
 // CLAIM ROUTES
-// ============================================================================
+
 
 router.post(
   '/posts/:id/claim',
 //   rateLimiters.claim,
   requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
-  validate(createClaimSchema),
-  claimController.submitClaim
+  validate(createClaimSchema),submitClaim
 );
 
 router.get(
   '/claims/pending',
   requireWantedAuth,
-  claimController.getPendingClaims
+  getPendingClaims
 );
 
 router.get(
   '/claims/my',
-  requireWantedAuth,
-  claimController.getMyClaims
+  requireWantedAuth,getMyClaims
 );
 
 router.post(
   '/claims/:id/review',
   requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
-  validate(reviewClaimSchema),
-  claimController.reviewClaim
+  validate(reviewClaimSchema),reviewClaim
 );
 
 router.post(
   '/claims/:id/withdraw',
   requireWantedAuth,
-  validateParams(z.object({ id: z.string() })),
-  claimController.withdrawClaim
+  validateParams(z.object({ id: z.string() })),withdrawClaim
 );
 
-// ============================================================================
+
 // CHAT ROUTES
-// ============================================================================
+
 
 router.get(
   '/chat/rooms',
@@ -308,10 +304,8 @@ router.post(
   chatController.leaveChatRoom
 );
 
-// ============================================================================
-// VIDEO CALL ROUTES
-// ============================================================================
 
+// VIDEO CALL ROUTES
 router.post(
   '/chat/:roomId/video',
   requireWantedAuth,
@@ -337,10 +331,8 @@ router.get(
   videoCallController.getCallHistory
 );
 
-// ============================================================================
-// SUCCESS STORIES ROUTES
-// ============================================================================
 
+// SUCCESS STORIES ROUTES
 router.post(
   '/stories/share',
   requireWantedAuth,
@@ -352,9 +344,9 @@ router.post(
   successStoryController.shareStory
 );
 
-// ============================================================================
+
 // WEBHOOK ROUTES
-// ============================================================================
+
 
 router.post(
   '/webhooks/zegocloud',

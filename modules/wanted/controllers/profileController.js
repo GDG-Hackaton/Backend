@@ -7,7 +7,7 @@ import { getMessage } from '../utils/messages.js';
 class ProfileController {
   /**
    * Create a new Wanted profile
-   * @route POST /api/falagiye/profile
+   * @route POST /api/wanted/profile
    */
   async createProfile(req, res) {
     try {
@@ -46,7 +46,7 @@ class ProfileController {
 
   /**
    * Get own profile
-   * @route GET /api/falagiye/profile
+   * @route GET /api/wanted/profile
    */
   async getProfile(req, res) {
     try {
@@ -90,7 +90,7 @@ class ProfileController {
 
   /**
    * Update profile
-   * @route PUT /api/falagiye/profile
+   * @route PUT /api/wanted/profile
    */
   async updateProfile(req, res) {
     try {
@@ -124,7 +124,7 @@ class ProfileController {
 
   /**
    * Get public profile by user ID
-   * @route GET /api/falagiye/profile/:userId
+   * @route GET /api/wanted/profile/:userId
    */
   async getPublicProfile(req, res) {
     try {
@@ -171,7 +171,7 @@ class ProfileController {
 
   /**
    * Delete profile
-   * @route DELETE /api/falagiye/profile
+   * @route DELETE /api/wanted/profile
    */
   async deleteProfile(req, res) {
     try {

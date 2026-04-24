@@ -1,5 +1,4 @@
 import emailService from './emailService.js';
-import notificationHandler from '../telegram/wanted/actions/notificationHandler.js';
 import { WantedProfile } from '../modules/wanted/models/WantedProfile.js';
 import logger from '../utils/logger.js';
 
@@ -23,14 +22,14 @@ class NotificationService {
     };
 
     if (type === 'claim_notification' && !enrichedData.posterName) {
-      enrichedData.posterName = profile.realName || profile.displayName || 'Falagiye user';
+      enrichedData.posterName = profile.realName || profile.displayName || 'Reunite user';
     }
 
     if (
       (type === 'claim_approved' || type === 'claim_rejected') &&
       !enrichedData.claimantName
     ) {
-      enrichedData.claimantName = profile.realName || profile.displayName || 'Falagiye user';
+      enrichedData.claimantName = profile.realName || profile.displayName || 'Reunite user';
     }
 
     return enrichedData;
@@ -75,15 +74,7 @@ class NotificationService {
         results.skipped.push('email_unavailable');
       }
 
-      if (profile.telegramId) {
-        results.telegram = await this.sendTelegramNotification(type, {
-          ...enrichedData,
-          telegramId: profile.telegramId,
-          userId: userId.toString(),
-        });
-      } else {
-        results.skipped.push('telegram_unavailable');
-      }
+      
 
       if (!results.email && !results.telegram) {
         logger.warn('Notification was not delivered to any channel', {
@@ -121,35 +112,6 @@ class NotificationService {
     const result = await handler();
     return result.success;
   }
-
-  async sendTelegramNotification(type, data) {
-    const handlers = {
-      claim_notification: () =>
-        data.posterId && data.claim && data.claimantProfile
-          ? notificationHandler.sendClaimNotification(data.posterId, data.claim, data.claimantProfile)
-          : false,
-      claim_approved: () =>
-        data.claimantId && data.post
-          ? notificationHandler.sendApprovalNotification(data.claimantId, data.post)
-          : false,
-      new_message: () =>
-        data.userId && data.chatRoom && data.message
-          ? notificationHandler.sendMessageNotification(data.userId, data.chatRoom, data.message)
-          : false,
-    };
-
-    const handler = handlers[type];
-
-    if (!handler) {
-      logger.info('Telegram notification skipped because the type has no Telegram handler', {
-        type,
-      });
-      return false;
-    }
-
-    return handler();
-  }
-
   async sendBulkNotification(userIds, { type, data }) {
     const results = [];
 

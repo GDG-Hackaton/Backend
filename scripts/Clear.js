@@ -1,5 +1,4 @@
-// Create and run this script
-// server/scripts/clearMyRateLimit.js
+
 import Redis from 'ioredis';
 import { config } from 'dotenv';
 config();

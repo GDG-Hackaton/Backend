@@ -79,7 +79,7 @@ export const env = {
     clientUrls[0] ||
     'http://localhost:5173',
 
-  MONGODB_URI: process.env.MONGODB_URI || 'mongodb://localhost:27017/wanted',
+  MONGODB_URI: process.env.MONGODB_URI || 'mongodb://localhost:27017/falagiye',
 
   REDIS_HOST: redisHost,
   REDIS_PORT: redisPort,
@@ -98,8 +98,8 @@ export const env = {
   SMTP_SECURE: parseBoolean(process.env.SMTP_SECURE, false),
   SMTP_USER: smtpUser,
   SMTP_PASS: smtpPass,
-  EMAIL_FROM: process.env.EMAIL_FROM || 'noreply@falagiye.com',
-  SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || 'support@falagiye.com',
+  EMAIL_FROM: process.env.EMAIL_FROM || 'noreply@reunite.com',
+  SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || 'support@reunite.com',
   EMAIL_ENABLED: hasValue(smtpUser) && hasValue(smtpPass),
 
   TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || '',

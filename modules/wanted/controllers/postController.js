@@ -1,8 +1,8 @@
 import postService from '../services/postService.js';
 import { getMessage } from '../utils/messages.js';
 import { createPostSchema, updatePostSchema } from '../schemas/post.schema.js';
-import channelService from '../../../telegram/wanted/services/channelService.js';
 import logger from '../../../utils/logger.js';
+import channelService from '../../../services/telegramChannelService.js';
 
 class PostController {
   async createPost(req, res) {
@@ -12,9 +12,9 @@ class PostController {
       const validatedData = createPostSchema(preferredLanguage).parse(req.body);
       const post = await postService.createPost(userId, validatedData, preferredLanguage);
 
-      channelService.broadcastNewPost(post, req.wantedProfile).catch((error) => {
-        logger.error('Channel broadcast failed', { error: error.message, stack: error.stack });
-      });
+        channelService.postNewWantedPost(post, req.wantedProfile).catch(err => {
+      console.error('Failed to post to channel:', err.message);
+    });
 
       return res.status(201).json({
         success: true,
@@ -129,10 +129,9 @@ class PostController {
         req.body.successStory,
       );
 
-      channelService.broadcastReconnection(post, req.body.successStory).catch((error) => {
-        logger.error('Reconnection broadcast failed', { error: error.message, stack: error.stack });
-      });
-
+       channelService.postReconnection(post, successStory).catch(err => {
+      console.error('Failed to post reconnection:', err.message);
+    });
       return res.json({
         success: true,
         message: getMessage('success', 'reconnection_complete', preferredLanguage),

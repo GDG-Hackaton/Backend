@@ -1,4 +1,3 @@
-// server/modules/wanted/middleware/rateLimit.js
 import { redis } from '../../../config/redis.js';
 
 export const rateLimit = (options = {}) => {
