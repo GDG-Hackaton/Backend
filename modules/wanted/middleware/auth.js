@@ -247,7 +247,7 @@ export const requireTrustScore = (minimumScore) => {
           success: false,
           message:
             req.preferredLanguage === "am"
-              ? `á‹­áˆ…áŠ• á‰°áŒá‰£áˆ­ áˆˆáˆ›áŠ¨áŠ“á‹ˆáŠ• ${minimumScore}+ á‹¨áŠ¥áˆáŠá‰µ áŠáŒ¥á‰¥ á‹«áˆµáˆáˆáŒ‹áˆ`
+              ? ``
               : `Trust score of ${minimumScore}+ required for this action`,
           code: "TRUST_SCORE_INSUFFICIENT",
           currentScore: profile?.trustScore || 0,
