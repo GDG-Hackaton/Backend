@@ -79,7 +79,7 @@ class ChatService {
       this.handleConnection(socket);
     });
 
-    console.log("✅ Socket.io initialized for Falagiye Chat");
+    logger.info("Socket.io initialized for chat service");
   }
 
   // Verify JWT token
@@ -96,7 +96,7 @@ class ChatService {
     // Store socket mapping
     this.userSockets.set(userId.toString(), socket.id);
 
-    console.log(`👤 User ${userId} connected to chat`);
+    logger.info("User connected to chat", { userId: userId?.toString() });
 
     // Join user's chat rooms
     this.joinUserChatRooms(socket, userId);
@@ -130,7 +130,7 @@ class ChatService {
 
       socket.emit("unread-counts", unreadCounts);
     } catch (error) {
-      console.error("Error joining chat rooms:", error);
+      logger.error("Error joining chat rooms", { error: error.message, stack: error.stack });
     }
   }
 
@@ -168,7 +168,7 @@ class ChatService {
         await chatRoom.save();
       }
     } catch (error) {
-      console.error("Error joining room:", error);
+      logger.error("Error joining room", { error: error.message, stack: error.stack });
       socket.emit("error", { message: "Failed to join room" });
     }
   }
@@ -275,7 +275,7 @@ class ChatService {
         }
       }
     } catch (error) {
-      console.error("Error sending message notifications:", error);
+      logger.error("Error sending message notifications", { error: error.message, stack: error.stack });
     }
   }
 
@@ -346,7 +346,7 @@ class ChatService {
         messageIds,
       });
     } catch (error) {
-      console.error("Error marking messages as read:", error);
+      logger.error("Error marking messages as read", { error: error.message, stack: error.stack });
     }
   }
 
@@ -365,7 +365,7 @@ class ChatService {
   handleDisconnect(socket) {
     const userId = socket.userId;
     this.userSockets.delete(userId.toString());
-    console.log(`👤 User ${userId} disconnected from chat`);
+    logger.info("User disconnected from chat", { userId: userId?.toString() });
   }
 
   // Upload photo

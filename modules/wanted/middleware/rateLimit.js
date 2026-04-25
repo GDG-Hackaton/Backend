@@ -1,5 +1,6 @@
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
+import logger from '../../../utils/logger.js';
 
 export const rateLimit = (options = {}) => {
   const {
@@ -59,7 +60,10 @@ export const rateLimit = (options = {}) => {
 
       next();
     } catch (error) {
-      console.error('Rate limit middleware error:', error);
+      logger.error('Rate limit middleware error', {
+        error: error.message,
+        stack: error.stack,
+      });
       next();
     }
   };

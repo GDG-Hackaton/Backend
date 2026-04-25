@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import emailService from '../../../services/emailService.js';
 import { getMessage } from '../utils/messages.js';
 import { env } from '../../../config/env.js';
+import logger from '../../../utils/logger.js';
 
 class ChatHandler {
   constructor(io) {
@@ -37,13 +38,13 @@ class ChatHandler {
         socket.userProfile = profile;
         next();
       } catch (error) {
-        console.error('Socket auth error:', error);
+        logger.error('Socket auth error', { error: error.message, stack: error.stack });
         next(new Error('Authentication failed'));
       }
     });
 
     this.io.on('connection', (socket) => this.handleConnection(socket));
-    console.log('✅ Socket.io Chat Handler initialized');
+    logger.info('Socket.io chat handler initialized');
   }
 
   /**
@@ -60,7 +61,10 @@ class ChatHandler {
     this.userSockets.get(userId).add(socket.id);
     this.socketUsers.set(socket.id, userId);
 
-    console.log(`👤 User ${userId} connected. Active sockets: ${this.userSockets.get(userId).size}`);
+    logger.info('User connected to socket chat', {
+      userId: userId?.toString(),
+      activeSockets: this.userSockets.get(userId).size,
+    });
 
     // Join user's chat rooms
     await this.joinUserRooms(socket, userId);
@@ -105,7 +109,7 @@ async handleNewClaim(claim) {
       });
     }
   } catch (error) {
-    console.error('Failed to send claim notification:', error);
+      logger.error('Failed to send claim notification', { error: error.message, stack: error.stack });
   }
 }
   /**
@@ -125,7 +129,7 @@ async handleNewClaim(claim) {
       // Send initial unread counts
       await this.handleGetUnreadCounts(socket);
     } catch (error) {
-      console.error('Error joining chat rooms:', error);
+      logger.error('Error joining chat rooms', { error: error.message, stack: error.stack });
     }
   }
 
@@ -174,7 +178,7 @@ async handleNewClaim(claim) {
         timestamp: new Date(),
       });
     } catch (error) {
-      console.error('Error joining room:', error);
+      logger.error('Error joining room', { error: error.message, stack: error.stack });
       socket.emit('error', { message: 'Failed to join room' });
     }
   }
@@ -256,7 +260,7 @@ async handleNewClaim(claim) {
         message,
       });
     } catch (error) {
-      console.error('Error sending message:', error);
+      logger.error('Error sending message', { error: error.message, stack: error.stack });
       socket.emit('error', { 
         message: 'Failed to send message',
         code: 'SEND_FAILED',
@@ -306,7 +310,7 @@ async handleNewClaim(claim) {
         timestamp: new Date(),
       });
     } catch (error) {
-      console.error('Error marking messages as read:', error);
+      logger.error('Error marking messages as read', { error: error.message, stack: error.stack });
     }
   }
 
@@ -373,7 +377,7 @@ async handleNewClaim(claim) {
 
       socket.emit('unread-counts', unreadCounts);
     } catch (error) {
-      console.error('Error getting unread counts:', error);
+      logger.error('Error getting unread counts', { error: error.message, stack: error.stack });
     }
   }
 
@@ -395,7 +399,7 @@ async handleNewClaim(claim) {
       }
       
       this.socketUsers.delete(socket.id);
-      console.log(`👤 User ${userId} disconnected`);
+      logger.info('User disconnected from socket chat', { userId: userId?.toString() });
     }
   }
 
@@ -444,7 +448,7 @@ async handleNewClaim(claim) {
         }
       }
     } catch (error) {
-      console.error('Error sending message notifications:', error);
+      logger.error('Error sending message notifications', { error: error.message, stack: error.stack });
     }
   }
 

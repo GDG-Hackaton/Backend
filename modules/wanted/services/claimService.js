@@ -156,23 +156,6 @@ async submitClaim(postId, userId, claimData) {
       throw new Error('CLAIM_NOT_FOUND');
     }
 
-    if (claim.post.poster.toString() !== reviewerId.toString()) {
-      throw new Error('UNAUTHORIZED');
-    }
-   
-    // ✅ ADD DEBUG LOGGING
-    console.log('=== CLAIM REVIEW DEBUG ===');
-    console.log('Claim ID:', claimId);
-    console.log('Reviewer ID from token:', reviewerId);
-    console.log('Reviewer ID type:', typeof reviewerId);
-    console.log('Post poster ID:', claim.post?.poster?.toString());
-    console.log('Post poster type:', typeof claim.post?.poster);
-    console.log('Are they equal?', claim.post?.poster?.toString() === reviewerId?.toString());
-     if (!claim) {
-      throw new Error('CLAIM_NOT_FOUND');
-    }
-
-    
     if (!claim.post || !claim.post.poster) {
       throw new Error('UNAUTHORIZED');
     }

@@ -4,6 +4,7 @@ import fs from 'fs/promises';
 import { getMessage } from '../utils/messages.js';
 import { env } from '../../../config/env.js';
 import crypto from 'crypto';
+import logger from '../../../utils/logger.js';
 
 /**
  * Configure multer for file uploads
@@ -114,10 +115,10 @@ export const cleanupOldUploads = async (daysOld = 30) => {
       if (dirDate < cutoffDate) {
         const fullPath = path.join(uploadBaseDir, dateDir);
         await fs.rm(fullPath, { recursive: true, force: true });
-        console.log(`Cleaned up old uploads: ${dateDir}`);
+        logger.info('Cleaned up old uploads', { dateDir });
       }
     }
   } catch (error) {
-    console.error('Error cleaning up uploads:', error);
+    logger.error('Error cleaning up uploads', { error: error.message, stack: error.stack });
   }
 };

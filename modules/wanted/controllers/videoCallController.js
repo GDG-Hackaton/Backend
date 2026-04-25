@@ -6,11 +6,38 @@ import { env } from '../../../config/env.js';
 import logger from '../../../utils/logger.js';
 
 class VideoCallController {
+  constructor() {
+    this.generateToken = this.generateToken.bind(this);
+    this.endCall = this.endCall.bind(this);
+    this.webhookHandler = this.webhookHandler.bind(this);
+    this.getCallHistory = this.getCallHistory.bind(this);
+    this.generateZegoToken = this.generateZegoToken.bind(this);
+    this.verifyWebhookSignature = this.verifyWebhookSignature.bind(this);
+    this.handleRoomDestroy = this.handleRoomDestroy.bind(this);
+    this.handleUserJoin = this.handleUserJoin.bind(this);
+    this.formatDuration = this.formatDuration.bind(this);
+    this.handleError = this.handleError.bind(this);
+    this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
+  }
+
+  getUserIdOrReject(req, res) {
+    if (!req.user?.id) {
+      res.status(401).json({
+        success: false,
+        message: 'Authentication required',
+      });
+      return null;
+    }
+
+    return req.user.id;
+  }
+
   // Generate token for initiating a video call
   async generateToken(req, res) {
     try {
       const { roomId } = req.params;
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
       
       // Validate roomId format
@@ -137,7 +164,8 @@ class VideoCallController {
     try {
       const { roomId } = req.params;
       const { callId, duration } = req.body;
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
 
       // Validate inputs
@@ -251,7 +279,8 @@ class VideoCallController {
   async getCallHistory(req, res) {
     try {
       const { roomId } = req.params;
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
       
       const chatRoom = await ChatRoom.findById(roomId);

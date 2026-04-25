@@ -2,6 +2,7 @@ import { WantedPost } from '../models/WantedPost.js';
 import { WantedProfile } from '../models/WantedProfile.js';
 import { getMessage } from '../utils/messages.js';
 import { redis } from '../../../config/redis.js';
+import logger from '../../../utils/logger.js';
 
 class SuccessStoryController {
   constructor() {
@@ -138,6 +139,9 @@ class SuccessStoryController {
   async shareStory(req, res) {
     try {
       const { postId, title, story } = req.body;
+      if (!req.user?.id) {
+        return res.status(401).json({ success: false, message: 'Authentication required' });
+      }
       const userId = req.user.id;
       const preferredLanguage = req.preferredLanguage;
 
@@ -330,7 +334,10 @@ class SuccessStoryController {
   }
 
   handleError(error, res, preferredLanguage = 'en') {
-    console.error('Success Story Controller Error:', error);
+    logger.error('Success story controller error', {
+      error: error.message,
+      stack: error.stack,
+    });
 
     res.status(500).json({
       success: false,

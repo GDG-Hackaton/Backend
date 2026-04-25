@@ -106,7 +106,7 @@ class VerificationService {
   }
 
 async verifyTelegram(code, telegramId) {
-  console.log('🔑 Verifying code:', code, 'for telegram:', telegramId);
+  logger.info('Verifying telegram code', { telegramId });
   
   // Try multiple ways to find the code
   let userId = null;
@@ -133,11 +133,11 @@ async verifyTelegram(code, telegramId) {
   }
 
   if (!userId) {
-    console.log('❌ Code not found in Redis');
+    logger.warn('Telegram verification code not found');
     throw new Error('INVALID_OR_EXPIRED_CODE');
   }
 
-  console.log('✅ Code valid for user:', userId);
+  logger.info('Telegram verification code accepted', { userId });
 
   // Update profile
   await WantedProfile.findOneAndUpdate(

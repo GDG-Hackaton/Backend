@@ -3,15 +3,34 @@ import { WantedPost } from '../models/WantedPost.js';
 import { Claim } from '../models/Claim.js';
 import trustService from '../services/trustService.js';
 import { getMessage } from '../utils/messages.js';
+import logger from '../../../utils/logger.js';
 
 class ProfileController {
+  constructor() {
+    this.createProfile = this.createProfile.bind(this);
+    this.getProfile = this.getProfile.bind(this);
+    this.updateProfile = this.updateProfile.bind(this);
+    this.getPublicProfile = this.getPublicProfile.bind(this);
+    this.deleteProfile = this.deleteProfile.bind(this);
+    this.handleError = this.handleError.bind(this);
+    this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
+  }
+
+  getUserIdOrReject(req, res) {
+    if (!req.user?.id) {
+      res.status(401).json({ success: false, message: 'Authentication required' });
+      return null;
+    }
+    return req.user.id;
+  }
   /**
    * Create a new Wanted profile
    * @route POST /api/wanted/profile
    */
   async createProfile(req, res) {
     try {
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const profileData = req.body;
       const preferredLanguage = req.preferredLanguage || 'en';
 
@@ -50,6 +69,8 @@ class ProfileController {
    */
   async getProfile(req, res) {
     try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const profile = req.wantedProfile;
 
       if (!profile) {
@@ -61,10 +82,10 @@ class ProfileController {
 
       // Get additional stats
       const [activePosts, reconnectedPosts, pendingClaims] = await Promise.all([
-        WantedPost.countDocuments({ poster: req.user.id, status: 'active' }),
-        WantedPost.countDocuments({ poster: req.user.id, status: 'reconnected' }),
+        WantedPost.countDocuments({ poster: userId, status: 'active' }),
+        WantedPost.countDocuments({ poster: userId, status: 'reconnected' }),
         Claim.countDocuments({ 
-          post: { $in: await WantedPost.find({ poster: req.user.id }).distinct('_id') },
+          post: { $in: await WantedPost.find({ poster: userId }).distinct('_id') },
           status: 'pending' 
         }),
       ]);
@@ -175,7 +196,8 @@ class ProfileController {
    */
   async deleteProfile(req, res) {
     try {
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage;
 
       // Delete all user's posts
@@ -199,7 +221,7 @@ class ProfileController {
   }
 
   handleError(error, res, preferredLanguage = 'en') {
-    console.error('Profile Controller Error:', error);
+    logger.error('Profile controller error', { error: error.message, stack: error.stack });
 
     if (error.code === 11000) {
       const field = Object.keys(error.keyPattern)[0];

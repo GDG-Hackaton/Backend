@@ -5,15 +5,37 @@ import logger from '../../../utils/logger.js';
 import channelService from '../../../services/telegramChannelService.js';
 
 class PostController {
+  constructor() {
+    this.createPost = this.createPost.bind(this);
+    this.getPost = this.getPost.bind(this);
+    this.browsePosts = this.browsePosts.bind(this);
+    this.getMyPosts = this.getMyPosts.bind(this);
+    this.updatePost = this.updatePost.bind(this);
+    this.deletePost = this.deletePost.bind(this);
+    this.generateShareLink = this.generateShareLink.bind(this);
+    this.markReconnected = this.markReconnected.bind(this);
+    this.handleError = this.handleError.bind(this);
+    this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
+  }
+
+  getUserIdOrReject(req, res) {
+    if (!req.user?.id) {
+      res.status(401).json({ success: false, message: 'Authentication required' });
+      return null;
+    }
+    return req.user.id;
+  }
+
   async createPost(req, res) {
     try {
-      const userId = req.user.id;
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
       const validatedData = createPostSchema(preferredLanguage).parse(req.body);
       const post = await postService.createPost(userId, validatedData, preferredLanguage);
 
         channelService.postNewWantedPost(post, req.wantedProfile).catch(err => {
-      console.error('Failed to post to channel:', err.message);
+      logger.warn('Failed to post to channel', { error: err.message });
     });
 
       return res.status(201).json({
@@ -67,7 +89,9 @@ class PostController {
 
   async getMyPosts(req, res) {
     try {
-      const posts = await postService.getUserPosts(req.user.id, req.query.status);
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      const posts = await postService.getUserPosts(userId, req.query.status);
 
       return res.json({
         success: true,
@@ -80,9 +104,11 @@ class PostController {
 
   async updatePost(req, res) {
     try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
       const validatedData = updatePostSchema(preferredLanguage).parse(req.body);
-      const post = await postService.updatePost(req.params.id, req.user.id, validatedData);
+      const post = await postService.updatePost(req.params.id, userId, validatedData);
 
       return res.json({
         success: true,
@@ -96,7 +122,9 @@ class PostController {
 
   async deletePost(req, res) {
     try {
-      await postService.deletePost(req.params.id, req.user.id);
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      await postService.deletePost(req.params.id, userId);
 
       return res.json({
         success: true,
@@ -122,15 +150,17 @@ class PostController {
 
   async markReconnected(req, res) {
     try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
       const preferredLanguage = req.preferredLanguage || 'en';
       const post = await postService.markAsReconnected(
         req.params.id,
-        req.user.id,
+        userId,
         req.body.successStory,
       );
 
-       channelService.postReconnection(post, successStory).catch(err => {
-      console.error('Failed to post reconnection:', err.message);
+       channelService.postReconnection(post, req.body.successStory).catch(err => {
+      logger.warn('Failed to post reconnection', { error: err.message });
     });
       return res.json({
         success: true,

@@ -3,6 +3,17 @@ import { getMessage } from '../utils/messages.js';
 import { createClaimSchema, reviewClaimSchema } from '../schemas/claim.schema.js';
 import logger from '../../../utils/logger.js';
 
+const requireUserId = (req, res) => {
+  if (!req.user?.id) {
+    res.status(401).json({
+      success: false,
+      message: 'Authentication required. Please login again.',
+    });
+    return null;
+  }
+  return req.user.id;
+};
+
 function handleError(error, res, preferredLanguage = 'en') {
   logger.error('Claim controller error', { error: error.message, stack: error.stack });
 
@@ -48,7 +59,8 @@ function handleError(error, res, preferredLanguage = 'en') {
 export async function submitClaim(req, res) {
   try {
     const { id: postId } = req.params;
-    const userId = req.user.id;
+    const userId = requireUserId(req, res);
+    if (!userId) return;
     const { messageToPoster, claimedPersonIndex } = req.body;
     const preferredLanguage = req.preferredLanguage || 'en';
 
@@ -85,7 +97,9 @@ export async function submitClaim(req, res) {
 
 export async function getPendingClaims(req, res) {
   try {
-    const claims = await claimService.getPendingClaims(req.user.id);
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+    const claims = await claimService.getPendingClaims(userId);
     return res.json({ success: true, data: claims });
   } catch (error) {
     return handleError(error, res, req.preferredLanguage || 'en');
@@ -94,7 +108,9 @@ export async function getPendingClaims(req, res) {
 
 export async function getMyClaims(req, res) {
   try {
-    const claims = await claimService.getMyClaims(req.user.id);
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+    const claims = await claimService.getMyClaims(userId);
     return res.json({ success: true, data: claims });
   } catch (error) {
     return handleError(error, res, req.preferredLanguage || 'en');
@@ -103,27 +119,14 @@ export async function getMyClaims(req, res) {
 
 export async function reviewClaim(req, res) {
   try {
-   
-      
-    if (!req.user || !req.user.id) {
-      console.error('=== AUTH FAILURE DEBUG ===');
-      console.error('req.user is:', req.user);
-      console.error('req.headers.authorization:', req.headers.authorization);
-      console.error('Full headers:', JSON.stringify(req.headers, null, 2));
-      console.error('========================');
-      
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication required. Please login again.',
-      });
-    }
-
-     const { id: claimId } = req.params;
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+    const claimId = req.params.id || req.params.claimId;
     const preferredLanguage = req.preferredLanguage || 'en';
     const validatedData = reviewClaimSchema(preferredLanguage).parse(req.body);
     const claim = await claimService.reviewClaim(
       claimId,
-      req.user.id,
+      userId,
       validatedData,
       preferredLanguage,
     );
@@ -144,7 +147,9 @@ export async function reviewClaim(req, res) {
 
 export async function withdrawClaim(req, res) {
   try {
-    await claimService.withdrawClaim(req.params.id, req.user.id);
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+    await claimService.withdrawClaim(req.params.id, userId);
     return res.json({ success: true, message: 'Claim withdrawn successfully' });
   } catch (error) {
     return handleError(error, res, req.preferredLanguage || 'en');

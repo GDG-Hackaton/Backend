@@ -159,16 +159,6 @@ class Application {
       });
     });
 
-    this.app.get('/api/debug/config', (req, res) => {
-  res.json({
-    zegocloud: {
-      appId: env.ZEGOCLOUD_APP_ID || 'NOT SET',
-      appIdWant: env.FALAGIYE_WANTED?.ZEGOCLOUD_APP_ID || 'NOT SET',
-      serverSecret: env.ZEGOCLOUD_SERVER_SECRET ? 'SET' : 'NOT SET',
-      videoEnabled: env.ENABLE_VIDEO_CALLS,
-    }
-  });
-});
   }
 
   setupRoutes() {
@@ -283,7 +273,7 @@ class Application {
       await emailService.initialize();
       if (env.isProduction) {
         const cronTask = (await import("node-cron")).default.schedule("0 9 * * *", async () => {
-          console.log("📊 Posting daily summary to channel...");
+          logger.info("Posting daily summary to telegram channel");
           await channelService.postDailySummary();
         });
         this.cronTasks.push(cronTask);
@@ -310,8 +300,6 @@ class Application {
       });
       this.server.listen(env.PORT, () => {
         this.server.removeListener("error", reject);
-        console.log(" Trying to listen on port:", env.PORT);
-
         logger.info("Reunite server running", {
           port: env.PORT,
           environment: env.NODE_ENV,

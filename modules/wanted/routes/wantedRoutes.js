@@ -244,9 +244,18 @@ router.get(
 
 router.post(
   '/claims/:id/review',
+  rateLimiters.claim,
   requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
   validate(reviewClaimSchema),reviewClaim
+);
+
+router.post(
+  '/claims/:claimId/review',
+  rateLimiters.claim,
+  requireWantedAuth,
+  validateParams(z.object({ claimId: z.string() })),
+  reviewClaim
 );
 
 router.post(
@@ -278,7 +287,7 @@ router.get(
 
 router.post(
   '/chat/:roomId/messages',
-//   rateLimiters.message,
+  rateLimiters.message,
   requireWantedAuth,
   validateParams(z.object({ roomId: z.string() })),
   validate(z.object({
@@ -308,6 +317,7 @@ router.post(
 // VIDEO CALL ROUTES
 router.post(
   '/chat/:roomId/video',
+  rateLimiters.api,
   requireWantedAuth,
   validateParams(z.object({ roomId: z.string() })),
   videoCallController.generateToken
@@ -315,6 +325,7 @@ router.post(
 
 router.post(
   '/chat/:roomId/video/end',
+  rateLimiters.api,
   requireWantedAuth,
   validateParams(z.object({ roomId: z.string() })),
   validate(z.object({
