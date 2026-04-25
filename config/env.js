@@ -79,7 +79,7 @@ export const env = {
     clientUrls[0] ||
     'http://localhost:5173',
 
-  MONGODB_URI: process.env.MONGODB_URI || 'mongodb://localhost:27017/falagiye',
+  MONGODB_URI: process.env.MONGODB_URI,
 
   REDIS_HOST: redisHost,
   REDIS_PORT: redisPort,
