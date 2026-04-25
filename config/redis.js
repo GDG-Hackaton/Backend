@@ -4,6 +4,111 @@ import logger from '../utils/logger.js';
 
 let redisClient = null;
 export let redis = null;
+const memoryStore = new Map();
+const memoryExpiryTimers = new Map();
+
+const clearMemoryKeyTimer = (key) => {
+  const timer = memoryExpiryTimers.get(key);
+  if (timer) {
+    clearTimeout(timer);
+    memoryExpiryTimers.delete(key);
+  }
+};
+
+const scheduleMemoryKeyExpiry = (key, ttlSeconds) => {
+  clearMemoryKeyTimer(key);
+  const timeoutMs = Math.max(1, ttlSeconds * 1000);
+  const timer = setTimeout(() => {
+    memoryStore.delete(key);
+    memoryExpiryTimers.delete(key);
+  }, timeoutMs);
+  memoryExpiryTimers.set(key, timer);
+};
+
+const createRedisFallback = () => ({
+  status: 'ready',
+  async ping() {
+    return 'PONG';
+  },
+  async get(key) {
+    return memoryStore.has(key) ? memoryStore.get(key) : null;
+  },
+  async set(key, value, mode, ttl) {
+    memoryStore.set(key, String(value));
+    if (mode === 'EX' && Number.isFinite(Number(ttl))) {
+      scheduleMemoryKeyExpiry(key, Number(ttl));
+    }
+    return 'OK';
+  },
+  async setex(key, ttlSeconds, value) {
+    memoryStore.set(key, String(value));
+    scheduleMemoryKeyExpiry(key, Number(ttlSeconds));
+    return 'OK';
+  },
+  async del(...keys) {
+    let deleted = 0;
+    keys.forEach((key) => {
+      if (memoryStore.delete(key)) {
+        deleted += 1;
+      }
+      clearMemoryKeyTimer(key);
+    });
+    return deleted;
+  },
+  async ttl(key) {
+    return memoryStore.has(key) ? 60 : -1;
+  },
+  async expire(key, ttlSeconds) {
+    if (!memoryStore.has(key)) {
+      return 0;
+    }
+    scheduleMemoryKeyExpiry(key, Number(ttlSeconds));
+    return 1;
+  },
+  async incr(key) {
+    const current = Number.parseInt(memoryStore.get(key) || '0', 10);
+    const next = current + 1;
+    memoryStore.set(key, String(next));
+    return next;
+  },
+  async keys(pattern = '*') {
+    if (pattern === '*') {
+      return Array.from(memoryStore.keys());
+    }
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    const regex = new RegExp(`^${escaped}$`);
+    return Array.from(memoryStore.keys()).filter((key) => regex.test(key));
+  },
+  async scan(cursor = '0', _matchKeyword, pattern = '*') {
+    const keys = await this.keys(pattern);
+    return ['0', keys];
+  },
+  multi() {
+    const operations = [];
+    const context = {
+      incr(key) {
+        operations.push(async () => thisClient.incr(key));
+        return context;
+      },
+      expire(key, ttlSeconds) {
+        operations.push(async () => thisClient.expire(key, ttlSeconds));
+        return context;
+      },
+      async exec() {
+        const results = [];
+        for (const operation of operations) {
+          const value = await operation();
+          results.push([null, value]);
+        }
+        return results;
+      },
+    };
+    const thisClient = this;
+    return context;
+  },
+  disconnect() {},
+  async quit() {},
+});
 
 export const connectRedis = async () => {
   if (redisClient) {
@@ -38,7 +143,10 @@ export const connectRedis = async () => {
 
     redisClient = null;
     redis = null;
-    throw error;
+    logger.warn('Falling back to in-memory cache because Redis is unavailable');
+    redisClient = createRedisFallback();
+    redis = redisClient;
+    return redisClient;
   }
 };
 
@@ -52,7 +160,9 @@ export const getRedis = () => {
 
 export const disconnectRedis = async () => {
   if (redisClient) {
-    await redisClient.quit();
+    if (typeof redisClient.quit === 'function') {
+      await redisClient.quit();
+    }
     redisClient = null;
     redis = null;
   }

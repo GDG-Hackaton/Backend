@@ -1,10 +1,12 @@
 import { ChatRoom } from '../models/ChatRoom.js';
 import { Message } from '../models/Message.js';
 import { WantedProfile } from '../models/WantedProfile.js';
+import { WantedPost } from '../models/WantedPost.js';
 import { redis } from '../../../config/redis.js';
 import jwt from 'jsonwebtoken';
 import emailService from '../../../services/emailService.js';
 import { getMessage } from '../utils/messages.js';
+import { env } from '../../../config/env.js';
 
 class ChatHandler {
   constructor(io) {
@@ -23,7 +25,7 @@ class ChatHandler {
           return next(new Error('Authentication required'));
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, env.JWT_SECRET);
         socket.userId = decoded.id;
         
         // Verify user has profile
@@ -450,7 +452,7 @@ async handleNewClaim(claim) {
    * Generate new message email HTML
    */
   generateNewMessageEmail(chatRoom, message, language) {
-    const chatUrl = `${process.env.FRONTEND_URL}/wanted/chat/${chatRoom._id}`;
+    const chatUrl = `${env.FRONTEND_URL}/wanted/chat/${chatRoom._id}`;
     const preview = message.type === 'text' 
       ? message.content.slice(0, 100) 
       : `[${message.type}]`;

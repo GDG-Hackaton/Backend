@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import User from './auth.model.js';
 import { env } from '../../config/env.js';
 
@@ -32,7 +33,7 @@ export const register = async (payload) => {
   const token = jwt.sign(
     { id: user._id, email: user.email, role: user.role },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRE || '1h' } 
+    { expiresIn: env.JWT_EXPIRES_IN } 
   );
 
   const refreshToken = jwt.sign(
@@ -85,7 +86,7 @@ export const login = async (payload) => {
   const token = jwt.sign(
     { id: user._id, email: user.email, role: user.role },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRE || '1d'}
+    { expiresIn: env.JWT_EXPIRES_IN }
   );
 
   const refreshToken = jwt.sign(
@@ -125,7 +126,7 @@ export const refreshToken = async (token) => {
     const newToken = jwt.sign(
       { id: user._id, email: user.email, role: user.role },
       env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRE }
+      { expiresIn: env.JWT_EXPIRES_IN }
     );
 
     return { token: newToken };

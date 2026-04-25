@@ -4,7 +4,6 @@ import helmet from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
-import nodeCron from "node-cron";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createServer } from "http";
@@ -66,6 +65,7 @@ class Application {
   }
 
   setupMiddleware() {
+    const allowedOrigins = Array.isArray(env.CLIENT_URLS) ? env.CLIENT_URLS : [];
     this.app.use(
       helmet({
         contentSecurityPolicy: {
@@ -94,7 +94,17 @@ class Application {
 
     this.app.use(
       cors({
-        origin: ["http://localhost:5173", env.CLIENT_URLS],
+        origin: (origin, callback) => {
+          if (!origin) {
+            callback(null, true);
+            return;
+          }
+          if (allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+          }
+          callback(new Error("CORS origin not allowed"));
+        },
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization", "Accept-Language"],
@@ -127,13 +137,11 @@ class Application {
       const redisHealthy = redis?.status === "ready";
       const statusCode = mongoHealthy && redisHealthy ? 200 : 503;
       const secrets = {
-        JWT_SECRET: process.env.JWT_SECRET ? "✅ Set" : "❌ Missing",
-        JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET
-          ? "✅ Set"
-          : "❌ Missing",
-        COOKIE_SECRET: process.env.COOKIE_SECRET ? "✅ Set" : "❌ Missing",
-        SMTP: process.env.SMTP_USER ? "✅ Configured" : "⚠️ Not configured",
-        TELEGRAM: process.env.TELEGRAM_BOT_TOKEN
+        JWT_SECRET: env.JWT_SECRET ? "✅ Set" : "❌ Missing",
+        JWT_REFRESH_SECRET: env.JWT_REFRESH_SECRET ? "✅ Set" : "❌ Missing",
+        COOKIE_SECRET: env.COOKIE_SECRET ? "✅ Set" : "❌ Missing",
+        SMTP: env.SMTP_USER ? "✅ Configured" : "⚠️ Not configured",
+        TELEGRAM: env.TELEGRAM_BOT_TOKEN
           ? "✅ Configured"
           : "⚠️ Not configured",
       };
@@ -263,11 +271,11 @@ class Application {
       chatService.initializeSocket(this.server);
       await emailService.initialize();
       if (env.isProduction) {
-        const cron = await import("node-cron");
-        cron.default.schedule("0 9 * * *", async () => {
+        const cronTask = (await import("node-cron")).default.schedule("0 9 * * *", async () => {
           console.log("📊 Posting daily summary to channel...");
           await channelService.postDailySummary();
         });
+        this.cronTasks.push(cronTask);
       }
     } catch (error) {
       logger.error("Service initialization failed", {

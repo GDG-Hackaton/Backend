@@ -1,4 +1,5 @@
 import { redis } from '../../../config/redis.js';
+import { env } from '../../../config/env.js';
 
 export const rateLimit = (options = {}) => {
   const {
@@ -21,16 +22,17 @@ export const rateLimit = (options = {}) => {
       const key = `wanted:ratelimit:${keyGenerator(req)}`;
       const lang = req.preferredLanguage || 'en';
 
-      const current = await redis.get(key);
+      const current = await redis?.get?.(key);
 
       if (current && parseInt(current) >= effectiveMax) {
-        const ttl = await redis.ttl(key);
+        const ttl = await redis?.ttl?.(key);
+        const retryAfter = Number.isFinite(ttl) && ttl > 0 ? ttl : Math.ceil(effectiveWindow / 1000);
 
         res.set({
           'X-RateLimit-Limit': effectiveMax,
           'X-RateLimit-Remaining': 0,
-          'X-RateLimit-Reset': Math.floor(Date.now() / 1000) + ttl,
-          'Retry-After': ttl,
+          'X-RateLimit-Reset': Math.floor(Date.now() / 1000) + retryAfter,
+          'Retry-After': retryAfter,
         });
 
         return res.status(429).json({
@@ -38,7 +40,7 @@ export const rateLimit = (options = {}) => {
           message: lang === 'am'
             ? 'በጣም ብዙ ጥያቄዎች። እባክዎ ቆይተው ይሞክሩ።'
             : message,
-          retryAfter: ttl,
+          retryAfter,
         });
       }
 
@@ -46,7 +48,8 @@ export const rateLimit = (options = {}) => {
       multi.incr(key);
       multi.expire(key, Math.ceil(effectiveWindow / 1000));
 
-      const [newCount] = await multi.exec();
+      const execResult = await multi.exec();
+      const newCount = Number(execResult?.[0]?.[1] ?? 0);
 
       res.set({
         'X-RateLimit-Limit': effectiveMax,
@@ -72,14 +75,14 @@ export const rateLimiters = {
 
   createPost: rateLimit({
     windowMs: 60 * 60 * 1000, 
-    max: process.env.NODE_ENV === 'development' ? 2000 : 500, 
+    max: process.env.NODE_ENV === 'development' ? 2000 : env.RATE_LIMIT_MAX, 
     keyGenerator: (req) => `${req.user?.id}:create_post`,
     message: 'You can only create 5 posts per day.',
   }),
 
   api: rateLimit({
     windowMs: 60 * 1000, // 1 minute
-    max: process.env.NODE_ENV === 'development' ? 2000 : 1000,
+    max: process.env.NODE_ENV === 'development' ? 2000 : env.RATE_LIMIT_MAX,
   }),
 
   browse: rateLimit({

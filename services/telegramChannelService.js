@@ -1,26 +1,26 @@
-// server/services/telegramChannelService.js
 import axios from 'axios';
-
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const CHANNEL_ID = process.env.TELEGRAM_CHANNEL_ID || "@reunite_world";
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+import { env } from '../config/env.js';
+import logger from '../utils/logger.js';
 
 class TelegramChannelService {
+  get isConfigured() {
+    return Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHANNEL_ID);
+  }
   
   /**
    * Send message to channel
    */
   async sendToChannel(text, options = {}) {
-    if (!BOT_TOKEN || !CHANNEL_ID) {
-      console.log('⚠️ Telegram not configured. Skipping channel post.');
+    if (!this.isConfigured) {
+      logger.warn('Telegram not configured; skipping channel post');
       return null;
     }
 
     try {
       const response = await axios.post(
-        `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
+        `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
         {
-          chat_id: CHANNEL_ID,
+          chat_id: env.TELEGRAM_CHANNEL_ID,
           text,
           parse_mode: 'HTML',
           disable_web_page_preview: false,
@@ -33,10 +33,14 @@ class TelegramChannelService {
         }
       );
       
-      console.log('✅ Posted to channel:', response.data.result?.message_id);
+      logger.info('Posted message to Telegram channel', {
+        messageId: response.data.result?.message_id,
+      });
       return response.data.result;
     } catch (error) {
-      console.error('Failed to post to channel:', error.response?.data?.description || error.message);
+      logger.error('Failed to post to Telegram channel', {
+        error: error.response?.data?.description || error.message,
+      });
       return null;
     }
   }
@@ -53,8 +57,8 @@ class TelegramChannelService {
     const year = post.year || '';
     const timeframe = post.timeframe ? ` (${post.timeframe})` : '';
     const memory = (post.memoryText?.en || post.memoryText?.am || '').slice(0, 200);
-    const postUrl = `${FRONTEND_URL}/wanted/post/${post._id}`;
-    const browseUrl = `${FRONTEND_URL}/wanted`;
+    const postUrl = `${env.FRONTEND_URL}/wanted/post/${post._id}`;
+    const browseUrl = `${env.FRONTEND_URL}/wanted`;
     
     const categoryLabels = {
       childhood_friend: '🧸 Childhood Friend | የልጅነት ጓደኛ',
@@ -84,10 +88,10 @@ class TelegramChannelService {
       `<i>"${memory}${post.memoryText?.en?.length > 200 ? '...' : ''}"</i>`,
       ``,
       // ── CLICKABLE BUTTON ──
-      `🔗 <a href="${postUrl}">👆 ልጥፉን ይመልከቱ | View This Post</a>`,
+      `🔗 <a href="${postUrl}">👆 ሙሉውን ለማግኘት | View This Post</a>`,
       ``,
       // ── SECONDARY LINK ──
-      `🔍 <a href="${browseUrl}">ሌሎች ልጥፎችንም ያስሱ | Browse All Posts</a>`,
+      `🔍 <a href="${browseUrl}">ሌሎች ፍለጋዎችን ያስሱ | Browse All Posts</a>`,
       ``,
       // ── HASHTAGS ──
       `#Falagiye #Reunite #${city.replace(/\s+/g, '_')} #Ethiopia`,
@@ -107,8 +111,8 @@ class TelegramChannelService {
     const personName = post.personDetails?.personName || 'Someone';
     const city = post.city || '';
     const year = post.year || '';
-    const postUrl = `${FRONTEND_URL}/wanted/post/${post._id}`;
-    const browseUrl = `${FRONTEND_URL}/wanted`;
+    const postUrl = `${env.FRONTEND_URL}/wanted/post/${post._id}`;
+    const browseUrl = `${env.FRONTEND_URL}/wanted`;
     const story = successStory?.story?.en || successStory?.story?.am || '';
     
     const message = [
@@ -189,7 +193,7 @@ class TelegramChannelService {
       recentPosts.forEach((p, i) => {
         const name = p.personDetails?.personName || 'Someone';
         const city = p.city || '';
-        const url = `${FRONTEND_URL}/wanted/post/${p._id}`;
+        const url = `${env.FRONTEND_URL}/wanted/post/${p._id}`;
         fullMessage += `\n${i + 1}. <a href="${url}">${name}</a> - ${city}`;
       });
     }
@@ -199,7 +203,7 @@ class TelegramChannelService {
       `💫 <b>እርስዎም ማገናኘት ይችላሉ!</b>`,
       `💫 <b>You can help reconnect people!</b>`,
       ``,
-      `🔗 <a href="${FRONTEND_URL}/wanted">👆 አሁኑኑ ያስሱ | Browse Now</a>`,
+      `🔗 <a href="${env.FRONTEND_URL}/wanted">👆 አሁኑኑ ያስሱ | Browse Now</a>`,
       ``,
       `#Falagiye #DailyStats #Reunite`,
     ].join('\n');
