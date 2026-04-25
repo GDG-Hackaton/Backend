@@ -150,6 +150,17 @@ class Application {
         },
       });
     });
+
+    this.app.get('/api/debug/config', (req, res) => {
+  res.json({
+    zegocloud: {
+      appId: env.ZEGOCLOUD_APP_ID || 'NOT SET',
+      appIdWant: env.FALAGIYE_WANTED?.ZEGOCLOUD_APP_ID || 'NOT SET',
+      serverSecret: env.ZEGOCLOUD_SERVER_SECRET ? 'SET' : 'NOT SET',
+      videoEnabled: env.ENABLE_VIDEO_CALLS,
+    }
+  });
+});
   }
 
   setupRoutes() {

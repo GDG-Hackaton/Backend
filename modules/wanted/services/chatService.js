@@ -227,7 +227,6 @@ class ChatService {
         metadata,
       });
 
-      this.broadcastMessage(message);
     } catch (error) {
       socket.emit("error", {
         message:

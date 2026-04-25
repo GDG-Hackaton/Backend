@@ -43,7 +43,7 @@ function handleError(error, res, preferredLanguage = 'en') {
   });
 }
 
-// ✅ Individual exported functions
+//  Individual exported functions
 
 export async function submitClaim(req, res) {
   try {
@@ -103,16 +103,32 @@ export async function getMyClaims(req, res) {
 
 export async function reviewClaim(req, res) {
   try {
-    const { id: claimId } = req.params;
+   
+      
+    if (!req.user || !req.user.id) {
+      console.error('=== AUTH FAILURE DEBUG ===');
+      console.error('req.user is:', req.user);
+      console.error('req.headers.authorization:', req.headers.authorization);
+      console.error('Full headers:', JSON.stringify(req.headers, null, 2));
+      console.error('========================');
+      
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required. Please login again.',
+      });
+    }
+
+     const { id: claimId } = req.params;
     const preferredLanguage = req.preferredLanguage || 'en';
     const validatedData = reviewClaimSchema(preferredLanguage).parse(req.body);
-
     const claim = await claimService.reviewClaim(
       claimId,
       req.user.id,
       validatedData,
       preferredLanguage,
     );
+
+
 
     return res.json({
       success: true,

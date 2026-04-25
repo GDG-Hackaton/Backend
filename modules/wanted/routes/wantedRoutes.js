@@ -225,14 +225,15 @@ router.post(
 
 router.post(
   '/posts/:id/claim',
-  requireBaseAuth,
+//   rateLimiters.claim,
+  requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
   validate(createClaimSchema),submitClaim
 );
 
 router.get(
   '/claims/pending',
-  requireBaseAuth,
+  requireWantedAuth,
   getPendingClaims
 );
 
@@ -243,19 +244,21 @@ router.get(
 
 router.post(
   '/claims/:id/review',
-  requireBaseAuth,
+  requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
   validate(reviewClaimSchema),reviewClaim
 );
 
 router.post(
   '/claims/:id/withdraw',
-  requireBaseAuth,
+  requireWantedAuth,
   validateParams(z.object({ id: z.string() })),withdrawClaim
 );
 
 
 // CHAT ROUTES
+
+
 router.get(
   '/chat/rooms',
   requireWantedAuth,
