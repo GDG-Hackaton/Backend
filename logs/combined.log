@@ -1313,3 +1313,500 @@
 {"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.00%\u001b[39m","timestamp":"2026-04-26 16:37:08"}
 {"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mPost processing error:\u001b[39m","timestamp":"2026-04-26 16:37:15"}
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 16:37:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:43:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:43:03"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:43:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:43:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:43:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:43:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:43:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:43:07","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:43:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-26 16:43:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 16:43:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 16:43:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 16:43:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 16:43:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 16:43:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 16:43:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 16:43:36"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 16:43:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 16:43:40"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 810ms\u001b[39m","timestamp":"2026-04-26 16:43:40","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 16:43:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 16:43:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:43:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 16:44:13"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/volunteers/register \u001b[33m400\u001b[0m 278.918 ms - 53\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:45:20"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.69%\u001b[39m","timestamp":"2026-04-26 16:46:10"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.87%\u001b[39m","timestamp":"2026-04-26 16:46:40"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.93%\u001b[39m","timestamp":"2026-04-26 16:47:10"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.57%\u001b[39m","timestamp":"2026-04-26 16:47:40"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.54%\u001b[39m","timestamp":"2026-04-26 16:48:10"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mEnrich case image data failed: aiService is not defined\u001b[39m","timestamp":"2026-04-26 16:48:26"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mTelegram broadcast error: 400: Bad Request: inline keyboard button URL 'http://localhost:5173/cases/CASE-1777211306268-RHCFXX' is invalid: Wrong HTTP URL\u001b[39m","on":{"method":"sendMessage","payload":{"chat_id":"-1003938022772","parse_mode":"HTML","reply_markup":{"inline_keyboard":[[{"text":"🔍 View Details","url":"http://localhost:5173/cases/CASE-1777211306268-RHCFXX"}],[{"callback_data":"volunteer_CASE-1777211306268-RHCFXX","text":"🤝 Volunteer"}]]},"text":"\nℹ️ <b>MISSING PERSON ALERT</b> ℹ️\n\n👤 <b>Tola Abdi</b>\n🎂 Age: 21\n📍 Last Seen: Unknown location\n\n👕 <b>Clothing:</b> Not specified\n📝 <b>Description:</b> I left him around Bole arabase with red T-shirt and black jeans. He is tall and slim. His name is Tola Wako. \n\n🕐 Reported: 4/26/2026, 4:48:26 PM\n🆔 Case ID: <code>CASE-1777211306268-RHCFXX</code>\n    \n\n<i>Please share this information responsibly</i>\n    "}},"response":{"description":"Bad Request: inline keyboard button URL 'http://localhost:5173/cases/CASE-1777211306268-RHCFXX' is invalid: Wrong HTTP URL","error_code":400,"ok":false},"stack":"Error: 400: Bad Request: inline keyboard button URL 'http://localhost:5173/cases/CASE-1777211306268-RHCFXX' is invalid: Wrong HTTP URL\n    at Telegram.callApi (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\telegraf\\lib\\core\\network\\client.js:315:19)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async TelegramIntegration.broadcastToChannel (file:///C:/Users/lelis/Desktop/reunite/server/modules/integrations/telegramBot.js:1743:7)\n    at async createCase (file:///C:/Users/lelis/Desktop/reunite/server/modules/cases/caseController.js:259:7)","timestamp":"2026-04-26 16:48:34"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mNo recipients configured for platform sms\u001b[39m","timestamp":"2026-04-26 16:48:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/cases/report \u001b[32m201\u001b[0m 9314.170 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:48:34"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.78%\u001b[39m","timestamp":"2026-04-26 16:48:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/signin \u001b[33m404\u001b[0m 250.887 ms - 42\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/signin \u001b[33m404\u001b[0m 200.448 ms - 42\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:49:07"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.78%\u001b[39m","timestamp":"2026-04-26 16:49:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/signin \u001b[33m404\u001b[0m 363.417 ms - 42\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:49:13"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/register \u001b[31m500\u001b[0m 491.249 ms - 129\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:49:32"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.88%\u001b[39m","timestamp":"2026-04-26 16:49:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/register \u001b[32m201\u001b[0m 825.626 ms - 57\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:50:05"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.85%\u001b[39m","timestamp":"2026-04-26 16:50:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/signin \u001b[32m200\u001b[0m 204.736 ms - 385\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:50:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/users/signin \u001b[32m200\u001b[0m 162.337 ms - 385\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:50:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 18:27:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 18:28:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 18:28:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 18:28:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 18:28:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 18:28:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 18:28:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 18:28:16","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 18:28:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-26 18:28:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 18:28:18"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 18:28:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 18:28:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 18:28:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 18:28:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 18:28:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 18:28:37"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:28:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 9.162 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:28:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 18:28:41"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 18:28:44"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 18:28:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 18:28:48"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 697ms\u001b[39m","timestamp":"2026-04-26 18:28:49","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 18:28:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 18:28:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 18:28:54"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mPost processing error:\u001b[39m","timestamp":"2026-04-26 18:29:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 18:29:06"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:30:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 4.265 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:02"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:30:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 3.282 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:04"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:30:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 2.623 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:06"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:30:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 3.095 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:07"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:30:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 4.380 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/impact-stats \u001b[32m200\u001b[0m 1.833 ms - 111\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts?page=1 \u001b[32m200\u001b[0m 501.251 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/stories?page=1&limit=10 \u001b[36m304\u001b[0m 732.201 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts?city=Addis+Ababa&page=1 \u001b[32m200\u001b[0m 467.363 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:30:46"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/auth/login \u001b[32m200\u001b[0m 686.417 ms - 580\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/profile \u001b[32m200\u001b[0m 705.689 ms - 806\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:03"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=reconnected \u001b[36m304\u001b[0m 403.241 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 725.758 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/chat/rooms \u001b[32m200\u001b[0m 1625.558 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/chat/69eb96ee1006ab33434d6ea5/messages?page=1 \u001b[36m304\u001b[0m 815.217 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777118372003-8490abf46fe83fe0.jpg \u001b[33m404\u001b[0m 7.400 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777119240153-c7efdfaefd8fb44d.jpg \u001b[33m404\u001b[0m 7.819 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/wanted/chat/2026-04-25/chat-1777119908311-aac444f1e7691b4f.jpg \u001b[33m404\u001b[0m 9.433 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777120106423-1e0e4e606f57d3f1.jpg \u001b[33m404\u001b[0m 0.970 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 680.306 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[32m200\u001b[0m 646.075 ms - 102\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[32m200\u001b[0m 640.064 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 646.202 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 663.326 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:31:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 926.595 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:32:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 931.495 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:32:34"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.04%\u001b[39m","timestamp":"2026-04-26 18:32:48"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 858.363 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:33:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 843.042 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:33:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 950.936 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:34:04"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.12%\u001b[39m","timestamp":"2026-04-26 18:34:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 842.116 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:34:34"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mEnrich case image data failed: aiService is not defined\u001b[39m","timestamp":"2026-04-26 18:34:44"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.82%\u001b[39m","timestamp":"2026-04-26 18:34:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 655.706 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:35:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/cases/report \u001b[0m-\u001b[0m - ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:35:13"}
+{"code":"ETIMEDOUT","errno":"ETIMEDOUT","level":"\u001b[31merror\u001b[39m","message":"\u001b[31mTelegram broadcast error: request to https://api.telegram.org/bot8765563094:[REDACTED]/sendMessage failed, reason: connect ETIMEDOUT 149.154.166.110:443\u001b[39m","stack":"FetchError: request to https://api.telegram.org/bot8765563094:[REDACTED]/sendMessage failed, reason: connect ETIMEDOUT 149.154.166.110:443\n    at ClientRequest.<anonymous> (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\telegraf\\node_modules\\node-fetch\\lib\\index.js:1501:11)\n    at ClientRequest.emit (node:events:519:28)\n    at emitErrorEvent (node:_http_client:108:11)\n    at TLSSocket.socketErrorListener (node:_http_client:575:5)\n    at TLSSocket.emit (node:events:519:28)\n    at emitErrorNT (node:internal/streams/destroy:170:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)","timestamp":"2026-04-26 18:35:15","type":"system"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 786.242 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:35:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 716.077 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:36:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 900.902 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:37:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 670.188 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:37:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 1288.567 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 1024.094 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[32m200\u001b[0m 403.462 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 375.628 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[32m200\u001b[0m 809.603 ms - 102\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 795.745 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[32m200\u001b[0m 0.724 ms - 224\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 2.487 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[32m200\u001b[0m 1.165 ms - 285\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.675 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 0.657 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.714 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[32m200\u001b[0m 281.260 ms - 148\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[32m200\u001b[0m 598.549 ms - 897\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 279.589 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[32m200\u001b[0m 594.515 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[32m200\u001b[0m 771.860 ms - 83\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 352.272 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[36m304\u001b[0m 430.683 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 580.282 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[32m200\u001b[0m 2034.625 ms - 345\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 2.513 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[32m200\u001b[0m 2248.189 ms - 345\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 1.444 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:38:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 940.377 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:39:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 675.556 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:39:34"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:39:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 4.435 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:39:51"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:39:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 4.328 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:39:59"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:40:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 2.516 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:40:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 1076.436 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:40:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 595.061 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:40:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 19918.794 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:41:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 444.256 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:42:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 601.651 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:43:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 598.527 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:44:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 490.555 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:45:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 570.914 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:45:34"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:45:46"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 3.964 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:45:46"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mAI Verification error:\u001b[39m","timestamp":"2026-04-26 18:45:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/verify \u001b[32m200\u001b[0m 2.362 ms - 55\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:45:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/assistant \u001b[0m-\u001b[0m - ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:46:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 569.847 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:46:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 547.722 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:46:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 724.440 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:47:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 758.793 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:47:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 627.659 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 609.464 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.811 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 0.762 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.446 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.525 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 0.731 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.393 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:48:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[31m500\u001b[0m 29326.066 ms - 81\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[31m500\u001b[0m 32186.507 ms - 81\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[31m500\u001b[0m 33244.056 ms - 65\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:31"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[31m500\u001b[0m 34183.349 ms - 65\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[31m500\u001b[0m 38208.393 ms - 81\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:36"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/volunteers/register \u001b[31m500\u001b[0m 10018.901 ms - 81\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[31m500\u001b[0m 10006.881 ms - 92\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:49:40"}
+{"date":"Sun Apr 26 2026 18:49:41 GMT+0300 (East Africa Time)","error":{"errorLabelSet":{},"reason":{"commonWireVersion":0,"compatible":true,"heartbeatFrequencyMS":10000,"localThresholdMS":15,"logicalSessionTimeoutMinutes":30,"maxElectionId":{"$oid":"7fffffff0000000000000166"},"maxSetVersion":52,"servers":{"ac-szkb2lu-shard-00-00.tq2gwnn.mongodb.net:27017":{"$clusterTime":{"clusterTime":{"$timestamp":{"i":2,"t":1777218533}},"signature":{"hash":{"$binary":{"base64":"2sko1USHmJ0525V4auGgxmphaSQ=","subType":"00"}},"keyId":7574072846792524000}},"address":"ac-szkb2lu-shard-00-00.tq2gwnn.mongodb.net:27017","arbiters":[],"electionId":null,"error":null,"hosts":["ac-szkb2lu-shard-00-00.tq2gwnn.mongodb.net:27017","ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net:27017","ac-szkb2lu-shard-00-02.tq2gwnn.mongodb.net:27017"],"iscryptd":false,"lastUpdateTime":25236620,"lastWriteDate":{"$date":"2026-04-26T15:48:53Z"},"logicalSessionTimeoutMinutes":30,"maxBsonObjectSize":16777216,"maxMessageSizeBytes":48000000,"maxWireVersion":25,"maxWriteBatchSize":100000,"me":"ac-szkb2lu-shard-00-00.tq2gwnn.mongodb.net:27017","minRoundTripTime":220,"minWireVersion":0,"passives":[],"primary":"ac-szkb2lu-shard-00-02.tq2gwnn.mongodb.net:27017","roundTripTime":220,"setName":"atlas-13vfow-shard-0","setVersion":52,"tags":{"availabilityZone":"euw1-az1","cacheState":"READY","diskState":"READY","nodeType":"ELECTABLE","provider":"AWS","region":"EU_WEST_1","workloadType":"OPERATIONAL"},"topologyVersion":{"counter":4,"processId":{"$oid":"69e77618f5841e0e33a43c8e"}},"type":"RSSecondary"},"ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net:27017":{"$clusterTime":null,"address":"ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net:27017","arbiters":[],"electionId":null,"error":{"beforeHandshake":false,"errorLabelSet":{}},"hosts":[],"iscryptd":false,"lastUpdateTime":25264910,"lastWriteDate":0,"logicalSessionTimeoutMinutes":null,"maxBsonObjectSize":null,"maxMessageSizeBytes":null,"maxWireVersion":0,"maxWriteBatchSize":null,"me":null,"minRoundTripTime":0,"minWireVersion":0,"passives":[],"primary":null,"roundTripTime":-1,"setName":null,"setVersion":null,"tags":{},"topologyVersion":null,"type":"Unknown"},"ac-szkb2lu-shard-00-02.tq2gwnn.mongodb.net:27017":{"$clusterTime":null,"address":"ac-szkb2lu-shard-00-02.tq2gwnn.mongodb.net:27017","arbiters":[],"electionId":null,"error":{"beforeHandshake":false,"errorLabelSet":{}},"hosts":[],"iscryptd":false,"lastUpdateTime":25266773,"lastWriteDate":0,"logicalSessionTimeoutMinutes":null,"maxBsonObjectSize":null,"maxMessageSizeBytes":null,"maxWireVersion":0,"maxWriteBatchSize":null,"me":null,"minRoundTripTime":0,"minWireVersion":0,"passives":[],"primary":null,"roundTripTime":-1,"setName":null,"setVersion":null,"tags":{},"topologyVersion":null,"type":"Unknown"}},"setName":"atlas-13vfow-shard-0","stale":false,"type":"ReplicaSetNoPrimary"}},"level":"\u001b[31merror\u001b[39m","message":"\u001b[31munhandledRejection: getaddrinfo ENOTFOUND ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net\u001b[39m\n\u001b[31mMongoServerSelectionError: getaddrinfo ENOTFOUND ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net\u001b[39m\n\u001b[31m    at Topology.selectServer (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\sdam\\topology.js:327:38)\u001b[39m\n\u001b[31m    at async tryOperation (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:196:22)\u001b[39m\n\u001b[31m    at async executeOperation (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:78:16)\u001b[39m\n\u001b[31m    at async FindCursor._initialize (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\find_cursor.js:62:26)\u001b[39m\n\u001b[31m    at async FindCursor.cursorInit (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:632:27)\u001b[39m\n\u001b[31m    at async FindCursor.fetchBatch (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:666:13)\u001b[39m\n\u001b[31m    at async FindCursor.next (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:342:17)\u001b[39m\n\u001b[31m    at async Collection.findOne (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\collection.js:313:24)\u001b[39m\n\u001b[31m    at async model.Query._findOne (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:2710:15)\u001b[39m\n\u001b[31m    at async model.Query.exec (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:4627:63)\u001b[39m","os":{"loadavg":[0,0,0],"uptime":25265.89},"process":{"argv":["C:\\nvm4w\\nodejs\\node.exe","C:\\Users\\lelis\\Desktop\\reunite\\server\\server.js"],"cwd":"C:\\Users\\lelis\\Desktop\\reunite\\server","execPath":"C:\\nvm4w\\nodejs\\node.exe","gid":null,"memoryUsage":{"arrayBuffers":37478507,"external":41435458,"heapTotal":156577792,"heapUsed":148372520,"rss":244948992},"pid":16596,"uid":null,"version":"v22.22.1"},"rejection":true,"stack":"MongoServerSelectionError: getaddrinfo ENOTFOUND ac-szkb2lu-shard-00-01.tq2gwnn.mongodb.net\n    at Topology.selectServer (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\sdam\\topology.js:327:38)\n    at async tryOperation (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:196:22)\n    at async executeOperation (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:78:16)\n    at async FindCursor._initialize (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\find_cursor.js:62:26)\n    at async FindCursor.cursorInit (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:632:27)\n    at async FindCursor.fetchBatch (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:666:13)\n    at async FindCursor.next (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js:342:17)\n    at async Collection.findOne (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\collection.js:313:24)\n    at async model.Query._findOne (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:2710:15)\n    at async model.Query.exec (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:4627:63)","timestamp":"2026-04-26 18:49:41","trace":[{"column":38,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\sdam\\topology.js","function":"Topology.selectServer","line":327,"method":"selectServer","native":false},{"column":22,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js","function":"async tryOperation","line":196,"method":null,"native":false},{"column":16,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js","function":"async executeOperation","line":78,"method":null,"native":false},{"column":26,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\find_cursor.js","function":"async FindCursor._initialize","line":62,"method":"_initialize","native":false},{"column":27,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js","function":"async FindCursor.cursorInit","line":632,"method":"cursorInit","native":false},{"column":13,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js","function":"async FindCursor.fetchBatch","line":666,"method":"fetchBatch","native":false},{"column":17,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\cursor\\abstract_cursor.js","function":"async FindCursor.next","line":342,"method":"next","native":false},{"column":24,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\collection.js","function":"async Collection.findOne","line":313,"method":"findOne","native":false},{"column":15,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js","function":"async model.Query._findOne","line":2710,"method":"_findOne","native":false},{"column":63,"file":"C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js","function":"async model.Query.exec","line":4627,"method":"exec","native":false}]}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 18:50:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 18:50:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 18:51:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 18:51:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 18:51:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 18:51:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 18:51:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 18:51:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 18:51:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 18:51:10","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 18:51:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 18:51:11"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 18:51:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 18:51:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 18:51:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 18:51:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 18:51:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 18:51:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 18:51:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 18:51:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 18:51:40"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.97%\u001b[39m","timestamp":"2026-04-26 18:51:41"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 18:51:41"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 709ms\u001b[39m","timestamp":"2026-04-26 18:51:42","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 18:51:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 18:51:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 18:51:46"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 18:51:53"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.08%\u001b[39m","timestamp":"2026-04-26 18:52:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[32m200\u001b[0m 761.202 ms - 26\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[32m200\u001b[0m 362.625 ms - 299\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[36m304\u001b[0m 225.219 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[32m200\u001b[0m 418.838 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 634.463 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[32m200\u001b[0m 630.587 ms - 102\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/impact-stats \u001b[36m304\u001b[0m 250.258 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 483.276 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 674.475 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 686.618 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[36m304\u001b[0m 201.927 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/impact-stats \u001b[36m304\u001b[0m 201.281 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 622.006 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 595.182 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.12%\u001b[39m","timestamp":"2026-04-26 18:52:41"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 525.835 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:52:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/stories?page=1&limit=10 \u001b[36m304\u001b[0m 361.960 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts?page=1 \u001b[36m304\u001b[0m 557.994 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:01"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.27%\u001b[39m","timestamp":"2026-04-26 18:53:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 634.219 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.02%\u001b[39m","timestamp":"2026-04-26 18:53:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=reconnected \u001b[36m304\u001b[0m 417.406 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:46"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.952 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 2.649 ms - 117\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[32m200\u001b[0m 0.710 ms - 285\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 1.441 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 1.091 ms - 117\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.930 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[32m200\u001b[0m 277.769 ms - 148\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[32m200\u001b[0m 318.780 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[32m200\u001b[0m 632.143 ms - 897\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 312.082 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[32m200\u001b[0m 843.979 ms - 83\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 537.456 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[36m304\u001b[0m 385.570 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[32m200\u001b[0m 1319.027 ms - 345\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 2.096 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 480.978 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[36m304\u001b[0m 1025.104 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 1.674 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 622.340 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:53:58"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.40%\u001b[39m","timestamp":"2026-04-26 18:54:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 524.710 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:54:28"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.37%\u001b[39m","timestamp":"2026-04-26 18:54:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 509.880 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:54:58"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.95%\u001b[39m","timestamp":"2026-04-26 18:55:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 470.874 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:55:28"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.82%\u001b[39m","timestamp":"2026-04-26 18:55:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 588.231 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:55:59"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.17%\u001b[39m","timestamp":"2026-04-26 18:56:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 811.754 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:56:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.29%\u001b[39m","timestamp":"2026-04-26 18:56:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/assistant \u001b[0m-\u001b[0m - ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:56:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 630.841 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:56:59"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.18%\u001b[39m","timestamp":"2026-04-26 18:57:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 704.183 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:57:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.77%\u001b[39m","timestamp":"2026-04-26 18:57:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 541.244 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:57:59"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.46%\u001b[39m","timestamp":"2026-04-26 18:58:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 656.448 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:58:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.92%\u001b[39m","timestamp":"2026-04-26 18:58:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 752.689 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:58:59"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.22%\u001b[39m","timestamp":"2026-04-26 18:59:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 559.712 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:59:28"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.00%\u001b[39m","timestamp":"2026-04-26 18:59:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 659.116 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 18:59:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m⏰ Running scheduled scrape...\u001b[39m","timestamp":"2026-04-26 19:00:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 19:00:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 19:00:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 19:00:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 19:00:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 19:00:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 19:00:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 19:00:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 19:00:20"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 663.203 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:00:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 871.568 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:00:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 665.512 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 443.094 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 744.137 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 496.336 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 606.210 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777211306268-RHCFXX \u001b[32m200\u001b[0m 207.884 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777211306268-RHCFXX \u001b[36m304\u001b[0m 159.373 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777211306268-RHCFXX \u001b[32m200\u001b[0m 157.019 ms - 28\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 610.920 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:01:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 457.423 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 659.845 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 337.053 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 596.017 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 322.141 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 457.808 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 419.226 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 504.441 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 572.693 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[32m200\u001b[0m 286.330 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 221.010 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777217684447-HMS4YR \u001b[32m200\u001b[0m 198.434 ms - 28\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 405.793 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:44"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 615.334 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:44"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 397.495 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 595.725 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 638.885 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:02:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 792.793 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:03:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 275.662 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:03:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 195.265 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:03:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 165.112 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:03:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 747.278 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:03:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 586.921 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.563 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 1.102 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[32m200\u001b[0m 1.214 ms - 285\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.441 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 0.708 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.888 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 176.140 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 358.082 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[32m200\u001b[0m 389.720 ms - 897\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 172.892 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 538.154 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 342.692 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[36m304\u001b[0m 483.318 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 500.347 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[36m304\u001b[0m 1257.057 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 1.062 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[32m200\u001b[0m 1092.844 ms - 345\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 1.082 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 779.420 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:04:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 366.291 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 572.299 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 359.181 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 530.695 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.05%\u001b[39m","timestamp":"2026-04-26 19:05:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 233.923 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 198.209 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 255.832 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 600.468 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 427.258 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 635.512 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=40 \u001b[36m304\u001b[0m 394.791 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/stats \u001b[36m304\u001b[0m 597.897 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:46"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 592.164 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:05:58"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 292.977 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 194.149 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 165.023 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:00"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.22%\u001b[39m","timestamp":"2026-04-26 19:06:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 664.009 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.11%\u001b[39m","timestamp":"2026-04-26 19:06:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/ai/assistant \u001b[32m200\u001b[0m 6479.077 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 501.088 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:06:58"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.01%\u001b[39m","timestamp":"2026-04-26 19:07:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/chat/rooms \u001b[36m304\u001b[0m 1446.744 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/chat/69eb96ee1006ab33434d6ea5/messages?page=1 \u001b[36m304\u001b[0m 984.170 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777118372003-8490abf46fe83fe0.jpg \u001b[33m404\u001b[0m 8.766 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777119240153-c7efdfaefd8fb44d.jpg \u001b[33m404\u001b[0m 8.587 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/wanted/chat/2026-04-25/chat-1777119908311-aac444f1e7691b4f.jpg \u001b[33m404\u001b[0m 8.560 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /uploads/chat/chat-1777120106423-1e0e4e606f57d3f1.jpg \u001b[33m404\u001b[0m 9.561 ms - 97\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 599.786 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:28"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.23%\u001b[39m","timestamp":"2026-04-26 19:07:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 690.346 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:07:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 623.687 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:08:06"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.34%\u001b[39m","timestamp":"2026-04-26 19:08:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 612.924 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:08:28"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 610.756 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:08:58"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.36%\u001b[39m","timestamp":"2026-04-26 19:09:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 725.866 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:09:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/profile \u001b[32m200\u001b[0m 668.772 ms - 806\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:09:41"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=reconnected \u001b[36m304\u001b[0m 470.089 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:09:41"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=active \u001b[32m200\u001b[0m 676.186 ms - 970\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:09:41"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.54%\u001b[39m","timestamp":"2026-04-26 19:09:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 695.252 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:09:59"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 796.886 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:10:29"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.58%\u001b[39m","timestamp":"2026-04-26 19:10:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/69eb9210f8d2a3d425f9c379 \u001b[32m200\u001b[0m 1940.457 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:10:52"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.11%\u001b[39m","timestamp":"2026-04-26 19:11:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.14%\u001b[39m","timestamp":"2026-04-26 19:11:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.10%\u001b[39m","timestamp":"2026-04-26 19:12:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.07%\u001b[39m","timestamp":"2026-04-26 19:12:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.10%\u001b[39m","timestamp":"2026-04-26 19:13:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.10%\u001b[39m","timestamp":"2026-04-26 19:13:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[36m304\u001b[0m 166.691 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 465.397 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.62%\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/profile \u001b[36m304\u001b[0m 528.169 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=reconnected \u001b[36m304\u001b[0m 320.657 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 506.080 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts/my/all?status=active \u001b[32m200\u001b[0m 466.354 ms - 970\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 529.475 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:14:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 433.305 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:15:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.38%\u001b[39m","timestamp":"2026-04-26 19:15:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 470.105 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:15:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.66%\u001b[39m","timestamp":"2026-04-26 19:15:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 449.920 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:16:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.48%\u001b[39m","timestamp":"2026-04-26 19:16:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 459.133 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:16:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.76%\u001b[39m","timestamp":"2026-04-26 19:16:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 506.242 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:17:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.56%\u001b[39m","timestamp":"2026-04-26 19:17:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 488.275 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:17:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.83%\u001b[39m","timestamp":"2026-04-26 19:17:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.66%\u001b[39m","timestamp":"2026-04-26 19:18:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 536.986 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:18:13"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 485.199 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:18:42"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.63%\u001b[39m","timestamp":"2026-04-26 19:18:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 468.650 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.56%\u001b[39m","timestamp":"2026-04-26 19:19:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 2.610 ms - 117\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.735 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 4.376 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/monitoring/health \u001b[32m200\u001b[0m 0.867 ms - 117\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/languages \u001b[36m304\u001b[0m 0.490 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[36m304\u001b[0m 0.506 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 245.836 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[32m200\u001b[0m 318.839 ms - 897\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 426.361 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[36m304\u001b[0m 162.260 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 630.501 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/analytics?range=24h \u001b[36m304\u001b[0m 359.431 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases?status=active&limit=8 \u001b[36m304\u001b[0m 337.563 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/school-networks/stats \u001b[36m304\u001b[0m 469.095 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[36m304\u001b[0m 1261.594 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 2.349 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/dashboard/stats \u001b[32m200\u001b[0m 1097.119 ms - 345\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 0.676 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[36m304\u001b[0m 191.433 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 146.935 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/cases/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 153.545 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/search-strategy/CASE-1777217684447-HMS4YR \u001b[36m304\u001b[0m 154.624 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:29"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 534.099 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 488.014 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 0.452 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mPOST /api/predictions/case-outcome \u001b[32m200\u001b[0m 0.521 ms - 479\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:19:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 497.222 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:20:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 450.196 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:20:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 487.928 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:21:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 508.089 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:21:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 491.779 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:22:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 475.495 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:22:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 926.747 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:23:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 600.310 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:23:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 567.572 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:24:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 506.207 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:25:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 460.178 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:25:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 474.047 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:26:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 459.894 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:26:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 524.222 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:27:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 457.552 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 19:27:35"}
