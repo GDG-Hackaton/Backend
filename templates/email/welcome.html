@@ -1,0 +1,207 @@
+<!-- server/templates/email/welcome.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Source Sans Pro', -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #2C2825;
+      background: #FDFBF7;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      background: linear-gradient(135deg, #D4A54A 0%, #C4654A 100%);
+      padding: 50px 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 600;
+      font-family: Georgia, serif;
+    }
+    .header p {
+      margin: 10px 0 0;
+      opacity: 0.95;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .feature-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 30px 0;
+    }
+    .feature {
+      flex: 1 1 calc(50% - 10px);
+      background: #FDFBF7;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #E8E3D9;
+    }
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+    .feature h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #2C2825;
+    }
+    .feature p {
+      margin: 0;
+      font-size: 13px;
+      color: #8B8580;
+    }
+    .button {
+      display: inline-block;
+      padding: 16px 36px;
+      background: #C4654A;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      margin: 20px 0;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .button:hover {
+      background: #A44C3E;
+    }
+    .stats {
+      background: linear-gradient(135deg, #F5F0E8 0%, #FDFBF7 100%);
+      padding: 20px;
+      border-radius: 12px;
+      margin: 30px 0;
+      text-align: center;
+    }
+    .stats-number {
+      font-size: 36px;
+      font-weight: 700;
+      color: #C4654A;
+      font-family: Georgia, serif;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      background: #FDFBF7;
+      color: #8B8580;
+      font-size: 13px;
+      border-top: 1px solid #E8E3D9;
+    }
+    .emoji {
+      font-size: 56px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body style="padding: 20px;">
+  <div class="container">
+    <div class="header">
+      <div class="emoji">🇪🇹</div>
+      <h1>{{#if amharic}}እንኳን ደህና መጡ!{{else}}Welcome!{{/if}}</h1>
+      <p>{{#if amharic}}ወደ ፈላጊዬ ቤተሰብ {{else}}To the Falagiye family{{/if}}</p>
+    </div>
+    
+    <div class="content">
+      <p style="font-size: 18px; margin-bottom: 20px;">
+        {{#if amharic}}
+        ሰላም {{name}}፣ በመቀላቀልዎ በጣም ደስ ብሎናል! 🎉
+        {{else}}
+        Hi {{name}}, we're so happy you joined us! 🎉
+        {{/if}}
+      </p>
+      
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ ሰዎችን በጋራ ትዝታዎች እንደገና ለማገናኘት የተሰራ ሰብአዊ መድረክ ነው።
+        {{else}}
+        Falagiye is a humanitarian platform built to reconnect people through shared memories.
+        {{/if}}
+      </p>
+      
+      <div class="stats">
+        <div class="stats-number">2,847+</div>
+        <div>{{#if amharic}}ሰዎች እንደገና ተገናኝተዋል{{else}}people reunited{{/if}}</div>
+      </div>
+      
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="feature-icon">🔍</div>
+          <h3>{{#if amharic}}አስስ{{else}}Browse{{/if}}</h3>
+          <p>{{#if amharic}}ሌሎች የሚፈልጓቸውን ሰዎች ይመልከቱ{{else}}See who others are looking for{{/if}}</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📝</div>
+          <h3>{{#if amharic}}ፍጠር{{else}}Create{{/if}}</h3>
+          <p>{{#if amharic}}የሚፈልጉትን ሰው ለማግኘት ልጥፍ ይፍጠሩ{{else}}Post to find who you're looking for{{/if}}</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">💬</div>
+          <h3>{{#if amharic}}ተገናኝ{{else}}Connect{{/if}}</h3>
+          <p>{{#if amharic}}በአስተማማኝ መንገድ ይገናኙ{{else}}Connect safely and securely{{/if}}</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🌟</div>
+          <h3>{{#if amharic}}አጋራ{{else}}Share{{/if}}</h3>
+          <p>{{#if amharic}}የስኬት ታሪክዎን ያካፍሉ{{else}}Share your success story{{/if}}</p>
+        </div>
+      </div>
+      
+      <div style="text-align: center;">
+        <a href="{{browseUrl}}" class="button">
+          {{#if amharic}}🔍 ማሰስ ጀምር{{else}}🔍 Start Browsing{{/if}}
+        </a>
+      </div>
+      
+      <p style="margin-top: 20px;">
+        {{#if amharic}}
+        ወይም <a href="{{createPostUrl}}" style="color: #C4654A;">የመጀመሪያ ልጥፍዎን ይፍጠሩ</a>
+        {{else}}
+        Or <a href="{{createPostUrl}}" style="color: #C4654A;">create your first post</a>
+        {{/if}}
+      </p>
+      
+      <p style="font-size: 14px; color: #8B8580; margin-top: 30px;">
+        {{#if amharic}}
+        እርዳታ ከፈለጉ እባክዎ <a href="mailto:{{supportEmail}}" style="color: #C4654A;">{{supportEmail}}</a> ያግኙን።
+        {{else}}
+        Need help? Contact us at <a href="mailto:{{supportEmail}}" style="color: #C4654A;">{{supportEmail}}</a>.
+        {{/if}}
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ • ሰዎችን በጋራ ትዝታዎች እንደገና ማገናኘት
+        {{else}}
+        Falagiye • Reconnecting people through shared memories
+        {{/if}}
+      </p>
+      <p style="margin-top: 10px;">
+        <a href="{{frontendUrl}}/about" style="color: #8B8580;">{{#if amharic}}ስለ እኛ{{else}}About{{/if}}</a> • 
+        <a href="{{frontendUrl}}/privacy" style="color: #8B8580;">{{#if amharic}}ግላዊነት{{else}}Privacy{{/if}}</a>
+      </p>
+      <p style="margin-top: 20px; opacity: 0.6;">
+        © {{year}} {{appName}}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

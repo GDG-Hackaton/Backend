@@ -148,6 +148,37 @@ class SocialScraperService {
     }
   }
 
+  async scrapeUrl(url) {
+    if (!url) {
+      throw new Error("URL is required");
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "ReuniteBot/1.0",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch URL: ${response.status}`);
+    }
+
+    const html = await response.text();
+    const $ = cheerio.load(html);
+    const text = $("body").text().replace(/\s+/g, " ").trim();
+
+    if (!text || !this.isRelevantPost(text)) {
+      return null;
+    }
+
+    return this.processPost({
+      source: "manual_url",
+      url,
+      text,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
   async scrapeTelegramChannels() {
     if (!this.browserScrapingEnabled) {
       logger.info("Browser scraping disabled, skipping Telegram channels");

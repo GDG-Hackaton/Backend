@@ -1,0 +1,36 @@
+// server/templates/email/welcome.txt
+{{#if amharic}}
+ሰላም {{name}}፣
+
+እንኳን ወደ ፈላጊዬ በደህና መጡ! 🎉
+
+ፈላጊዬ ሰዎችን በጋራ ትዝታዎች እንደገና ለማገናኘት የተሰራ ሰብአዊ መድረክ ነው።
+
+ከ2,847+ በላይ ሰዎች በፈላጊዬ አማካኝነት እንደገና ተገናኝተዋል!
+
+ለመጀመር፡
+- ሌሎች የሚፈልጓቸውን ሰዎች ያስሱ፡ {{browseUrl}}
+- ወይም የራስዎን ልጥፍ ይፍጠሩ፡ {{createPostUrl}}
+
+እርዳታ ከፈለጉ {{supportEmail}} ያግኙን።
+
+እንደገና እንኳን ደህና መጡ!
+- ፈላጊዬ ቡድን
+{{else}}
+Hi {{name}},
+
+Welcome to Falagiye! 🎉
+
+Falagiye is a humanitarian platform built to reconnect people through shared memories.
+
+Over 2,847+ people have already reunited through Falagiye!
+
+Get started:
+- Browse who others are looking for: {{browseUrl}}
+- Or create your own post: {{createPostUrl}}
+
+Need help? Contact us at {{supportEmail}}.
+
+Welcome aboard!
+- The Falagiye Team
+{{/if}}

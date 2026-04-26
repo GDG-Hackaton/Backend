@@ -210,7 +210,7 @@ Your capabilities:
 - Provide case updates and information
 - Assist with volunteer coordination
 - Generate reports and summaries
-- Broadcast information to social media platforms (Telegram, WhatsApp, Facebook, SMS)
+- Broadcast information to Telegram and SMS
 - Support English, Amharic and Afan Oromo
 
 Current context:
@@ -254,16 +254,6 @@ function parseAssistantResponse(aiResponse, language, context) {
       {
         platform: "telegram",
         label: getBroadcastLabel("telegram", language),
-        message: generateBroadcastMessage(context, language),
-      },
-      {
-        platform: "whatsapp",
-        label: getBroadcastLabel("whatsapp", language),
-        message: generateBroadcastMessage(context, language),
-      },
-      {
-        platform: "facebook",
-        label: getBroadcastLabel("facebook", language),
         message: generateBroadcastMessage(context, language),
       },
       {
@@ -340,12 +330,6 @@ export async function broadcastMessage(platform, message, caseId, language) {
       case "telegram":
         return await broadcastToTelegram(message, caseId);
 
-      case "whatsapp":
-        return await broadcastToWhatsApp(message, caseId);
-
-      case "facebook":
-        return await broadcastToFacebook(message, caseId);
-
       case "sms":
         return await broadcastToSMS(message, caseId);
 
@@ -368,18 +352,6 @@ async function broadcastToTelegram(message, caseId) {
   } catch (error) {
     throw new Error(`Telegram broadcast failed: ${error.message}`);
   }
-}
-
-async function broadcastToWhatsApp(message, caseId) {
-  // WhatsApp broadcasting would require business API setup
-  // For now, return not implemented
-  throw new Error("WhatsApp broadcasting not yet implemented");
-}
-
-async function broadcastToFacebook(message, caseId) {
-  // Facebook API integration would be needed
-  // For now, return not implemented
-  throw new Error("Facebook broadcasting not yet implemented");
 }
 
 async function broadcastToSMS(message, caseId) {

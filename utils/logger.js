@@ -159,3 +159,4 @@ export const auditLogger = (action, userId, resource, details = {}) => {
 };
 
 export { logger };
+export default logger;

@@ -1,0 +1,24 @@
+// server/templates/email/claim-notification.txt
+{{#if amharic}}
+ሰላም {{posterName}}፣
+
+አንድ ሰው ልጥፍዎን "{{postTitle}}" ጠይቀዋል።
+
+የይገባኛል ጥያቄውን ለመገምገም ይህን ሊንክ ይከተሉ፡
+{{reviewUrl}}
+
+ወይም በድህረ ገጻችን ላይ ይግቡ።
+
+- ፈላጊዬ ቡድን
+{{else}}
+Hello {{posterName}},
+
+Someone has claimed your post "{{postTitle}}".
+
+Review their claim here:
+{{reviewUrl}}
+
+Or log in to your account.
+
+- The Falagiye Team
+{{/if}}

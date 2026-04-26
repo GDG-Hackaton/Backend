@@ -3,13 +3,13 @@ import mongoose from "mongoose";
 const broadcastRecipientSchema = new mongoose.Schema({
   platform: {
     type: String,
-    enum: ["telegram", "whatsapp", "sms", "facebook"],
+    enum: ["telegram", "sms"],
     required: true,
   },
   identifier: {
     type: String,
     required: true,
-    // For telegram: chat_id, whatsapp: phone number, sms: phone number, facebook: page_id or group_id
+    // For telegram: chat_id, sms: phone number
   },
   name: {
     type: String,

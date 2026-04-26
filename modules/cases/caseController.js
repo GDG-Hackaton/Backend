@@ -258,35 +258,23 @@ export const createCase = async (req, res) => {
     try {
       await TelegramIntegration.broadcastCase(newCase, weatherAlert);
 
-      // Also broadcast to WhatsApp and Facebook if configured
+      // Also broadcast to SMS recipients if configured
       const broadcastMessage = generateBroadcastMessage(
         newCase,
         weatherAlert,
         "en",
       );
 
-      // Broadcast to WhatsApp groups
+      // Broadcast to SMS recipients
       try {
         await broadcastService.broadcastMessage(
-          "whatsapp",
+          "sms",
           broadcastMessage,
           newCase.caseId,
           "en",
         );
-      } catch (whatsappError) {
-        console.warn("WhatsApp broadcast failed:", whatsappError.message);
-      }
-
-      // Broadcast to Facebook pages
-      try {
-        await broadcastService.broadcastMessage(
-          "facebook",
-          broadcastMessage,
-          newCase.caseId,
-          "en",
-        );
-      } catch (facebookError) {
-        console.warn("Facebook broadcast failed:", facebookError.message);
+      } catch (smsError) {
+        console.warn("SMS broadcast failed:", smsError.message);
       }
     } catch (broadcastError) {
       console.warn("Broadcast failed:", broadcastError.message);

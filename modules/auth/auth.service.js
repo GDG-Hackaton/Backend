@@ -1,0 +1,170 @@
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import User from './auth.model.js';
+import { env } from '../../config/env.js';
+
+export const register = async (payload) => {
+  const { name, email, phone, password } = payload;
+
+  const checkConditions = [{ email: email.toLowerCase() }];
+  
+  if (phone && phone.trim() !== "") {
+    checkConditions.push({ phone: phone.trim() });
+  }
+
+  const existingUser = await User.findOne({ $or: checkConditions });
+
+  if (existingUser) {
+    const field = existingUser.email === email.toLowerCase() ? 'email' : 'phone';
+    throw new Error(`${field} already registered`);
+  }
+
+  const hashedPassword = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
+
+  const user = await User.create({
+    name,
+    email: email.toLowerCase(),
+    phone: (phone && phone.trim() !== "") ? phone.trim() : undefined,
+    password: hashedPassword,
+    authProvider: 'email',
+  });
+
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRES_IN } 
+  );
+
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    env.JWT_REFRESH_SECRET,
+    { expiresIn: env.JWT_REFRESH_EXPIRE || '7d' }
+  );
+
+  // 5. Save refresh token & Profile
+  user.refreshTokens.push({ token: refreshToken, device: 'web' });
+  await user.save();
+  return {
+    user: { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role },
+    token,
+    refreshToken,
+  };
+};
+
+export const login = async (payload) => {
+  const { email, password } = payload;
+
+  // Find user
+  const user = await User.findOne({
+    $or: [
+      { email: email.toLowerCase() },
+      { phone: email } // Allow login with phone
+    ]
+  }).select('+password');
+
+  if (!user) {
+    throw new Error('Invalid credentials');
+  }
+
+  // Check password
+  const isValid = await bcrypt.compare(password, user.password);
+  if (!isValid) {
+    throw new Error('Invalid credentials');
+  }
+
+  // Check account status
+  if (user.status !== 'active') {
+    throw new Error('Account is not active');
+  }
+
+  // Update last login
+  user.lastLogin = new Date();
+  await user.save();
+
+  // Generate tokens
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRES_IN }
+  );
+
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    env.JWT_REFRESH_SECRET,
+    { expiresIn: env.JWT_REFRESH_EXPIRE || "7d"}
+  );
+
+  return {
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+    token,
+    refreshToken,
+  };
+};
+
+export const logout = async (userId, refreshToken) => {
+  await User.findByIdAndUpdate(userId, {
+    $pull: { refreshTokens: { token: refreshToken } }
+  });
+};
+
+export const refreshToken = async (token) => {
+  try {
+    const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const newToken = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN }
+    );
+
+    return { token: newToken };
+  } catch (error) {
+    throw new Error('Invalid refresh token');
+  }
+};
+
+export const sendResetLink = async (email) => {
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    // Don't reveal if user exists
+    return;
+  }
+
+  const resetToken = crypto.randomBytes(32).toString('hex');
+  user.resetPasswordToken = resetToken;
+  user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+  await user.save();
+
+  // Send email with reset link
+  // TODO: Implement email sending
+};
+
+export const resetPassword = async (payload) => {
+  const { token, password } = payload;
+
+  const user = await User.findOne({
+    resetPasswordToken: token,
+    resetPasswordExpires: { $gt: new Date() },
+  });
+
+  if (!user) {
+    throw new Error('Invalid or expired token');
+  }
+
+  user.password = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
+  user.resetPasswordToken = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+};

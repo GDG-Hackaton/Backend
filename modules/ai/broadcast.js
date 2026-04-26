@@ -4,7 +4,6 @@
 import TelegramIntegration from "../integrations/telegramBot.js";
 import SMSGatewayService from "../../services/smsGateway.js";
 import Case from "../cases/Case.js";
-import User from "../users/User.js";
 
 export async function broadcastMessage(platform, message, caseId, language) {
   try {
@@ -24,12 +23,6 @@ export async function broadcastMessage(platform, message, caseId, language) {
     switch (platform.toLowerCase()) {
       case "telegram":
         return await broadcastToTelegram(enhancedMessage, caseData);
-
-      case "whatsapp":
-        return await broadcastToWhatsApp(enhancedMessage, caseData);
-
-      case "facebook":
-        return await broadcastToFacebook(enhancedMessage, caseData);
 
       case "sms":
         return await broadcastToSMS(enhancedMessage, caseData);
@@ -109,70 +102,6 @@ async function broadcastToTelegram(message, caseData) {
   }
 }
 
-async function broadcastToWhatsApp(message, caseData) {
-  try {
-    // WhatsApp Business API integration would go here
-    // For now, this is a placeholder
-
-    const WhatsAppService = (await import("../../services/whatsappService.js"))
-      .default;
-    const whatsapp = new WhatsAppService();
-
-    if (!whatsapp.token) {
-      throw new Error("WhatsApp not configured");
-    }
-
-    // Get list of volunteers with WhatsApp numbers
-    const volunteers = await getVolunteersWithWhatsApp();
-
-    let successCount = 0;
-    const results = [];
-
-    for (const volunteer of volunteers.slice(0, 10)) {
-      // Limit to 10 for rate limiting
-      try {
-        await whatsapp.sendTextMessage(volunteer.phone, message);
-        successCount++;
-        results.push({ phone: volunteer.phone, success: true });
-      } catch (error) {
-        console.warn(
-          `WhatsApp send failed to ${volunteer.phone}:`,
-          error.message,
-        );
-        results.push({
-          phone: volunteer.phone,
-          success: false,
-          error: error.message,
-        });
-      }
-    }
-
-    return {
-      success: true,
-      platform: "whatsapp",
-      recipients: successCount,
-      total: volunteers.length,
-      results,
-    };
-  } catch (error) {
-    throw new Error(`WhatsApp broadcast failed: ${error.message}`);
-  }
-}
-
-async function broadcastToFacebook(message, caseData) {
-  try {
-    // Facebook Graph API integration would go here
-    // For now, this is a placeholder
-
-    // This would require Facebook app setup and permissions
-    throw new Error(
-      "Facebook broadcasting not yet implemented - requires API setup",
-    );
-  } catch (error) {
-    throw new Error(`Facebook broadcast failed: ${error.message}`);
-  }
-}
-
 async function broadcastToSMS(message, caseData) {
   try {
     const smsService = new SMSGatewayService();
@@ -208,26 +137,6 @@ async function broadcastToSMS(message, caseData) {
     };
   } catch (error) {
     throw new Error(`SMS broadcast failed: ${error.message}`);
-  }
-}
-
-async function getVolunteersWithWhatsApp() {
-  // Get users who have WhatsApp enabled and are volunteers
-  try {
-    const volunteers = await User.find({
-      "volunteerStatus.isActive": true,
-      "contact.whatsapp": { $exists: true, $ne: null },
-    })
-      .select("contact.whatsapp name")
-      .lean();
-
-    return volunteers.map((v) => ({
-      phone: v.contact.whatsapp,
-      name: v.name,
-    }));
-  } catch (error) {
-    console.error("Error getting WhatsApp volunteers:", error);
-    return [];
   }
 }
 

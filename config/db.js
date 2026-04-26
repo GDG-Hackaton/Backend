@@ -1,12 +1,15 @@
-// Database configuration
 import mongoose from "mongoose";
 import { monitoringService } from "../services/monitoringService.js";
 import { logger } from "../utils/logger.js";
 
-const connectDB = async () => {
+export const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   try {
     const mongoUri =
-      process.env.MONGODB_URI || "mongodb://localhost:27017/reunite";
+      process.env.MONGODB_URI;
     await mongoose.connect(mongoUri, {
       maxPoolSize: parseInt("20", 10),
       minPoolSize: parseInt("5", 10),
@@ -18,8 +21,17 @@ const connectDB = async () => {
     monitoringService.recordDatabaseConnections(
       mongoose.connections.filter((conn) => conn.readyState === 1).length,
     );
+    return mongoose.connection;
   } catch (error) {
     logger.error("error on mongoDB connection", { message: error.message });
+    throw error;
+  }
+};
+
+export const disconnectDB = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+    logger.info("database disconnected");
   }
 };
 

@@ -97,7 +97,7 @@ const caseSchema = new mongoose.Schema({
     summary: String,
     confidenceScore: { type: Number, min: 0, max: 100 },
     extractionService: String,
-    extractedData: mongoose.Schema.Types.Mixed, // Raw extracted data from AI
+    extractedData: mongoose.Schema.Types.Mixed, 
     priorityFactors: [String],
     searchStrategy: {
       primaryZone: String,

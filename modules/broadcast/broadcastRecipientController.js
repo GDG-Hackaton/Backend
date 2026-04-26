@@ -67,9 +67,7 @@ class BroadcastRecipientController {
   async initializeFromEnv() {
     const envMappings = {
       telegram: process.env.TELEGRAM_BROADCAST_CHAT_IDS,
-      whatsapp: process.env.WHATSAPP_BROADCAST_NUMBERS,
       sms: process.env.SMS_BROADCAST_NUMBERS,
-      facebook: process.env.FACEBOOK_BROADCAST_PAGES,
     };
 
     for (const [platform, envValue] of Object.entries(envMappings)) {

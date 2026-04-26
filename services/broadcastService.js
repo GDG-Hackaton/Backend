@@ -8,9 +8,7 @@ class BroadcastService {
   constructor() {
     this.platforms = {
       telegram: null,
-      whatsapp: null,
       sms: null,
-      facebook: null,
     };
   }
 
@@ -22,14 +20,10 @@ class BroadcastService {
       // Import platform services dynamically
       const telegramModule =
         await import("../modules/integrations/telegramBot.js");
-      const whatsappModule = await import("../services/whatsappService.js");
       const smsModule = await import("../services/smsGateway.js");
-      const facebookModule = await import("../services/facebookService.js");
 
       this.platforms.telegram = telegramModule.default;
-      this.platforms.whatsapp = whatsappModule.default;
       this.platforms.sms = smsModule.default;
-      this.platforms.facebook = facebookModule.default;
 
       // Initialize recipients from environment variables (fallback)
       await broadcastRecipientController.initializeFromEnv();
@@ -56,6 +50,15 @@ class BroadcastService {
       // Determine target platforms
       const targetPlatforms =
         platform === "all" ? Object.keys(this.platforms) : [platform];
+
+      const unsupportedPlatform = targetPlatforms.find(
+        (targetPlatform) =>
+          !Object.prototype.hasOwnProperty.call(this.platforms, targetPlatform),
+      );
+
+      if (unsupportedPlatform) {
+        throw new Error(`Unsupported platform: ${unsupportedPlatform}`);
+      }
 
       for (const targetPlatform of targetPlatforms) {
         if (!this.platforms[targetPlatform]) {
@@ -187,16 +190,8 @@ class BroadcastService {
       case "telegram":
         return await service.sendMessage(recipient.identifier, message);
 
-      case "whatsapp":
-        return await service.sendTextMessage(recipient.identifier, message);
-
       case "sms":
-        return await service.sendViaTextBelt(recipient.identifier, message);
-
-      case "facebook":
-        // Facebook posts to pages, not individual recipients
-        // The recipient.identifier would be the page ID
-        return await service.postTextMessage(message);
+        return await service.sendSMS(recipient.identifier, message);
 
       default:
         throw new Error(`Unsupported platform: ${platform}`);
@@ -212,9 +207,7 @@ class BroadcastService {
         (p) => this.platforms[p] !== null,
       ),
       telegramConnected: !!this.platforms.telegram,
-      whatsappConnected: !!this.platforms.whatsapp,
       smsConnected: !!this.platforms.sms,
-      facebookConnected: !!this.platforms.facebook,
     };
   }
 }

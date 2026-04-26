@@ -3,18 +3,53 @@ import mongoose from 'mongoose';
 const userSchema = new mongoose.Schema({
   deviceId: { 
     type: String, 
-    required: true,
-    unique: true 
+    unique: true,
+    sparse: true,
   },
   
-  name: String,
+  name: {
+    type: String,
+    trim: true,
+    minlength: 2,
+    maxlength: 50,
+  },
+  email: {
+    type: String,
+    unique: true,
+    lowercase: true,
+    trim: true,
+    sparse: true,
+  },
   phone: String,
   telegramId: String,
   whatsappId: String,
+  password: {
+    type: String,
+    minlength: 6,
+    select: false,
+  },
+  authProvider: {
+    type: String,
+    enum: ['email', 'phone', 'google'],
+    default: 'email',
+  },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  verificationToken: String,
+  verificationExpires: Date,
+  resetPasswordToken: String,
+  resetPasswordExpires: Date,
   role: {
     type: String,
-    enum: ['ADMIN', 'COORDINATOR', 'VERIFIED_VOLUNTEER', 'REPORTER', 'PUBLIC'],
-    default: 'PUBLIC'
+    enum: ['ADMIN', 'COORDINATOR', 'VERIFIED_VOLUNTEER', 'REPORTER', 'PUBLIC', 'user', 'admin', 'moderator'],
+    default: 'user',
+  },
+  status: {
+    type: String,
+    enum: ['active', 'suspended', 'deleted'],
+    default: 'active',
   },
   
   trustScore: {
@@ -47,6 +82,12 @@ const userSchema = new mongoose.Schema({
     sms: { type: Boolean, default: false },
     whatsapp: { type: Boolean, default: false }
   },
+  refreshTokens: [{
+    token: String,
+    createdAt: { type: Date, default: Date.now },
+    device: String,
+    ip: String,
+  }],
 
   activityLog: [{
     event: String,
@@ -55,7 +96,8 @@ const userSchema = new mongoose.Schema({
   }],
   
   createdAt: { type: Date, default: Date.now },
-  lastSeen: { type: Date, default: Date.now }
+  lastSeen: { type: Date, default: Date.now },
+  lastLogin: Date,
 });
 
 // Update trust score based on report accuracy
@@ -101,6 +143,6 @@ userSchema.methods.addActivity = async function(event, details = {}) {
   return this.save();
 };
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.models.User || mongoose.model('User', userSchema);
 
 export default User;

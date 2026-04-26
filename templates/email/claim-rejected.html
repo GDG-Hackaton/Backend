@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Source Sans Pro', -apple-system, sans-serif;
+      line-height: 1.6;
+      color: #2C2825;
+      background: #FDFBF7;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .header {
+      background: linear-gradient(135deg, #8B8580 0%, #A89B8C 100%);
+      padding: 40px 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 600;
+      font-family: Georgia, serif;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .message-box {
+      background: #F5F0E8;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .button {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #C4654A;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      margin: 20px 0;
+      transition: background 0.2s;
+    }
+    .button:hover {
+      background: #A44C3E;
+    }
+    .button-outline {
+      background: transparent;
+      color: #6B705C;
+      border: 2px solid #E8E3D9;
+      margin-left: 12px;
+    }
+    .button-outline:hover {
+      background: #F5F0E8;
+    }
+    .footer {
+      text-align: center;
+      padding: 30px;
+      background: #FDFBF7;
+      color: #8B8580;
+      font-size: 13px;
+      border-top: 1px solid #E8E3D9;
+    }
+    .emoji {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body style="padding: 20px;">
+  <div class="container">
+    <div class="header">
+      <div class="emoji">📋</div>
+      <h1>{{#if amharic}}በጥያቄዎ ላይ ዝመና{{else}}Update on Your Claim{{/if}}</h1>
+    </div>
+    
+    <div class="content">
+      <p style="font-size: 18px; margin-bottom: 20px;">
+        {{#if amharic}}
+        ሰላም {{claimantName}}፣
+        {{else}}
+        Hello {{claimantName}},
+        {{/if}}
+      </p>
+      
+      <div class="message-box">
+        <p style="margin: 0;">
+          {{#if amharic}}
+          ስለ "<strong>{{postTitle}}</strong>" ያቀረቡት የይገባኛል ጥያቄ በሚያሳዝን ሁኔታ አልጸደቀም።
+          {{else}}
+          Unfortunately, your claim for "<strong>{{postTitle}}</strong>" was not approved.
+          {{/if}}
+        </p>
+      </div>
+      
+      <p style="color: #8B8580;">
+        {{#if amharic}}
+        ይህ በተለያዩ ምክንያቶች ሊሆን ይችላል። ነገር ግን ተስፋ አይቁረጡ!
+        {{else}}
+        This could be for various reasons. But don't lose hope!
+        {{/if}}
+      </p>
+      
+      <p>
+        {{#if amharic}}
+        <strong>ሌሎች ልጥፎችን ማሰስ ወይም የራስዎን ልጥፍ መፍጠር ይችላሉ።</strong>
+        {{else}}
+        <strong>You can browse other posts or create your own post.</strong>
+        {{/if}}
+      </p>
+      
+      <div style="text-align: center;">
+        <a href="{{browseUrl}}" class="button">
+          {{#if amharic}}🔍 ሌሎች ልጥፎችን ያስሱ{{else}}🔍 Browse Other Posts{{/if}}
+        </a>
+        <a href="{{frontendUrl}}/wanted/create" class="button button-outline">
+          {{#if amharic}}📝 አዲስ ልጥፍ ይፍጠሩ{{else}}📝 Create New Post{{/if}}
+        </a>
+      </div>
+      
+      <p style="font-size: 14px; color: #8B8580; margin-top: 30px;">
+        {{#if amharic}}
+        ማንኛውም ጥያቄ ካለዎት እባክዎ <a href="mailto:{{supportEmail}}" style="color: #C4654A;">{{supportEmail}}</a> ያግኙን።
+        {{else}}
+        If you have any questions, please contact us at <a href="mailto:{{supportEmail}}" style="color: #C4654A;">{{supportEmail}}</a>.
+        {{/if}}
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p>
+        {{#if amharic}}
+        ፈላጊዬ • ሰዎችን በጋራ ትዝታዎች እንደገና ማገናኘት
+        {{else}}
+        Falagiye • Reconnecting people through shared memories
+        {{/if}}
+      </p>
+      <p style="margin-top: 10px;">
+        <a href="{{frontendUrl}}/help" style="color: #8B8580;">{{#if amharic}}እርዳታ{{else}}Help{{/if}}</a> • 
+        <a href="{{frontendUrl}}/privacy" style="color: #8B8580;">{{#if amharic}}ግላዊነት{{else}}Privacy{{/if}}</a>
+      </p>
+      <p style="margin-top: 20px; opacity: 0.6;">
+        © {{year}} {{appName}}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

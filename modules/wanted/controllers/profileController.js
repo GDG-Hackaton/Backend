@@ -1,0 +1,278 @@
+import { WantedProfile } from '../models/WantedProfile.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { Claim } from '../models/Claim.js';
+import trustService from '../services/trustService.js';
+import { getMessage } from '../utils/messages.js';
+import logger from '../../../utils/logger.js';
+
+class ProfileController {
+  constructor() {
+    this.createProfile = this.createProfile.bind(this);
+    this.getProfile = this.getProfile.bind(this);
+    this.updateProfile = this.updateProfile.bind(this);
+    this.getPublicProfile = this.getPublicProfile.bind(this);
+    this.deleteProfile = this.deleteProfile.bind(this);
+    this.handleError = this.handleError.bind(this);
+    this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
+  }
+
+  getUserIdOrReject(req, res) {
+    if (!req.user?.id) {
+      res.status(401).json({ success: false, message: 'Authentication required' });
+      return null;
+    }
+    return req.user.id;
+  }
+  /**
+   * Create a new Wanted profile
+   * @route POST /api/wanted/profile
+   */
+  async createProfile(req, res) {
+    try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      const profileData = req.body;
+      const preferredLanguage = req.preferredLanguage || 'en';
+
+      // Check if profile already exists
+      const existing = await WantedProfile.findOne({ userId });
+      if (existing) {
+        return res.status(400).json({
+          success: false,
+          message: getMessage('error', 'profile_exists', preferredLanguage) || 
+                   (preferredLanguage === 'am' ? 'መገለጫ አስቀድሞ አለ' : 'Profile already exists'),
+        });
+      }
+
+      // Create profile
+      const profile = await WantedProfile.create({
+        userId,
+        ...profileData,
+      });
+
+      // Calculate initial trust score
+      await trustService.calculateTrustScore(profile._id);
+
+      res.status(201).json({
+        success: true,
+        message: getMessage('success', 'profile_created', preferredLanguage),
+        data: profile,
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  /**
+   * Get own profile
+   * @route GET /api/wanted/profile
+   */
+  async getProfile(req, res) {
+    try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      const profile = req.wantedProfile;
+
+      if (!profile) {
+        return res.json({
+          success: true,
+          data: null,
+        });
+      }
+
+      // Get additional stats
+      const [activePosts, reconnectedPosts, pendingClaims] = await Promise.all([
+        WantedPost.countDocuments({ poster: userId, status: 'active' }),
+        WantedPost.countDocuments({ poster: userId, status: 'reconnected' }),
+        Claim.countDocuments({ 
+          post: { $in: await WantedPost.find({ poster: userId }).distinct('_id') },
+          status: 'pending' 
+        }),
+      ]);
+
+      const trustLevel = trustService.getTrustLevel(profile.trustScore);
+
+      res.json({
+        success: true,
+        data: {
+          ...profile.toObject(),
+          stats: {
+            activePosts,
+            reconnectedPosts,
+            pendingClaims,
+          },
+          trustLevel,
+        },
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  /**
+   * Update profile
+   * @route PUT /api/wanted/profile
+   */
+  async updateProfile(req, res) {
+    try {
+      const profile = req.wantedProfile;
+      const updateData = req.body;
+      const preferredLanguage = req.preferredLanguage;
+
+      // Don't allow updating sensitive fields
+      delete updateData.userId;
+      delete updateData.trustScore;
+      delete updateData.verifiedReconnector;
+      delete updateData.phoneVerified;
+      delete updateData.telegramVerified;
+      delete updateData.successfulReconnections;
+
+      Object.assign(profile, updateData);
+      await profile.save();
+
+      // Recalculate trust score
+      await trustService.calculateTrustScore(profile._id);
+
+      res.json({
+        success: true,
+        message: getMessage('success', 'profile_updated', preferredLanguage),
+        data: profile,
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  /**
+   * Upload profile avatar
+   * @route POST /api/wanted/profile/avatar
+   */
+  async uploadAvatar(req, res) {
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: req.preferredLanguage === 'am' ? 'ምንም ፋይል አልተጫነም' : 'No file uploaded',
+        });
+      }
+
+      const profile = req.wantedProfile;
+      if (!profile) {
+        return res.status(404).json({
+          success: false,
+          message: getMessage('error', 'profile_not_found', req.preferredLanguage),
+        });
+      }
+
+      const avatarUrl = `/uploads/wanted/profiles/${req.file.filename}`;
+      profile.avatarUrl = avatarUrl;
+      await profile.save();
+
+      res.json({
+        success: true,
+        message: req.preferredLanguage === 'am' ? 'ፎቶው በትክክል ተጭኗል' : 'Avatar uploaded successfully',
+        data: { avatarUrl },
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  /**
+   * Get public profile by user ID
+   * @route GET /api/wanted/profile/:userId
+   */
+  async getPublicProfile(req, res) {
+    try {
+      const { userId } = req.params;
+      const preferredLanguage = req.preferredLanguage;
+
+      const profile = await WantedProfile.findOne({ userId })
+        .select('-phoneNumber -telegramId -privacySettings');
+
+      if (!profile) {
+        return res.status(404).json({
+          success: false,
+          message: getMessage('error', 'profile_not_found', preferredLanguage),
+        });
+      }
+
+      // Check privacy settings
+      if (!profile.privacySettings?.showInSearch) {
+        return res.status(403).json({
+          success: false,
+          message: preferredLanguage === 'am' 
+            ? 'ይህ መገለጫ የግል ነው' 
+            : 'This profile is private',
+        });
+      }
+
+      // Get public stats
+      const [activePosts, reconnectedPosts] = await Promise.all([
+        WantedPost.countDocuments({ poster: userId, status: 'active' }),
+        WantedPost.countDocuments({ poster: userId, status: 'reconnected' }),
+      ]);
+
+      res.json({
+        success: true,
+        data: {
+          ...profile.toObject(),
+          stats: { activePosts, reconnectedPosts },
+        },
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  /**
+   * Delete profile
+   * @route DELETE /api/wanted/profile
+   */
+  async deleteProfile(req, res) {
+    try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      const preferredLanguage = req.preferredLanguage;
+
+      // Delete all user's posts
+      await WantedPost.deleteMany({ poster: userId });
+      
+      // Delete all claims by user
+      await Claim.deleteMany({ claimant: userId });
+      
+      // Delete profile
+      await WantedProfile.deleteOne({ userId });
+
+      res.json({
+        success: true,
+        message: preferredLanguage === 'am'
+          ? 'መገለጫዎ በተሳካ ሁኔታ ተሰርዟል'
+          : 'Your profile has been successfully deleted',
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  handleError(error, res, preferredLanguage = 'en') {
+    logger.error('Profile controller error', { error: error.message, stack: error.stack });
+
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern)[0];
+      return res.status(400).json({
+        success: false,
+        message: preferredLanguage === 'am'
+          ? `ይህ ${field} አስቀድሞ ጥቅም ላይ ውሏል`
+          : `This ${field} is already in use`,
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: getMessage('error', 'server_error', preferredLanguage),
+    });
+  }
+}
+
+export default new ProfileController();

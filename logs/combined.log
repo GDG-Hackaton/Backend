@@ -1006,3 +1006,310 @@
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m⏰ Running scheduled scrape...\u001b[39m","timestamp":"2026-04-20 00:00:00"}
 {"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33m⚠️ Scraper already running, skipping...\u001b[39m","timestamp":"2026-04-20 00:00:00"}
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mOld monitoring metrics cleaned up\u001b[39m","timestamp":"2026-04-20 06:58:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:41:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 15:41:54"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31merror on mongoDB connection Could not connect to any servers in your MongoDB Atlas cluster. One common reason is that you're trying to access the database from an IP that isn't whitelisted. Make sure your current IP address is on your Atlas cluster's IP whitelist: https://www.mongodb.com/docs/atlas/security-whitelist/\u001b[39m","timestamp":"2026-04-26 15:42:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:46:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 15:46:11"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 15:46:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 15:46:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 15:46:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 15:46:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 15:46:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 15:46:15","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 15:46:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutting down gracefully\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase disconnected\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring stopped\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutdown complete\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mRedis connection closed\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning Client must be connected before running operations\u001b[39m","timestamp":"2026-04-26 15:46:17"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 15:46:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 15:46:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 15:46:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 15:46:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 15:46:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 15:46:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 15:46:42"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 15:46:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 15:46:47"}
+{"errorLabelSet":{},"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mData cleanup failed: Client must be connected before running operations\u001b[39m","stack":"MongoNotConnectedError: Client must be connected before running operations\n    at autoConnect (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:98:19)\n    at executeOperation (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:40:40)\n    at Collection.updateMany (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\node_modules\\mongodb\\lib\\collection.js:262:63)\n    at NativeCollection.<computed> [as updateMany] (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\drivers\\node-mongodb-native\\collection.js:246:33)\n    at model.Query._updateThunk (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:4088:37)\n    at model.Query._updateMany (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:4137:23)\n    at model.Query.exec (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\mongoose\\lib\\query.js:4627:80)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async DataRetentionService.cleanupOldCases (file:///C:/Users/lelis/Desktop/reunite/server/services/dataRetentionService.js:106:27)\n    at async DataRetentionService.performDataCleanup (file:///C:/Users/lelis/Desktop/reunite/server/services/dataRetentionService.js:69:29)","timestamp":"2026-04-26 15:46:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 15:46:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 15:46:48"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 15:46:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 15:47:10"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:53:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 15:53:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 15:53:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 15:53:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 15:53:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 15:53:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 15:53:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 15:53:24","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 15:53:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 15:53:25"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 15:53:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-26 15:53:26"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutting down gracefully\u001b[39m","timestamp":"2026-04-26 15:53:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase disconnected\u001b[39m","timestamp":"2026-04-26 15:53:31"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring stopped\u001b[39m","timestamp":"2026-04-26 15:53:31"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m⏰ Running scheduled scrape...\u001b[39m","timestamp":"2026-04-26 16:00:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 16:00:00"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 15:59:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:00:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:00:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:00:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:00:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:00:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:00:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:00:23","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:00:23"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: { v: 2, key: { caseId: 1 }, name: \"caseId_1\" }, existing index: { v: 2, unique: true, key: { caseId: 1 }, name: \"caseId_1\", background: true }\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /health \u001b[32m200\u001b[0m 4.372 ms - 176\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/auth/status \u001b[32m200\u001b[0m 1.299 ms - 78\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:00:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts \u001b[32m200\u001b[0m 328.697 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/whatsapp \u001b[33m403\u001b[0m 3.553 ms - 9\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/does-not-exist \u001b[33m404\u001b[0m 1.839 ms - 52\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutting down gracefully\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase disconnected\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring stopped\u001b[39m","timestamp":"2026-04-26 16:00:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:03:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:03:52"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform facebook not available\u001b[39m","timestamp":"2026-04-26 16:03:52"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:09:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:09:07"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform facebook not available\u001b[39m","timestamp":"2026-04-26 16:09:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform facebook not available\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform telegram not available\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform whatsapp not available\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform sms not available\u001b[39m","timestamp":"2026-04-26 16:10:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:10:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:10:27"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mPlatform facebook not available\u001b[39m","timestamp":"2026-04-26 16:10:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:22:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:22:43"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mBroadcast failed: Unsupported platform: push\u001b[39m","stack":"Error: Unsupported platform: push\n    at BroadcastService.broadcastMessage (C:\\Users\\lelis\\Desktop\\reunite\\server\\services\\broadcastService.js:60:15)\n    at Object.broadcastMessage (C:\\Users\\lelis\\Desktop\\reunite\\server\\tests\\broadcastService.test.js:40:26)\n    at Promise.then.completed (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\utils.js:298:28)\n    at new Promise (<anonymous>)\n    at callAsyncCircusFn (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\utils.js:231:10)\n    at _callCircusTest (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:316:40)\n    at _runTest (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:252:3)\n    at _runTestsForDescribeBlock (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:126:9)\n    at _runTestsForDescribeBlock (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:121:9)\n    at _runTestsForDescribeBlock (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:121:9)\n    at run (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\run.js:71:3)\n    at runAndTransformResultsToJestFormat (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\legacy-code-todo-rewrite\\jestAdapterInit.js:122:21)\n    at jestAdapter (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-circus\\build\\legacy-code-todo-rewrite\\jestAdapter.js:79:19)\n    at runTestInternal (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-runner\\build\\runTest.js:367:16)\n    at runTest (C:\\Users\\lelis\\Desktop\\reunite\\server\\node_modules\\jest-runner\\build\\runTest.js:444:34)","timestamp":"2026-04-26 16:22:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:22:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:22:50"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:22:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:22:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:22:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:22:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:22:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:22:54","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:22:54"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: { v: 2, key: { caseId: 1 }, name: \"caseId_1\" }, existing index: { v: 2, unique: true, key: { caseId: 1 }, name: \"caseId_1\", background: true }\u001b[39m","timestamp":"2026-04-26 16:22:54"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /health \u001b[32m200\u001b[0m 1.727 ms - 174\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/posts \u001b[32m200\u001b[0m 316.684 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/whatsapp \u001b[33m404\u001b[0m 0.812 ms - 52\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:22:55"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/broadcast/stats \u001b[32m200\u001b[0m 152.486 ms - 107\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:22:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutting down gracefully\u001b[39m","timestamp":"2026-04-26 16:22:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase disconnected\u001b[39m","timestamp":"2026-04-26 16:22:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring stopped\u001b[39m","timestamp":"2026-04-26 16:22:56"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:23:32"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:23:33"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:23:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:23:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:23:35"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:23:36"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:23:36"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:23:36","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:23:36"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: { v: 2, key: { caseId: 1 }, name: \"caseId_1\" }, existing index: { v: 2, unique: true, key: { caseId: 1 }, name: \"caseId_1\", background: true }\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/ai/health \u001b[32m200\u001b[0m 2.590 ms - 69\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:23:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/scrape/status \u001b[32m200\u001b[0m 0.558 ms - 165\u001b[0m\u001b[39m","timestamp":"2026-04-26 16:23:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mShutting down gracefully\u001b[39m","timestamp":"2026-04-26 16:23:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase disconnected\u001b[39m","timestamp":"2026-04-26 16:23:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring stopped\u001b[39m","timestamp":"2026-04-26 16:23:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:25:44"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:25:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:25:48"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:25:48"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:25:48"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:25:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:25:49"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:25:49","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:25:49"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: { v: 2, key: { caseId: 1 }, name: \"caseId_1\" }, existing index: { v: 2, unique: true, key: { caseId: 1 }, name: \"caseId_1\", background: true }\u001b[39m","timestamp":"2026-04-26 16:25:50"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:25:51"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:25:51"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 16:26:01"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 16:26:01"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 16:26:01"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 16:26:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 16:26:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 16:26:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 16:26:16"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 16:26:19"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 16:26:21"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 622ms\u001b[39m","timestamp":"2026-04-26 16:26:21","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 16:26:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 16:26:22"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:26:25"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.31%\u001b[39m","timestamp":"2026-04-26 16:27:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 16:27:32"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.09%\u001b[39m","timestamp":"2026-04-26 16:27:51"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.22%\u001b[39m","timestamp":"2026-04-26 16:28:21"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReceived SIGINT, starting graceful shutdown\u001b[39m","timestamp":"2026-04-26 16:28:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:31:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:31:09"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:31:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:31:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:31:12"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:31:13"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:31:13"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:31:13","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:31:13"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mIndex creation warning An existing index has the same name as the requested index. When index names are not specified, they are auto generated and can cause conflicts. Please refer to our documentation. Requested index: { v: 2, key: { caseId: 1 }, name: \"caseId_1\" }, existing index: { v: 2, unique: true, key: { caseId: 1 }, name: \"caseId_1\", background: true }\u001b[39m","timestamp":"2026-04-26 16:31:14"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:31:15"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:31:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 16:31:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 16:31:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 16:31:25"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 16:31:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 16:31:33"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 16:31:37"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 16:31:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 16:31:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 16:31:45"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 712ms\u001b[39m","timestamp":"2026-04-26 16:31:45","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 16:31:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 16:31:47"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:31:50"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.18%\u001b[39m","timestamp":"2026-04-26 16:32:45"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mPost processing error:\u001b[39m","timestamp":"2026-04-26 16:33:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 16:33:02"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.20%\u001b[39m","timestamp":"2026-04-26 16:33:15"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.80%\u001b[39m","timestamp":"2026-04-26 16:33:45"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.74%\u001b[39m","timestamp":"2026-04-26 16:34:15"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 96.92%\u001b[39m","timestamp":"2026-04-26 16:34:45"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReceived SIGINT, starting graceful shutdown\u001b[39m","timestamp":"2026-04-26 16:34:53"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:35:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-26 16:35:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-26 16:35:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-26 16:35:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:35:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-26 16:35:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-26 16:35:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-26 16:35:06","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-26 16:35:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-26 16:35:08"}
+{"environment":"development","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-26 16:35:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔍 Starting automated social media scan for missing persons in Ethiopia...\u001b[39m","timestamp":"2026-04-26 16:35:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mPuppeteer browser launched successfully\u001b[39m","timestamp":"2026-04-26 16:35:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @tikvahethiopia\u001b[39m","timestamp":"2026-04-26 16:35:18"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthioTraffic\u001b[39m","timestamp":"2026-04-26 16:35:24"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @ICS_Ethiopia\u001b[39m","timestamp":"2026-04-26 16:35:27"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisStandard\u001b[39m","timestamp":"2026-04-26 16:35:30"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @EthiopianPressAgency\u001b[39m","timestamp":"2026-04-26 16:35:34"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @AddisAbabaPolice\u001b[39m","timestamp":"2026-04-26 16:35:37"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.88%\u001b[39m","timestamp":"2026-04-26 16:35:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting scheduled data cleanup...\u001b[39m","timestamp":"2026-04-26 16:35:38"}
+{"casesAnonymized":0,"casesArchived":0,"casesLegacy":0,"level":"\u001b[32minfo\u001b[39m","logsCleaned":0,"message":"\u001b[32mData cleanup completed in 519ms\u001b[39m","timestamp":"2026-04-26 16:35:39","userActivityCleaned":0}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitial data cleanup completed\u001b[39m","timestamp":"2026-04-26 16:35:39"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m📱 Scanning Telegram: @FederalPoliceCommission\u001b[39m","timestamp":"2026-04-26 16:35:40"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:35:43"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:36:26"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 95.79%\u001b[39m","timestamp":"2026-04-26 16:36:38"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m  🤖 AI Analysis for twitter post...\u001b[39m","timestamp":"2026-04-26 16:36:43"}
+{"level":"\u001b[33mwarn\u001b[39m","message":"\u001b[33mMonitoring alert: High memory usage - Memory usage: 97.00%\u001b[39m","timestamp":"2026-04-26 16:37:08"}
+{"level":"\u001b[31merror\u001b[39m","message":"\u001b[31mPost processing error:\u001b[39m","timestamp":"2026-04-26 16:37:15"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🧹 Cleared old scraper tracking data for memory optimization\u001b[39m","timestamp":"2026-04-26 16:37:15"}

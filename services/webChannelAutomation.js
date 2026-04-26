@@ -165,27 +165,6 @@ ${casePreview}
         await this.telegramBot.broadcastCase(caseData);
       }
 
-      // WhatsApp broadcast
-      const whatsappService = (await import("../services/whatsappService.js"))
-        .default;
-      if (whatsappService) {
-        const recipients =
-          await broadcastRecipientController.getRecipients("whatsapp");
-        for (const recipient of recipients) {
-          try {
-            await whatsappService.sendTextMessage(
-              recipient.identifier,
-              this.formatWhatsAppMessage(caseData),
-            );
-          } catch (error) {
-            logger.error(
-              `WhatsApp broadcast error for ${recipient.identifier}:`,
-              error,
-            );
-          }
-        }
-      }
-
       // SMS broadcast
       const smsService = (await import("../services/smsGateway.js")).default;
       if (smsService) {
@@ -193,7 +172,7 @@ ${casePreview}
           await broadcastRecipientController.getRecipients("sms");
         for (const recipient of recipients) {
           try {
-            await smsService.sendViaTextBelt(
+            await smsService.sendSMS(
               recipient.identifier,
               this.formatSMSMessage(caseData),
             );
@@ -204,15 +183,6 @@ ${casePreview}
             );
           }
         }
-      }
-
-      // Facebook broadcast
-      const facebookService = (await import("../services/facebookService.js"))
-        .default;
-      if (facebookService) {
-        await facebookService.postTextMessage(
-          this.formatFacebookMessage(caseData),
-        );
       }
 
       // Web platform broadcast (via WebSocket)

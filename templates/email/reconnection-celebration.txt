@@ -1,0 +1,35 @@
+{{#if amharic}}
+እንኳን ደስ አለዎት {{name}}! 🎉
+
+እርስዎ እና የሚፈልጉት ሰው በ"{{postTitle}}" በኩል ተገናኝተዋል!
+
+{{#if successStory}}
+ታሪክዎ: "{{successStory}}"
+{{/if}}
+
+ታሪክዎ ሌሎችን ያነሳሳል! እባክዎ ያካፍሉት፡
+{{shareStoryUrl}}
+
+የሌሎችን የስኬት ታሪኮች ይመልከቱ፡
+{{frontendUrl}}/wanted/stories
+
+በድጋሜ እንኳን ደስ አለዎት!
+- ፈላጊዬ ቡድን
+{{else}}
+Congratulations {{name}}! 🎉
+
+You and who you were looking for have reunited through "{{postTitle}}"!
+
+{{#if successStory}}
+Your story: "{{successStory}}"
+{{/if}}
+
+Your story inspires others! Please share it:
+{{shareStoryUrl}}
+
+See other success stories:
+{{frontendUrl}}/wanted/stories
+
+Congratulations again!
+- The Falagiye Team
+{{/if}}

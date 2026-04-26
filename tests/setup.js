@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { jest } from "@jest/globals";
 
 // Mock console methods to reduce noise during tests
 global.console = {
