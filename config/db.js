@@ -13,6 +13,7 @@ export const connectDB = async () => {
     await mongoose.connect(mongoUri, {
       maxPoolSize: parseInt("20", 10),
       minPoolSize: parseInt("5", 10),
+      family:4,
       serverSelectionTimeoutMS: 10000,
       socketTimeoutMS: 45000,
     });
