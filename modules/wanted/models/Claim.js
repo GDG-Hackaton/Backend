@@ -56,21 +56,6 @@ const claimSchema = new mongoose.Schema({
   },
 }, {
   timestamps: true,
-  toJSON: { virtuals: true },
-  toObject: { virtuals: true },
-});
-
-// Virtual for chatRoom
-claimSchema.virtual('chatRoom', {
-  ref: 'ChatRoom',
-  localField: '_id',
-  foreignField: 'claim',
-  justOne: true,
-});
-
-// Virtual for chatRoomId (alias)
-claimSchema.virtual('chatRoomId').get(function() {
-  return this.chatRoom?._id || this.chatRoom;
 });
 
 // Compound indexes
@@ -86,23 +71,18 @@ claimSchema.statics.canSubmitClaim = async function(postId, userId) {
     claimant: userId,
   });
   
-  return attempts < 10; 
+  return attempts < 3; // Max 3 attempts
 };
 
+// Get pending claims for a poster
 claimSchema.statics.getPendingForPoster = async function(posterId) {
-  // First find all posts owned by this user
-  const WantedPost = mongoose.model('WantedPost');
-  const userPostIds = await WantedPost
-    .find({ poster: posterId })
-    .distinct('_id');
-  
-  // Only return claims for those posts
-  return this.find({
-    post: { $in: userPostIds },
-    status: 'pending'
-  })
-    .populate('post', 'memoryText city year category')
-    .populate('claimantProfile', 'realName trustScore avatarUrl')
+  return this.find()
+    .populate({
+      path: 'post',
+      match: { poster: posterId },
+    })
+    .populate('claimantProfile', 'realName trustScore')
+    .where('status').equals('pending')
     .sort('-createdAt');
 };
 

@@ -22,11 +22,6 @@ const wantedProfileSchema = new mongoose.Schema({
     maxlength: [100, 'Display name cannot exceed 100 characters'],
   },
   
-  avatarUrl: {
-    type: String,
-    default: null,
-  },
-  
   // Heritage
   isEthiopianHeritage: {
     type: Boolean,
@@ -54,18 +49,6 @@ const wantedProfileSchema = new mongoose.Schema({
   },
   
   phoneVerified: {
-    type: Boolean,
-    default: false,
-  },
-  
-  // Telegram Integration
-  telegramId: {
-    type: String,
-    sparse: true,
-    unique: true,
-  },
-  
-  telegramVerified: {
     type: Boolean,
     default: false,
   },

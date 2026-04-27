@@ -124,7 +124,7 @@ export const getAuthStatus = async (req, res) => {
 
     const [user, wantedProfile] = await Promise.all([
       User.findById(req.user.id).select('name email phone role status'),
-      WantedProfile.findOne({ userId: req.user.id }).select('realName trustScore avatarUrl'),
+      WantedProfile.findOne({ userId: req.user.id }).select('realName trustScore'),
     ]);
 
     if (!user || user.status !== 'active') {
@@ -147,7 +147,6 @@ export const getAuthStatus = async (req, res) => {
               id: wantedProfile._id,
               realName: wantedProfile.realName,
               trustScore: wantedProfile.trustScore,
-              avatarUrl: wantedProfile.avatarUrl,
               hasProfile: true,
             }
           : {

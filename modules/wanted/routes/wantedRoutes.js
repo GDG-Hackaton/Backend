@@ -4,6 +4,7 @@ import { submitClaim, getPendingClaims, getMyClaims, reviewClaim, withdrawClaim 
 import chatController from '../controllers/chatController.js';
 import profileController from '../controllers/profileController.js';
 import verificationController from '../controllers/verificationController.js';
+import videoCallController from '../controllers/videoCallController.js';
 import successStoryController from '../controllers/successStoryController.js';
 import { 
   requireBaseAuth, 
@@ -13,7 +14,7 @@ import {
 } from '../middleware/auth.js';
 import { validate, validateQuery, validateParams } from '../middleware/validate.js';
 import { rateLimiters } from '../middleware/rateLimit.js';
-import { chatUpload, profileUpload, handleUploadError } from '../middleware/upload.js';
+import { chatUpload, handleUploadError } from '../middleware/upload.js';
 import { 
   createPostSchema, 
   updatePostSchema, 
@@ -30,6 +31,9 @@ import {
 import { z } from 'zod';
 
 const router = Router();
+
+
+// PUBLIC ROUTES (No authentication required)
 
 
 router.get(
@@ -56,60 +60,27 @@ router.post(
   postController.generateShareLink
 );
 
-// UPDATE the success stories routes:
-import multer from 'multer';
-const storyUpload = multer({ 
-  dest: 'uploads/temp/',
-  limits: { fileSize: 10 * 1024 * 1024, files: 5 }
-});
-
-// Get stories with filters
-router.get('/stories', 
+router.get(
+  '/stories',
   optionalWantedAuth,
+  validateQuery(z.object({
+    page: z.string().transform(Number).optional(),
+    limit: z.string().transform(Number).optional(),
+  })),
   successStoryController.getStories
 );
 
-// Get single story detail
-router.get('/stories/:postId', 
-  optionalWantedAuth,
-  successStoryController.getStoryDetail
-);
-
-// Share a new story (with images)
-router.post('/stories/share', 
-  requireWantedAuth,
-  storyUpload.array('photos', 5),
-  validate(z.object({
-    postId: z.string(),
-    title: z.object({ en: z.string().optional(), am: z.string().optional() }).optional(),
-    story: z.object({ en: z.string().optional(), am: z.string().optional() }).optional(),
-  })),
-  successStoryController.shareStory
-);
-
-// Like/Unlike a story
-router.post('/stories/:postId/like', 
-  optionalWantedAuth,
-  successStoryController.likeStory
-);
-
-// Add comment to story
-router.post('/stories/:postId/comment', 
-  requireWantedAuth,
-  validate(z.object({ content: z.string().min(1).max(500) })),
-  successStoryController.addComment
-);
-
-// Get my stories
-router.get('/my-stories', 
-  requireWantedAuth,
-  successStoryController.getMyStories
-);
-
-// Get featured stories
-router.get('/stories/featured', 
+router.get(
+  '/stories/featured',
   optionalWantedAuth,
   successStoryController.getFeaturedStories
+);
+
+router.post(
+  '/stories/:postId/like',
+  optionalWantedAuth,
+  validateParams(z.object({ postId: z.string() })),
+  successStoryController.likeStory
 );
 
 router.get(
@@ -141,14 +112,6 @@ router.get(
   '/profile',
   requireBaseAuthWithProfile,
   profileController.getProfile
-);
-
-router.post(
-  '/profile/avatar',
-  requireWantedAuth,
-  profileUpload.single('avatar'),
-  handleUploadError,
-  profileController.uploadAvatar
 );
 
 router.put(
@@ -258,6 +221,8 @@ router.post(
 
 
 // CLAIM ROUTES
+
+
 router.post(
   '/posts/:id/claim',
 //   rateLimiters.claim,
@@ -301,6 +266,8 @@ router.post(
 
 
 // CHAT ROUTES
+
+
 router.get(
   '/chat/rooms',
   requireWantedAuth,
@@ -340,32 +307,61 @@ router.post(
 );
 
 router.post(
-  '/chat/upload/voice',
-  requireWantedAuth,
-  chatUpload.single('voice'),
-  handleUploadError,
-  async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ success: false, message: 'No file uploaded' });
-      }
-      
-      const url = `/uploads/chat/${req.file.filename}`;
-      res.json({
-        success: true,
-        data: { url, duration: req.body.duration }
-      });
-    } catch (error) {
-      res.status(500).json({ success: false, message: error.message });
-    }
-  }
-);
-
-router.post(
   '/chat/:roomId/leave',
   requireWantedAuth,
   validateParams(z.object({ roomId: z.string() })),
   chatController.leaveChatRoom
+);
+
+
+// VIDEO CALL ROUTES
+router.post(
+  '/chat/:roomId/video',
+  rateLimiters.api,
+  requireWantedAuth,
+  validateParams(z.object({ roomId: z.string() })),
+  videoCallController.generateToken
+);
+
+router.post(
+  '/chat/:roomId/video/end',
+  rateLimiters.api,
+  requireWantedAuth,
+  validateParams(z.object({ roomId: z.string() })),
+  validate(z.object({
+    callId: z.string(),
+    duration: z.number().optional(),
+  })),
+  videoCallController.endCall
+);
+
+router.get(
+  '/chat/:roomId/calls',
+  requireWantedAuth,
+  validateParams(z.object({ roomId: z.string() })),
+  videoCallController.getCallHistory
+);
+
+
+// SUCCESS STORIES ROUTES
+router.post(
+  '/stories/share',
+  requireWantedAuth,
+  validate(z.object({
+    postId: z.string(),
+    title: z.object({ en: z.string().optional(), am: z.string().optional() }),
+    story: z.object({ en: z.string().optional(), am: z.string().optional() }),
+  })),
+  successStoryController.shareStory
+);
+
+
+// WEBHOOK ROUTES
+
+
+router.post(
+  '/webhooks/zegocloud',
+  videoCallController.webhookHandler
 );
 
 export default router;

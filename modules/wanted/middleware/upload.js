@@ -11,14 +11,15 @@ import logger from '../../../utils/logger.js';
  */
 const storage = multer.diskStorage({
   destination: async (req, file, cb) => {
-  try {
-    const uploadDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat');
-    await fs.mkdir(uploadDir, { recursive: true });
-    cb(null, uploadDir);
-  } catch (error) {
-    cb(error);
-  }
-},
+    try {
+      const dateDir = new Date().toISOString().split('T')[0];
+      const uploadDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat', dateDir);
+      await fs.mkdir(uploadDir, { recursive: true });
+      cb(null, uploadDir);
+    } catch (error) {
+      cb(error);
+    }
+  },
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
     const ext = path.extname(file.originalname);
@@ -61,35 +62,6 @@ export const chatUpload = multer({
 });
 
 /**
- * Multer instance for profile photos
- */
-const profileStorage = multer.diskStorage({
-  destination: async (req, file, cb) => {
-    try {
-      const uploadDir = path.join(env.UPLOAD_PATH, 'wanted', 'profiles');
-      await fs.mkdir(uploadDir, { recursive: true });
-      cb(null, uploadDir);
-    } catch (error) {
-      cb(error);
-    }
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
-    const ext = path.extname(file.originalname);
-    cb(null, `profile-${uniqueSuffix}${ext}`);
-  },
-});
-
-export const profileUpload = multer({
-  storage: profileStorage,
-  fileFilter: imageFilter,
-  limits: {
-    fileSize: 2 * 1024 * 1024, // 2MB for profile pictures
-    files: 1,
-  },
-});
-
-/**
  * Handle upload errors
  */
 export const handleUploadError = (err, req, res, next) => {
@@ -127,7 +99,9 @@ export const handleUploadError = (err, req, res, next) => {
   next();
 };
 
-
+/**
+ * Clean up old uploaded files (can be run as cron job)
+ */
 export const cleanupOldUploads = async (daysOld = 30) => {
   try {
     const uploadBaseDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat');

@@ -45,8 +45,28 @@ const chatRoomSchema = new mongoose.Schema({
     default: 2,
   },
   
+  // Video Calls
+  videoCalls: [{
+    roomId: {
+      type: String,
+      required: true,
+    },
+    startedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    startedAt: Date,
+    endedAt: Date,
+    duration: Number, // in seconds
+    participants: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    }],
+  }],
+  
   // Metadata
-  expiresAt: {    type: Date,
+  expiresAt: {
+    type: Date,
     default: () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
   },
   
@@ -76,13 +96,11 @@ chatRoomSchema.methods.getUnreadCount = async function(userId) {
   });
 };
 
+// Check if user is participant
 chatRoomSchema.methods.isParticipant = function(userId) {
-  const userIdStr = userId?.toString() || userId;
-  
-  return this.participants.some(p => {
-    const participantId = p.user?.toString();
-    return participantId === userIdStr && !p.hasLeft;
-  });
+  return this.participants.some(p => 
+    p.user.toString() === userId.toString() && !p.hasLeft
+  );
 };
 
 export const ChatRoom = mongoose.model('ChatRoom', chatRoomSchema);

@@ -1,238 +1,329 @@
-import nodemailer from "nodemailer";
-import { logger } from "../utils/logger.js";
+import nodemailer from 'nodemailer';
+import fs from 'fs/promises';
+import path from 'path';
+import handlebars from 'handlebars';
+import { fileURLToPath } from 'url';
+import { env } from '../config/env.js';
+import logger from '../utils/logger.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 class EmailService {
   constructor() {
     this.transporter = null;
-    this.isConfigured = false;
+    this.templates = {};
+    this.initialized = false;
+    this.initializing = null;
+    this.available = false;
   }
 
   async initialize() {
-    if (this.transporter || this.isConfigured) {
-      return;
+    if (this.initialized) {
+      return this.available;
     }
 
-    const host = process.env.SMTP_HOST || process.env.EMAIL_HOST;
-    const port = parseInt(
-      process.env.SMTP_PORT || process.env.EMAIL_PORT || "587",
-      10,
-    );
-    const user = process.env.SMTP_USER || process.env.EMAIL_USER;
-    const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
-
-    if (!host || !user || !pass) {
-      logger.warn(
-        "Email service not configured (set SMTP_* or EMAIL_* variables)",
-      );
-      this.isConfigured = false;
-      return;
+    if (this.initializing) {
+      return this.initializing;
     }
 
-    this.transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass },
-    });
+    this.initializing = this.initializeInternal();
 
     try {
-      await this.transporter.verify();
-      this.isConfigured = true;
-      logger.info("Email service initialized");
-    } catch (error) {
-      this.transporter = null;
-      this.isConfigured = false;
-      logger.error("Email service verification failed", {
-        message: error.message,
-      });
+      return await this.initializing;
+    } finally {
+      this.initializing = null;
     }
   }
 
-  async sendMail({ to, subject, text, html }) {
-    await this.initialize();
+  async initializeInternal() {
+    try {
+      await this.loadTemplates();
 
-    if (!this.transporter) {
-      return { success: false, error: "Email service not configured" };
+      if (env.isProduction) {
+        if (!env.EMAIL_ENABLED) {
+          logger.warn('SMTP credentials are not configured. Email sending is disabled.');
+          this.initialized = true;
+          this.available = false;
+          return this.available;
+        }
+
+        this.transporter = nodemailer.createTransport({
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT,
+          secure: env.SMTP_SECURE,
+          auth: {
+            user: env.SMTP_USER,
+            pass: env.SMTP_PASS,
+          },
+        });
+
+        await this.transporter.verify();
+        this.available = true;
+      } else {
+        try {
+          const testAccount = await nodemailer.createTestAccount();
+          this.transporter = nodemailer.createTransport({
+            host: 'smtp.ethereal.email',
+            port: 587,
+            secure: false,
+            auth: {
+              user: testAccount.user,
+              pass: testAccount.pass,
+            },
+          });
+          this.available = true;
+          logger.info('Development email transport ready', { account: testAccount.user });
+        } catch (error) {
+          this.available = false;
+          this.transporter = null;
+          logger.warn(
+            'Unable to initialize development email transport. Email sending is disabled.',
+            { error: error.message },
+          );
+        }
+      }
+
+      this.initialized = true;
+      return this.available;
+    } catch (error) {
+      this.initialized = true;
+      this.available = false;
+      this.transporter = null;
+      logger.error('Email service initialization failed', {
+        error: error.message,
+        stack: error.stack,
+      });
+      return this.available;
+    }
+  }
+
+  async loadTemplates() {
+    if (Object.keys(this.templates).length > 0) {
+      return;
     }
 
+    const templateDir = path.join(__dirname, '../templates/email');
+    const templates = [
+      'claim-notification',
+      'claim-approved',
+      'claim-rejected',
+      'new-message',
+      'verification-code',
+      'welcome',
+      'password-reset',
+      'reconnection-celebration',
+    ];
+
+    for (const name of templates) {
+      try {
+        const htmlPath = path.join(templateDir, `${name}.html`);
+        const textPath = path.join(templateDir, `${name}.txt`);
+
+        const html = await fs.readFile(htmlPath, 'utf-8');
+        const text = await fs.readFile(textPath, 'utf-8').catch(() => null);
+
+        this.templates[name] = {
+          html: handlebars.compile(html),
+          text: text ? handlebars.compile(text) : null,
+        };
+      } catch (error) {
+        logger.warn(`Failed to load email template ${name}`, { error: error.message });
+      }
+    }
+  }
+
+  async sendEmail({ to, subject, template, data, language = 'en', html, text, from }) {
     try {
-      const result = await this.transporter.sendMail({
-        from:
-          process.env.SMTP_FROM ||
-          process.env.EMAIL_FROM ||
-          process.env.SMTP_USER ||
-          process.env.EMAIL_USER,
+      await this.initialize();
+
+      if (!this.available || !this.transporter) {
+        const message = 'Email transport is not available';
+        logger.warn(message, { to, subject, template });
+        return { success: false, error: message };
+      }
+
+      const templateData = {
+        ...data,
+        language,
+        year: new Date().getFullYear(),
+        appName: language === 'am' ? 'Falagiye' : 'Falagiye',
+        frontendUrl: env.FRONTEND_URL,
+        supportEmail: env.SUPPORT_EMAIL,
+        amharic: language === 'am',
+      };
+
+      let compiledHtml = html;
+      let compiledText = text;
+
+      if (template) {
+        const compiledTemplate = this.templates[template];
+
+        if (!compiledTemplate) {
+          throw new Error(`Template ${template} not found`);
+        }
+
+        compiledHtml = compiledTemplate.html(templateData);
+        compiledText = compiledTemplate.text ? compiledTemplate.text(templateData) : undefined;
+      }
+
+      if (!compiledHtml && !compiledText) {
+        throw new Error('Either template or raw html/text content is required');
+      }
+
+      const info = await this.transporter.sendMail({
+        from: from || `"${templateData.appName}" <${env.EMAIL_FROM}>`,
         to,
         subject,
-        text,
-        html,
+        html: compiledHtml,
+        text: compiledText,
       });
 
-      return { success: true, messageId: result.messageId };
+      if (!env.isProduction) {
+        logger.info('Email sent', {
+          to,
+          subject,
+          previewUrl: nodemailer.getTestMessageUrl(info),
+        });
+      }
+
+      return { success: true, messageId: info.messageId };
     } catch (error) {
-      logger.error("Email send failed", { message: error.message });
+      logger.error('Failed to send email', {
+        error: error.message,
+        stack: error.stack,
+        to,
+        subject,
+        template,
+      });
       return { success: false, error: error.message };
     }
   }
 
-  async sendEmail(payload) {
-    return this.sendMail(payload);
-  }
+  async sendClaimNotification({ to, posterName, postTitle, postUrl, claimId, language = 'en' }) {
+    const safePostTitle = postTitle || 'Falagiye Post';
+    const subject =
+      language === 'am'
+        ? `New Claim on Your Post - ${safePostTitle.slice(0, 30)}...`
+        : `New Claim on Your Post - ${safePostTitle.slice(0, 30)}...`;
 
-  buildHtmlEmail(title, lines = [], ctaLabel = "", ctaUrl = "") {
-    const body = lines
-      .filter(Boolean)
-      .map((line) => `<p style="margin: 0 0 12px;">${line}</p>`)
-      .join("");
-
-    const cta = ctaLabel && ctaUrl
-      ? `<p style="margin-top: 20px;"><a href="${ctaUrl}" style="display: inline-block; background: #1f4fd1; color: #ffffff; padding: 12px 18px; text-decoration: none; border-radius: 8px;">${ctaLabel}</a></p>`
-      : "";
-
-    return `
-      <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; background: #f7f9fc; color: #1f2937;">
-        <div style="background: #ffffff; border-radius: 12px; padding: 24px; border: 1px solid #e5e7eb;">
-          <h2 style="margin: 0 0 16px;">${title}</h2>
-          ${body}
-          ${cta}
-        </div>
-      </div>
-    `;
-  }
-
-  async sendCaseAlert(to, caseData) {
-    const subject = `Reunite Alert: ${caseData.person?.name || "Missing person"}`;
-    const text = [
-      "A missing person alert has been created.",
-      `Case ID: ${caseData.caseId}`,
-      `Priority: ${caseData.priority?.level || "MEDIUM"}`,
-      `Last Seen: ${caseData.lastSeen?.address || "Unknown"}`,
-      `Summary: ${caseData.aiData?.summary || caseData.person?.description || "No summary"}`,
-    ].join("\n");
-
-    return this.sendMail({ to, subject, text });
-  }
-
-  async sendClaimNotification({
-    to,
-    claimantName = "Someone",
-    postTitle = "your post",
-    message = "",
-    reviewUrl = "",
-  }) {
-    const subject = "New claim on your post";
-    const lines = [
-      `${claimantName} submitted a connection claim for ${postTitle}.`,
-      message ? `Message: ${message}` : "",
-    ];
-
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.filter(Boolean).join("\n"),
-      html: this.buildHtmlEmail(subject, lines, "Review claim", reviewUrl),
+      template: 'claim-notification',
+      data: {
+        posterName,
+        postTitle: safePostTitle,
+        postUrl,
+        claimId,
+        reviewUrl: `${env.FRONTEND_URL}/wanted/claims/${claimId}`,
+      },
+      language,
     });
   }
 
-  async sendClaimApproved({ to, postTitle = "your post", chatUrl = "" }) {
-    const subject = "Your claim was approved";
-    const lines = [
-      `Good news. Your claim for ${postTitle} was approved.`,
-      "You can continue the conversation in the private chat room.",
-    ];
+  async sendClaimApproved({ to, claimantName, postTitle, chatUrl, language = 'en' }) {
+    const subject = language === 'am' ? 'Your Claim Was Approved' : 'Your Claim Was Approved';
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.join("\n"),
-      html: this.buildHtmlEmail(subject, lines, "Open chat", chatUrl),
+      template: 'claim-approved',
+      data: {
+        claimantName,
+        postTitle,
+        chatUrl,
+      },
+      language,
     });
   }
 
-  async sendClaimRejected({ to, postTitle = "your post", reason = "" }) {
-    const subject = "Your claim was not approved";
-    const lines = [
-      `Your claim for ${postTitle} was not approved.`,
-      reason ? `Reason: ${reason}` : "",
-    ];
+  async sendClaimRejected({ to, claimantName, postTitle, language = 'en' }) {
+    const subject = language === 'am' ? 'Update on Your Claim' : 'Update on Your Claim';
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.filter(Boolean).join("\n"),
-      html: this.buildHtmlEmail(subject, lines),
+      template: 'claim-rejected',
+      data: {
+        claimantName,
+        postTitle,
+        browseUrl: `${env.FRONTEND_URL}/wanted`,
+      },
+      language,
     });
   }
 
-  async sendNewMessageNotification({
-    to,
-    senderName = "Someone",
-    preview = "",
-    chatUrl = "",
-  }) {
-    const subject = "You have a new message";
-    const lines = [
-      `${senderName} sent you a new message on Reunite.`,
-      preview ? `Preview: ${preview}` : "",
-    ];
+  async sendNewMessageNotification({ to, recipientName, senderName, messagePreview, chatUrl, language = 'en' }) {
+    const subject =
+      language === 'am'
+        ? `New Message from ${senderName}`
+        : `New Message from ${senderName}`;
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.filter(Boolean).join("\n"),
-      html: this.buildHtmlEmail(subject, lines, "Open chat", chatUrl),
+      template: 'new-message',
+      data: {
+        recipientName,
+        senderName,
+        messagePreview,
+        chatUrl,
+      },
+      language,
     });
   }
 
-  async sendVerificationCode({ to, code = "" }) {
-    const subject = "Your verification code";
-    const lines = [
-      "Use the code below to verify your account.",
-      code ? `Code: ${code}` : "",
-    ];
+  async sendVerificationCode({ to, code, language = 'en' }) {
+    const subject = language === 'am' ? 'Your Verification Code' : 'Your Verification Code';
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.filter(Boolean).join("\n"),
-      html: this.buildHtmlEmail(subject, lines),
+      template: 'verification-code',
+      data: { code },
+      language,
     });
   }
 
-  async sendWelcome({ to, name = "there" }) {
-    const subject = "Welcome to Reunite";
-    const lines = [
-      `Hi ${name}, welcome to Reunite.`,
-      "Your account is ready and you can now use the platform.",
-    ];
+  async sendWelcome({ to, name, language = 'en' }) {
+    const subject = language === 'am' ? 'Welcome to Falagiye' : 'Welcome to Falagiye';
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.join("\n"),
-      html: this.buildHtmlEmail(subject, lines),
+      template: 'welcome',
+      data: {
+        name,
+        createPostUrl: `${env.FRONTEND_URL}/wanted/create`,
+        browseUrl: `${env.FRONTEND_URL}/wanted`,
+      },
+      language,
     });
   }
 
-  async sendReconnectionCelebration({
-    to,
-    postTitle = "your post",
-    storyUrl = "",
-  }) {
-    const subject = "A reconnection was completed";
-    const lines = [
-      `A reconnection has been recorded for ${postTitle}.`,
-      "Thank you for helping make that happen.",
-    ];
+  async sendReconnectionCelebration({ to, name, postTitle, successStory, language = 'en' }) {
+    const subject =
+      language === 'am'
+        ? "Congratulations! You've Reconnected!"
+        : "Congratulations! You've Reconnected!";
 
-    return this.sendMail({
+    return this.sendEmail({
       to,
       subject,
-      text: lines.join("\n"),
-      html: this.buildHtmlEmail(subject, lines, "View story", storyUrl),
+      template: 'reconnection-celebration',
+      data: {
+        name,
+        postTitle,
+        successStory,
+        shareStoryUrl: `${env.FRONTEND_URL}/wanted/stories/share`,
+      },
+      language,
     });
   }
 }
 
-export const emailService = new EmailService();
+const emailService = new EmailService();
+
+export const initializeEmailService = async () => emailService.initialize();
 export default emailService;

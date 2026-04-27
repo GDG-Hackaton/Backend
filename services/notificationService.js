@@ -5,7 +5,6 @@ import logger from '../utils/logger.js';
 class NotificationService {
   constructor() {
     this.supportedTypes = new Set([
-      'new_claim',
       'claim_notification',
       'claim_approved',
       'claim_rejected',
@@ -94,7 +93,6 @@ class NotificationService {
 
   async sendEmailNotification(email, type, data) {
     const handlers = {
-      new_claim: () => emailService.sendClaimNotification({ to: email, ...data }),
       claim_notification: () => emailService.sendClaimNotification({ to: email, ...data }),
       claim_approved: () => emailService.sendClaimApproved({ to: email, ...data }),
       claim_rejected: () => emailService.sendClaimRejected({ to: email, ...data }),

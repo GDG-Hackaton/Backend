@@ -111,6 +111,11 @@ export const env = {
   TELEGRAM_ADMIN_CHAT_IDS: splitCsv(process.env.TELEGRAM_ADMIN_CHAT_IDS),
   TELEGRAM_ENABLED: hasValue(process.env.TELEGRAM_BOT_TOKEN),
 
+  ZEGOCLOUD_APP_ID: parseInteger(process.env.ZEGOCLOUD_APP_ID, 0),
+  ZEGOCLOUD_SERVER_SECRET: process.env.ZEGOCLOUD_SERVER_SECRET || '',
+  ZEGOCLOUD_WEBHOOK_SECRET: process.env.ZEGOCLOUD_WEBHOOK_SECRET || '',
+  ENABLE_VIDEO_CALLS: parseBoolean(process.env.ENABLE_VIDEO_CALLS, true),
+
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID || '',
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || '',
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER || '',
@@ -197,6 +202,10 @@ if (
   hasValue(env.TELEGRAM_WEBHOOK_URL)
 ) {
   validationWarnings.push('TELEGRAM_WEBHOOK_SECRET is not set. Telegram webhook verification is weaker than recommended.');
+}
+
+if (env.ENABLE_VIDEO_CALLS && (!env.ZEGOCLOUD_APP_ID || !hasValue(env.ZEGOCLOUD_SERVER_SECRET))) {
+  validationWarnings.push('Video calls are enabled but ZEGOCLOUD credentials are incomplete.');
 }
 
 for (const warning of validationWarnings) {

@@ -60,15 +60,18 @@ class TelegramChannelService {
     const postUrl = `${env.FRONTEND_URL}/wanted/post/${post._id}`;
     const browseUrl = `${env.FRONTEND_URL}/wanted`;
     
+  //  poster name
+    const posterName = profile?.realName || 'A community member';
+
     const categoryLabels = {
-      childhood_friend: '🧸 Childhood Friend | የልጅነት ጓደኛ',
-      old_neighbor: '🏠 Old Neighbor | የቀድሞ ጎረቤት',
-      former_colleague: '💼 Former Colleague | የቀድሞ የስራ ባልደረባ',
-      school_friend: '📚 School Friend | የትምህርት ቤት ጓደኛ',
-      community_member: '🤝 Community | የማህበረሰብ አባል',
-      event_connection: '🎉 Met at Event | በክስተት የተዋወቅን',
-      family_connection: '👨‍👩‍👧‍👦 Family | የቤተሰብ ግንኙነት',
-      other: '💫 Other | ሌላ',
+      childhood_friend: ' Childhood Friend | የልጅነት ጓደኛ ',
+      old_neighbor: ' Old Neighbor | የቀድሞ ጎረቤት',
+      former_colleague: ' Former Colleague | የቀድሞ የስራ ባልደረባ',
+      school_friend: 'School Friend | የትምህርት ቤት ጓደኛ',
+      community_member: ' Community | አብሮ አደግ ',
+      event_connection: ' Met at Event | ኤቨንት ላይ የተዋወቅን',
+      family_connection: ' Family | የቤተሰብ ግንኙነት',
+      other: ' Other | ሌላ',
     };
 
     const category = categoryLabels[post.category] || '💫 Other | ሌላ';
@@ -78,23 +81,25 @@ class TelegramChannelService {
       `🆕 <b>አዲስ ፍለጋ | NEW SEARCH</b>`,
       ``,
       // ── PERSON INFO ──
-      `👤 <b>${personName}</b>${nickname ? ' ' + nickname : ''}`,
-      `🏷️ ${category}`,
-      `📍 ${location}`,
-      `📅 ${year}${timeframe}`,
+      ` <b> ፈላጊ ${posterName}</b> is looking for`
+      ,
+      ` <b>ተፈላጊ ${personName}</b>${nickname ? ' ' + nickname : ''}`,
+      ` ${category}`,
+      ` ${location}`,
+      ` ${year}${timeframe}`,
       ``,
       // ── MEMORY ──
-      `📝 <b>ትዝታ | Memory:</b>`,
+      ` <b>ያጋሩት ትዝታ |Shared Memory:</b>`,
       `<i>"${memory}${post.memoryText?.en?.length > 200 ? '...' : ''}"</i>`,
       ``,
       // ── CLICKABLE BUTTON ──
-      `🔗 <a href="${postUrl}">👆 ሙሉውን ለማግኘት | View This Post</a>`,
+      ` <a href="${postUrl}">👆 ሙሉውን ለመመልከት | View This Post</a>`,
       ``,
       // ── SECONDARY LINK ──
-      `🔍 <a href="${browseUrl}">ሌሎች ፍለጋዎችን ያስሱ | Browse All Posts</a>`,
+      ` <a href="${browseUrl}">ሁሉንም ፍለጋዎችን ለማየት | Browse All Posts</a>`,
       ``,
       // ── HASHTAGS ──
-      `#Falagiye #Reunite #${city.replace(/\s+/g, '_')} #Ethiopia`,
+      `#Felagiye #Reunite #${city.replace(/\s+/g, '_')} #Ethiopia`,
     ].join('\n');
 
     return this.sendToChannel(message, {
@@ -117,28 +122,28 @@ class TelegramChannelService {
     
     const message = [
       // ── CELEBRATION HEADER ──
-      `🎉🎉🎉 <b>ዳግም ተገናኝተዋል!</b>`,
-      `🎉🎉🎉 <b>REUNITED!</b>`,
+      `🎉 <b>ዳግም የተገናኙ!</b>`,
+      `🎉 <b>REUNITED!</b>`,
       ``,
       // ── DETAILS ──
-      `❤️ <b>${personName}</b> እና የሚፈልጉት ሰው ተገናኝተዋል!`,
-      `❤️ <b>${personName}</b> has been reunited!`,
+      ` <b>${personName}</b> የሚፈልጉትን ሰው አግኝተዋል!`,
+      ` <b>${personName}</b> has been reunited!`,
       ``,
-      `📍 ${city}, ${year}`,
+      ` ${city}, ${year}`,
       ``,
       // ── STORY ──
-      story ? `💬 <i>"${story.slice(0, 250)}${story.length > 250 ? '...' : ''}"</i>` : '',
+      story ? ` <i>"${story.slice(0, 250)}${story.length > 250 ? '...' : ''}"</i>` : '',
       story ? `` : '',
       // ── CTA ──
-      `🌟 <b>እርስዎም የሚፈልጉትን ሰው ያግኙ!</b>`,
-      `🌟 <b>Find who you're looking for too!</b>`,
+      ` <b>እርስዎም የሚፈልጉትን ሰው ያግኙ!</b>`,
+      `<b>Find who you're looking for too!</b>`,
       ``,
       // ── CLICKABLE LINKS ──
-      `📖 <a href="${postUrl}">👆 ሙሉ ታሪክ ያንብቡ | Read Full Story</a>`,
-      `🔍 <a href="${browseUrl}">ሌሎችንም ያስሱ | Browse Posts</a>`,
+      ` <a href="${postUrl}"> ሙሉውን ታሪክ ያንብቡ | Read Full Story</a>`,
+      ` <a href="${browseUrl}">ሌሎችንም ያስሱ | Browse Posts</a>`,
       ``,
       // ── HASHTAGS ──
-      `#Reunited #Success #Falagiye #Hope`,
+      `#Reunited #Success #Felagiye #Hope`,
     ].join('\n');
 
     return this.sendToChannel(message);
@@ -167,18 +172,18 @@ class TelegramChannelService {
 
     const message = [
       // ── HEADER ──
-      `📊 <b>ዕለታዊ ማጠቃለያ | DAILY SUMMARY</b>`,
-      `📅 ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`,
+      ` <b>ዕለታዊ ማጠቃለያ | DAILY SUMMARY</b>`,
+      ` ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`,
       ``,
       // ── STATS ──
-      `🔍 <b>ንቁ ፍለጋዎች | Active:</b> ${activeCount}`,
+      `🔍 <b>ፍለጋ ላይ ያሉ | Active:</b> ${activeCount}`,
       `🆕 <b>ዛሬ የተጨመሩ | New Today:</b> ${todayCount}`,
-      `🎉 <b>የተገናኙ | Reunited:</b> ${totalReunited}`,
-      `👥 <b>ተቀላቃዮች | Members:</b> ${totalProfiles}`,
-      `📈 <b>የስኬት መጠን | Success Rate:</b> ${successRate}%`,
+      ` <b>የተገናኙ | Reunited:</b> ${totalReunited}`,
+      ` <b>አባላት | Members:</b> ${totalProfiles}`,
+      ` <b>የስኬት መጠን | Success Rate:</b> ${successRate}%`,
       ``,
       // ── FEATURED POSTS ──
-      `🔥 <b>የቅርብ ጊዜ ፍለጋዎች | Recent Searches:</b>`,
+      ` <b>የቅርብ ጊዜ ፍለጋዎች | Recent Searches:</b>`,
     ].join('\n');
 
     // Add recent posts
@@ -200,12 +205,12 @@ class TelegramChannelService {
 
     fullMessage += [
       ``,
-      `💫 <b>እርስዎም ማገናኘት ይችላሉ!</b>`,
+      `💫 <b>እርስዎም የኛ አባል በመሆን ሰዎችን ማገናኘት ይችላሉ!</b>`,
       `💫 <b>You can help reconnect people!</b>`,
       ``,
-      `🔗 <a href="${env.FRONTEND_URL}/wanted">👆 አሁኑኑ ያስሱ | Browse Now</a>`,
+      `🔗 <a href="${env.FRONTEND_URL}/wanted"> አሁኑኑ ያስሱ </a> | <a href="${env.FRONTEND_URL}/wanted">Browse Now</a>`,
       ``,
-      `#Falagiye #DailyStats #Reunite`,
+      `#Felagiye #DailyStats #Reunite`,
     ].join('\n');
 
     return this.sendToChannel(fullMessage);

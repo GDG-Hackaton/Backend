@@ -1,385 +1,322 @@
-import { ChatRoom, Message, WantedProfile, WantedPost, Claim } from '../index.js';
-import { redis } from '../../../config/redis.js';
-import { env } from '../../../config/env.js';
-import { Server } from 'socket.io';
-import jwt from 'jsonwebtoken';
-import emailService from '../../../services/emailService.js';
-import { getMessage } from '../utils/messages.js';
-import logger from '../../../utils/logger.js';
-import fs from 'fs/promises';
-import path from 'path';
-import sharp from 'sharp';
+import { ChatRoom, Message, WantedProfile } from "../index.js";
+import { redis } from "../../../config/redis.js";
+import { env } from "../../../config/env.js";
+import multer from "multer";
+import path from "path";
+import fs from "fs/promises";
+import sharp from "sharp";
+import { Server } from "socket.io";
+import jwt from "jsonwebtoken";
+import emailService from "../../../services/emailService.js";
+import { getMessage } from "../utils/messages.js";
+import logger from "../../../utils/logger.js";
 
 class ChatService {
   constructor() {
     this.io = null;
-    this.rootIo = null;
-    this.namespace = env.WANTED_SOCKET_NAMESPACE || '/wanted';
     this.userSockets = new Map(); 
-    this.socketUsers = new Map(); 
-    this.typingTimeouts = new Map();
-    this.connectedUsers = new Map(); 
+    this.setupFileUpload();
   }
 
-  /**
-   * Initialize Socket.io with authentication
-   */
-  async initialize(serverOrIo) {
-    if (this.io) {
-      return this.io;
-    }
+  // Setup file upload with multer
+  setupFileUpload() {
+    const storage = multer.diskStorage({
+      destination: async (req, file, cb) => {
+        const uploadDir = path.join(env.UPLOAD_PATH, "chat");
+        await fs.mkdir(uploadDir, { recursive: true });
+        cb(null, uploadDir);
+      },
+      filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+        cb(
+          null,
+          file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname),
+        );
+      },
+    });
 
-    const socketOptions = {
+    this.upload = multer({
+      storage,
+      limits: {
+        fileSize: env.MAX_FILE_SIZE,
+      },
+      fileFilter: (req, file, cb) => {
+        const allowedTypes = env.FALAGIYE_WANTED.ALLOWED_PHOTO_TYPES;
+        if (allowedTypes.includes(file.mimetype)) {
+          cb(null, true);
+        } else {
+          cb(new Error("Invalid file type"), false);
+        }
+      },
+    });
+  }
+
+  // Initialize Socket.io
+  initializeSocket(server) {
+    this.io = new Server(server, {
       cors: {
-        origin: env.isProduction ? (env.CLIENT_URLS || []) : true,
-        methods: ['GET', 'POST'],
+        origin: env.CLIENT_URLS,
+        methods: ["GET", "POST"],
         credentials: true,
       },
-      pingTimeout: 60000,
-      pingInterval: 25000,
-      transports: ['websocket', 'polling'],
-    };
-
-    this.rootIo = typeof serverOrIo?.of === 'function'
-      ? serverOrIo
-      : new Server(serverOrIo, socketOptions);
-
-    this.io = this.rootIo.of(this.namespace);
+      allowEIO3: true,
+      transports: ["websocket", "polling"],
+    });
 
     // Authentication middleware
     this.io.use(async (socket, next) => {
       try {
-        const token = socket.handshake.auth.token || 
-                     socket.handshake.query.token;
-        
-        if (!token) {
-          return next(new Error('Authentication required'));
-        }
-
-        const decoded = jwt.verify(token, env.JWT_SECRET);
-        const profile = await WantedProfile.findOne({ userId: decoded.id });
-        
-        if (!profile) {
-          return next(new Error('Profile not found'));
-        }
-
-        socket.userId = decoded.id;
-        socket.userProfile = profile;
+        const token = socket.handshake.auth.token;
+        const userId = await this.verifyToken(token);
+        socket.userId = userId;
         next();
       } catch (error) {
-        logger.error('Socket authentication failed', { error: error.message });
-        next(new Error('Authentication failed'));
+        next(new Error("Authentication failed"));
       }
     });
 
-    // Handle connections
-    this.io.on('connection', (socket) => this.handleConnection(socket));
-
-    logger.info('Chat service initialized successfully', {
-      namespace: this.namespace,
+    this.io.on("connection", (socket) => {
+      this.handleConnection(socket);
     });
-    return this.io;
+
+    logger.info("Socket.io initialized for chat service");
   }
 
-  /**
-   * Handle new socket connection
-   */
-  async handleConnection(socket) {
-    const userId = socket.userId.toString();
-    const profile = socket.userProfile;
+  // Verify JWT token
+  async verifyToken(token) {
+    // Implement JWT verification
+    const decoded = jwt.verify(token, env.JWT_SECRET);
+    return decoded.id;
+  }
 
+  // Handle socket connection
+  handleConnection(socket) {
+    const userId = socket.userId;
+
+    // Store socket mapping
+    this.userSockets.set(userId.toString(), socket.id);
+
+    logger.info("User connected to chat", { userId: userId?.toString() });
+
+    // Join user's chat rooms
+    this.joinUserChatRooms(socket, userId);
+
+    // Handle events
+    socket.on("join-room", (roomId) => this.handleJoinRoom(socket, roomId));
+    socket.on("leave-room", (roomId) => this.handleLeaveRoom(socket, roomId));
+    socket.on("send-message", (data) => this.handleSendMessage(socket, data));
+    socket.on("mark-read", (data) => this.handleMarkRead(socket, data));
+    socket.on("typing", (data) => this.handleTyping(socket, data));
+    socket.on("disconnect", () => this.handleDisconnect(socket));
+  }
+
+  // Join all user's chat rooms
+  async joinUserChatRooms(socket, userId) {
     try {
-      if (!this.userSockets.has(userId)) {
-        this.userSockets.set(userId, new Set());
-      }
-      this.userSockets.get(userId).add(socket.id);
-      this.socketUsers.set(socket.id, userId);
-
-      this.connectedUsers.set(userId, {
-        profile: {
-          realName: profile.realName,
-          displayName: profile.displayName,
-          trustScore: profile.trustScore,
-        },
-        lastSeen: new Date(),
+      const chatRooms = await ChatRoom.find({
+        "participants.user": userId,
+        "participants.hasLeft": false,
       });
 
-      logger.info('User connected to chat', {
-        userId,
-        socketCount: this.userSockets.get(userId).size,
-      });
-
-      await this.joinUserRooms(socket, userId);
-      this.broadcastUserStatus(userId, true);
-      this.setupEventHandlers(socket, userId);
-
-      socket.emit('connected', {
-        userId,
-        profile: this.connectedUsers.get(userId).profile,
-      });
-
-    } catch (error) {
-      logger.error('Error handling connection', {
-        userId,
-        error: error.message,
-        stack: error.stack,
-      });
-    }
-  }
-
-  /**
-   * Set up socket event handlers
-   */
-  setupEventHandlers(socket, userId) {
-    socket.on('join-room', (roomId) => this.handleJoinRoom(socket, userId, roomId));
-    socket.on('leave-room', (roomId) => this.handleLeaveRoom(socket, userId, roomId));
-    socket.on('send-message', (data) => this.handleSendMessage(socket, userId, data));
-    socket.on('mark-read', (data) => this.handleMarkRead(socket, userId, data));
-    socket.on('typing', (data) => {
-      const { roomId, isTyping } = data || {};
-      if (roomId) {
-        if (isTyping) this.handleTypingStart(socket, userId, roomId);
-        else this.handleTypingStop(socket, userId, roomId);
-      }
-    });
-    socket.on('typing-start', (roomId) => this.handleTypingStart(socket, userId, roomId));
-    socket.on('typing-stop', (roomId) => this.handleTypingStop(socket, userId, roomId));
-    socket.on('get-unread-counts', () => this.sendUnreadCounts(socket, userId));
-    socket.on('disconnect', () => this.handleDisconnect(socket, userId));
-  }
-
-  /**
-   * Join all user's active chat rooms
-   */
-  async joinUserRooms(socket, userId) {
-    try {
-      const activeRooms = await ChatRoom.find({
-        'participants.user': userId,
-        'participants.hasLeft': false,
-        expiresAt: { $gt: new Date() },
-      }).select('_id participants');
-
-      for (const room of activeRooms) {
+      chatRooms.forEach((room) => {
         socket.join(`chat:${room._id}`);
+      });
+
+      // Get unread counts
+      const unreadCounts = {};
+      for (const room of chatRooms) {
+        unreadCounts[room._id] = await room.getUnreadCount(userId);
       }
 
-      logger.info('User joined rooms', {
-        userId,
-        roomCount: activeRooms.length,
-      });
+      socket.emit("unread-counts", unreadCounts);
     } catch (error) {
-      logger.error('Error joining user rooms', {
-        userId,
-        error: error.message,
-      });
+      logger.error("Error joining chat rooms", { error: error.message, stack: error.stack });
     }
   }
 
-  /**
-   * Handle joining a specific chat room
-   */
-  async handleJoinRoom(socket, userId, roomId) {
+  // Handle joining a specific room
+  async handleJoinRoom(socket, roomId) {
     try {
-      const room = await ChatRoom.findById(roomId);
-      
-      if (!room) {
-        return socket.emit('error', {
-          code: 'ROOM_NOT_FOUND',
-          message: 'Chat room not found',
-        });
-      }
+      const userId = socket.userId;
 
-      if (!room.isParticipant(userId)) {
-        return socket.emit('error', {
-          code: 'ACCESS_DENIED',
-          message: 'You are not a participant in this chat',
-        });
-      }
-
-      if (new Date() > room.expiresAt) {
-        return socket.emit('error', {
-          code: 'CHAT_EXPIRED',
-          message: 'This chat has expired',
-        });
+      // Verify user is participant
+      const chatRoom = await ChatRoom.findById(roomId);
+      if (!chatRoom || !chatRoom.isParticipant(userId)) {
+        socket.emit("error", { message: "Access denied" });
+        return;
       }
 
       socket.join(`chat:${roomId}`);
 
+      // Send recent messages
       const messages = await Message.find({ chatRoom: roomId })
         .sort({ createdAt: -1 })
         .limit(50)
-        .populate('sender', 'realName displayName')
-        .lean();
+        .populate("sender", "realName displayName");
 
-      const otherParticipant = room.participants.find(
-        p => p.user.toString() !== userId
-      );
-      
-      let otherUser = null;
-      if (otherParticipant) {
-        const otherProfile = await WantedProfile.findById(otherParticipant.profile)
-          .select('realName displayName trustScore lastActive');
-        otherUser = {
-          ...otherProfile?.toObject(),
-          isOnline: this.isUserOnline(otherParticipant.user.toString()),
-        };
-      }
+      socket.emit("room-joined", {
+        roomId,
+        messages: messages.reverse(),
+      });
 
-      const participant = room.participants.find(
-        p => p.user.toString() === userId
+      // Update participant's last read
+      const participant = chatRoom.participants.find(
+        (p) => p.user.toString() === userId.toString(),
       );
       if (participant) {
         participant.lastRead = new Date();
-        await room.save();
+        await chatRoom.save();
       }
-
-      socket.emit('room-joined', {
-        roomId,
-        messages: messages.reverse(),
-        otherUser,
-        expiresAt: room.expiresAt,
-        claim: room.claim,
-      });
-
-      socket.to(`chat:${roomId}`).emit('user-joined-room', {
-        userId,
-        timestamp: new Date(),
-      });
-
     } catch (error) {
-      logger.error('Error joining room', {
-        userId,
-        roomId,
-        error: error.message,
-      });
-      socket.emit('error', {
-        code: 'JOIN_FAILED',
-        message: 'Failed to join chat room',
-      });
+      logger.error("Error joining room", { error: error.message, stack: error.stack });
+      socket.emit("error", { message: "Failed to join room" });
     }
   }
 
-  /**
-   * Handle leaving a chat room
-   */
-  handleLeaveRoom(socket, userId, roomId) {
+  // Handle leaving room
+  handleLeaveRoom(socket, roomId) {
     socket.leave(`chat:${roomId}`);
-    socket.emit('room-left', { roomId });
-    
-    socket.to(`chat:${roomId}`).emit('user-left-room', {
-      userId,
-      timestamp: new Date(),
-    });
+    socket.emit("room-left", { roomId });
   }
 
-  /**
-   * Handle sending a message
-   */
-  async handleSendMessage(socket, userId, data) {
+  async sendMessage(roomId, userId, { content, type = "text", metadata = {} }) {
+    const chatRoom = await ChatRoom.findById(roomId);
+
+    if (!chatRoom || !chatRoom.isParticipant(userId)) {
+      throw new Error("ACCESS_DENIED");
+    }
+
+    if (new Date() > chatRoom.expiresAt) {
+      throw new Error("CHAT_EXPIRED");
+    }
+
+    const message = await Message.create({
+      chatRoom: roomId,
+      sender: userId,
+      type,
+      content,
+      metadata,
+    });
+
+    await message.populate("sender", "realName displayName");
+
+    chatRoom.lastMessageAt = new Date();
+    await chatRoom.save();
+
+    await this.sendMessageNotifications(chatRoom, message, userId);
+
+    return message;
+  }
+
+  broadcastMessage(message) {
+    if (!this.io || !message?.chatRoom) {
+      return;
+    }
+
+    this.io.to(`chat:${message.chatRoom}`).emit("new-message", message);
+  }
+
+  // Handle sending message
+  async handleSendMessage(socket, data) {
     try {
-      const { roomId, content, type = 'text', metadata = {}, tempId } = data;
-
-      if (!roomId || !content) {
-        return socket.emit('error', {
-          code: 'INVALID_INPUT',
-          message: 'Room ID and content are required',
-        });
-      }
-
-      if (content.length > 5000) {
-        return socket.emit('error', {
-          code: 'CONTENT_TOO_LONG',
-          message: 'Message too long (max 5000 characters)',
-        });
-      }
-
-      const rateLimitKey = `chat:msg:rate:${userId}:${roomId}`;
-      const msgCount = await redis.incr(rateLimitKey);
-      await redis.expire(rateLimitKey, 60);
-
-      if (msgCount > 30) {
-        return socket.emit('error', {
-          code: 'RATE_LIMITED',
-          message: 'Message rate limit exceeded. Please slow down.',
-        });
-      }
-
-      const room = await ChatRoom.findById(roomId);
-      
-      if (!room) {
-        return socket.emit('error', {
-          code: 'ROOM_NOT_FOUND',
-          message: 'Chat room not found',
-        });
-      }
-
-      if (!room.isParticipant(userId)) {
-        return socket.emit('error', {
-          code: 'ACCESS_DENIED',
-          message: 'You are not a participant',
-        });
-      }
-
-      if (new Date() > room.expiresAt) {
-        return socket.emit('error', {
-          code: 'CHAT_EXPIRED',
-          message: 'This chat has expired',
-        });
-      }
-
-      const sanitizedContent = this.sanitizeContent(content);
-
-      const message = await Message.create({
-        chatRoom: roomId,
-        sender: userId,
+      const { roomId, content, type = "text", metadata = {} } = data;
+      const userId = socket.userId;
+      const message = await this.sendMessage(roomId, userId, {
+        content,
         type,
-        content: sanitizedContent,
-        metadata: this.sanitizeMetadata(metadata),
-      });
-
-      await message.populate('sender', 'realName displayName');
-
-      room.lastMessageAt = new Date();
-      await room.save();
-
-      this.io.to(`chat:${roomId}`).emit('new-message', {
-        ...message.toObject(),
-        tempId,
-      });
-
-      this.handleTypingStop(socket, userId, roomId);
-
-      this.sendMessageNotifications(room, message, userId).catch(err => {
-        logger.error('Failed to send message notifications', { error: err.message });
+        metadata,
       });
 
     } catch (error) {
-      logger.error('Error sending message', {
-        userId,
-        error: error.message,
-        stack: error.stack,
-      });
-      socket.emit('error', {
-        code: 'SEND_FAILED',
-        message: 'Failed to send message',
+      socket.emit("error", {
+        message:
+          error.message === "CHAT_EXPIRED"
+            ? "Chat has expired"
+            : "Failed to send message",
       });
     }
   }
 
-  /**
-   * Handle marking messages as read
-   */
-  async handleMarkRead(socket, userId, data) {
+  // Send notifications for new message
+  async sendMessageNotifications(chatRoom, message, senderId) {
+    try {
+      const offlineParticipants = chatRoom.participants.filter((p) => {
+        const socketId = this.userSockets.get(p.user.toString());
+        return (
+          !socketId && p.user.toString() !== senderId.toString() && !p.hasLeft
+        );
+      });
+
+      for (const participant of offlineParticipants) {
+        const profile = await WantedProfile.findById(
+          participant.profile,
+        ).populate("userId", "email");
+
+        if (
+          profile?.userId?.email &&
+          profile.privacySettings.allowNotifications
+        ) {
+          // Send email notification
+          const subject = getMessage(
+            "email",
+            "new_message_subject",
+            profile.preferredLanguage,
+          );
+
+          await emailService.sendEmail({
+            to: profile.userId.email,
+            subject,
+            html: this.generateNewMessageEmail(
+              chatRoom,
+              message,
+              profile.preferredLanguage,
+            ),
+          });
+        }
+      }
+    } catch (error) {
+      logger.error("Error sending message notifications", { error: error.message, stack: error.stack });
+    }
+  }
+
+  // Generate new message email
+  generateNewMessageEmail(chatRoom, message, language) {
+    const chatUrl = `${env.CLIENT_URL}/wanted/chat/${chatRoom._id}`;
+
+    if (language === "am") {
+      return `
+        <div dir="ltr" style="font-family: Arial, sans-serif;">
+          <h2>በፈላጊዬ ቻት ውስጥ አዲስ መልእክት</h2>
+          <p>አዲስ መልእክት ደርሶዎታል። ለማየት የሚከተለውን ሊንክ ይጫኑ፡</p>
+          <a href="${chatUrl}" style="background: #4F46E5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+            ቻት ይክፈቱ
+          </a>
+        </div>
+      `;
+    }
+
+    return `
+      <div style="font-family: Arial, sans-serif;">
+        <h2>New Message in Your Falagiye Chat</h2>
+        <p>You have a new message in your reconnection chat.</p>
+        <a href="${chatUrl}" style="background: #4F46E5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          Open Chat
+        </a>
+      </div>
+    `;
+  }
+
+  // Handle marking messages as read
+  async handleMarkRead(socket, data) {
     try {
       const { roomId, messageIds } = data;
+      const userId = socket.userId;
 
-      if (!roomId || !messageIds?.length) return;
-
+      // Update messages
       await Message.updateMany(
         {
           _id: { $in: messageIds },
-          chatRoom: roomId,
-          'readBy.user': { $ne: userId },
+          "readBy.user": { $ne: userId },
         },
         {
           $push: {
@@ -388,452 +325,79 @@ class ChatService {
               readAt: new Date(),
             },
           },
-        }
+        },
       );
 
-      const room = await ChatRoom.findById(roomId);
-      if (room) {
-        const participant = room.participants.find(
-          p => p.user.toString() === userId
+      // Update participant's last read in chat room
+      const chatRoom = await ChatRoom.findById(roomId);
+      if (chatRoom) {
+        const participant = chatRoom.participants.find(
+          (p) => p.user.toString() === userId.toString(),
         );
         if (participant) {
           participant.lastRead = new Date();
-          await room.save();
+          await chatRoom.save();
         }
       }
 
-      socket.to(`chat:${roomId}`).emit('messages-read', {
+      // Notify others that messages were read
+      socket.to(`chat:${roomId}`).emit("messages-read", {
         userId,
         messageIds,
-        timestamp: new Date(),
       });
-
     } catch (error) {
-      logger.error('Error marking messages read', {
-        userId,
-        error: error.message,
-      });
+      logger.error("Error marking messages as read", { error: error.message, stack: error.stack });
     }
   }
 
-  /**
-   * Handle typing start
-   */
-  handleTypingStart(socket, userId, roomId) {
-    this.clearTypingTimeout(userId, roomId);
+  // Handle typing indicator
+  handleTyping(socket, data) {
+    const { roomId, isTyping } = data;
+    const userId = socket.userId;
 
-    socket.to(`chat:${roomId}`).emit('user-typing', {
+    socket.to(`chat:${roomId}`).emit("user-typing", {
       userId,
-      isTyping: true,
-    });
-
-    const timeoutKey = `${userId}:${roomId}`;
-    const timeout = setTimeout(() => {
-      this.handleTypingStop(socket, userId, roomId);
-    }, 5000);
-
-    this.typingTimeouts.set(timeoutKey, timeout);
-  }
-
-  /**
-   * Handle typing stop
-   */
-  handleTypingStop(socket, userId, roomId) {
-    this.clearTypingTimeout(userId, roomId);
-
-    socket.to(`chat:${roomId}`).emit('user-typing', {
-      userId,
-      isTyping: false,
+      isTyping,
     });
   }
 
-  /**
-   * Clear typing timeout
-   */
-  clearTypingTimeout(userId, roomId) {
-    const timeoutKey = `${userId}:${roomId}`;
-    const existingTimeout = this.typingTimeouts.get(timeoutKey);
-    
-    if (existingTimeout) {
-      clearTimeout(existingTimeout);
-      this.typingTimeouts.delete(timeoutKey);
-    }
+  // Handle disconnect
+  handleDisconnect(socket) {
+    const userId = socket.userId;
+    this.userSockets.delete(userId.toString());
+    logger.info("User disconnected from chat", { userId: userId?.toString() });
   }
 
-  /**
-   * Handle disconnection
-   */
-  async handleDisconnect(socket, userId) {
-    try {
-      const userSocketSet = this.userSockets.get(userId);
-      if (userSocketSet) {
-        userSocketSet.delete(socket.id);
-        
-        if (userSocketSet.size === 0) {
-          this.userSockets.delete(userId);
-          this.broadcastUserStatus(userId, false);
-          
-          if (this.connectedUsers.has(userId)) {
-            this.connectedUsers.get(userId).lastSeen = new Date();
-          }
-        }
-      }
+  // Upload photo
+  async uploadPhoto(file, userId) {
+    // Optimize image
+    const optimizedPath = file.path.replace(/(\.[\w]+)$/, "-optimized$1");
 
-      this.socketUsers.delete(socket.id);
+    await sharp(file.path)
+      .resize(1920, 1920, { fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 85 })
+      .toFile(optimizedPath);
 
-      logger.info('User disconnected from chat', {
-        userId,
-        remainingSockets: this.userSockets.get(userId)?.size || 0,
-      });
+    // Replace original with optimized
+    await fs.rename(optimizedPath, file.path);
 
-    } catch (error) {
-      logger.error('Error handling disconnect', {
-        userId,
-        error: error.message,
-      });
-    }
-  }
+    // Return URL
+    const url = `${env.API_URL}/uploads/chat/${file.filename}`;
 
-  /**
-   * Send unread message counts to user
-   */
-  async sendUnreadCounts(socket, userId) {
-    try {
-      const activeRooms = await ChatRoom.find({
-        'participants.user': userId,
-        'participants.hasLeft': false,
-        expiresAt: { $gt: new Date() },
-      });
-
-      const unreadCounts = {};
-      
-      for (const room of activeRooms) {
-        unreadCounts[room._id] = await room.getUnreadCount(userId);
-      }
-
-      socket.emit('unread-counts', unreadCounts);
-
-    } catch (error) {
-      logger.error('Error getting unread counts', {
-        userId,
-        error: error.message,
-      });
-    }
-  }
-
-  /**
-   * Broadcast user online/offline status
-   */
-  async broadcastUserStatus(userId, isOnline) {
-    try {
-      const rooms = await ChatRoom.find({
-        'participants.user': userId,
-        'participants.hasLeft': false,
-      }).select('_id');
-
-      for (const room of rooms) {
-        this.io.to(`chat:${room._id}`).emit('user-status', {
-          userId,
-          isOnline,
-          lastSeen: isOnline ? null : new Date(),
-        });
-      }
-    } catch (error) {
-      logger.error('Error broadcasting user status', {
-        userId,
-        error: error.message,
-      });
-    }
-  }
-
-  /**
-   * Send email notifications for offline messages
-   */
-  async sendMessageNotifications(room, message, senderId) {
-    try {
-      const offlineParticipants = room.participants.filter(p => {
-        const userId = p.user.toString();
-        return userId !== senderId && 
-               !p.hasLeft && 
-               !this.isUserOnline(userId);
-      });
-
-      for (const participant of offlineParticipants) {
-        const profile = await WantedProfile.findById(participant.profile)
-          .populate('userId', 'email');
-
-        if (!profile?.userId?.email) continue;
-        if (!profile.privacySettings?.allowNotifications) continue;
-
-        const lang = profile.preferredLanguage || 'en';
-        const preview = message.type === 'text' 
-          ? message.content.substring(0, 100) 
-          : `[${message.type}]`;
-
-        const emailData = this.generateNotificationEmail(
-          room, message, preview, lang
-        );
-
-        await emailService.sendEmail({
-          to: profile.userId.email,
-          ...emailData,
-        });
-      }
-    } catch (error) {
-      logger.error('Error sending message notifications', {
-        error: error.message,
-      });
-    }
-  }
-
-  /**
-   * Generate notification email
-   */
-  generateNotificationEmail(room, message, preview, language) {
-    const chatUrl = `${env.FRONTEND_URL || env.CLIENT_URL}/chat/${room._id}`;
-
-    if (language === 'am') {
-      return {
-        subject: 'አዲስ መልእክት - ፈላጊዬ',
-        html: `
-          <div dir="ltr" style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background: #4F46E5; color: white; padding: 20px; border-radius: 10px 10px 0 0;">
-              <h2 style="margin: 0;">ፈላጊዬ - አዲስ መልእክት</h2>
-            </div>
-            <div style="background: #F9FAFB; padding: 20px; border-radius: 0 0 10px 10px;">
-              <p>አዲስ መልእክት ደርሶዎታል፡</p>
-              <div style="background: white; padding: 15px; border-left: 4px solid #4F46E5; margin: 15px 0;">
-                <p style="margin: 0; color: #374151;">${preview}${message.content.length > 100 ? '...' : ''}</p>
-              </div>
-              <a href="${chatUrl}" style="display: inline-block; background: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin-top: 10px;">
-                ቻት ይክፈቱ
-              </a>
-            </div>
-          </div>
-        `,
-      };
-    }
+    // Get image dimensions
+    const metadata = await sharp(file.path).metadata();
 
     return {
-      subject: 'New Message - From Reunited',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background: #4F46E5; color: white; padding: 20px; border-radius: 10px 10px 0 0;">
-            <h2 style="margin: 0;">Reunite - New Message</h2>
-          </div>
-          <div style="background: #F9FAFB; padding: 20px; border-radius: 0 0 10px 10px;">
-            <p>You have a new message:</p>
-            <div style="background: white; padding: 15px; border-left: 4px solid #4F46E5; margin: 15px 0;">
-              <p style="margin: 0; color: #374151;">${preview}${message.content.length > 100 ? '...' : ''}</p>
-            </div>
-            <a href="${chatUrl}" style="display: inline-block; background: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; margin-top: 10px;">
-              Open Chat
-            </a>
-          </div>
-        </div>
-      `,
+      url,
+      width: metadata.width,
+      height: metadata.height,
     };
   }
 
-  /**
-   * Create chat room when claim is approved
-   */
-  async createChatRoom(claim, post) {
-    const room = await ChatRoom.create({
-      claim: claim._id,
-      participants: [
-        {
-          user: post.poster,
-          profile: post.posterProfile,
-          role: 'poster',
-        },
-        {
-          user: claim.claimant,
-          profile: claim.claimantProfile,
-          role: 'claimant',
-        },
-      ],
-      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    });
-
-    const claimantProfile = await WantedProfile.findById(claim.claimantProfile);
-    await Message.create({
-      chatRoom: room._id,
-      sender: post.poster,
-      type: 'system',
-      content: `${claimantProfile?.realName || 'User'} has joined the chat`,
-      metadata: { systemAction: 'user_joined' },
-    });
-
-    this.notifyNewChatRoom(room, post, claim);
-
-    return room;
-  }
-
-  /**
-   * Notify users about new chat room
-   */
-  async notifyNewChatRoom(room, post, claim) {
-    const roomData = {
-      roomId: room._id,
-      claimId: claim._id,
-      postId: post._id,
-      expiresAt: room.expiresAt,
-    };
-
-    const posterId = post.poster.toString();
-    if (this.isUserOnline(posterId)) {
-      this.sendToUser(posterId, 'new-chat-room', roomData);
-    }
-
-    const claimantId = claim.claimant.toString();
-    if (this.isUserOnline(claimantId)) {
-      this.sendToUser(claimantId, 'new-chat-room', roomData);
-    }
-  }
-
-  /**
-   * Send event to specific user
-   */
-  sendToUser(userId, event, data) {
-    const sockets = this.userSockets.get(userId.toString());
-    if (sockets) {
-      sockets.forEach(socketId => {
-        this.io.to(socketId).emit(event, data);
-      });
-    }
-  }
-
-  /**
-   * Check if user is online
-   */
-  isUserOnline(userId) {
-    const sockets = this.userSockets.get(userId.toString());
-    return sockets && sockets.size > 0;
-  }
-
-  /**
-   * Get user's online status
-   */
-  getUserStatus(userId) {
-    const isOnline = this.isUserOnline(userId);
-    const user = this.connectedUsers.get(userId.toString());
-    
-    return {
-      isOnline,
-      lastSeen: isOnline ? null : user?.lastSeen || null,
-    };
-  }
-
-  /**
-   * Sanitize message content
-   */
-  sanitizeContent(content) {
-    if (typeof content !== 'string') return '';
-    return content
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#x27;')
-      .trim();
-  }
-
-  /**
-   * Sanitize metadata
-   */
-  sanitizeMetadata(metadata) {
-    if (!metadata || typeof metadata !== 'object') return {};
-    
-    const sanitized = {};
-    const allowedKeys = [
-      'photoUrl', 'photoWidth', 'photoHeight',
-      'voiceUrl', 'voiceDuration',
-      'contactType', 'contactValue',
-      'systemAction',
-    ];
-
-    for (const key of allowedKeys) {
-      if (metadata[key] !== undefined) {
-        sanitized[key] = typeof metadata[key] === 'string' 
-          ? this.sanitizeContent(metadata[key]) 
-          : metadata[key];
-      }
-    }
-
-    return sanitized;
-  }
-
-  /**
-   * REST API - Get user's chat rooms
-   */
-  async getUserChatRooms(userId) {
-    const rooms = await ChatRoom.find({
-      'participants.user': userId,
-      'participants.hasLeft': false,
-    })
-      .populate({
-        path: 'participants.profile',
-        select: 'realName displayName trustScore avatarUrl',
-      })
-      .populate({
-        path: 'claim',
-        populate: {
-          path: 'post',
-          select: 'memoryText city year',
-        },
-      })
-      .sort({ lastMessageAt: -1 })
-      .lean();
-
-    const roomsWithDetails = await Promise.all(
-      rooms.map(async (room) => {
-        const lastMessage = await Message.findOne({ chatRoom: room._id })
-          .sort({ createdAt: -1 })
-          .populate('sender', 'realName')
-          .lean();
-
-        const unreadCount = await Message.countDocuments({
-          chatRoom: room._id,
-          sender: { $ne: userId },
-          createdAt: { $gt: room.participants.find(p => p.user.toString() === userId.toString())?.lastRead || 0 },
-        });
-
-        const otherParticipant = room.participants.find(
-          p => p.user.toString() !== userId.toString()
-        );
-
-        return {
-          ...room,
-          lastMessage,
-          unreadCount,
-          otherUser: otherParticipant ? {
-            ...otherParticipant.profile,
-            isOnline: this.isUserOnline(otherParticipant.user.toString()),
-          } : null,
-        };
-      })
-    );
-
-    return roomsWithDetails;
-  }
-
-  /**
-   * REST API - Get chat history
-   */
+  // Get chat history
   async getChatHistory(roomId, userId, page = 1, limit = 50) {
     const chatRoom = await ChatRoom.findById(roomId);
-    
-    if (!chatRoom) {
-      throw new Error("CHAT_NOT_FOUND");
-    }
-    
-    const isParticipant = chatRoom.participants.some((participant) => {
-      const participantUserId = participant.user?.toString();
-      const currentUserId = userId?.toString() || userId;
-      return participantUserId === currentUserId && !participant.hasLeft;
-    });
-    
-    if (!isParticipant) {
+    if (!chatRoom || !chatRoom.isParticipant(userId)) {
       throw new Error("ACCESS_DENIED");
     }
 
@@ -848,159 +412,74 @@ class ChatService {
     return messages.reverse();
   }
 
-  /**
-   * REST API - Send message
-   */
-  async sendMessage(roomId, userId, { content, type = "text", metadata = {} }) {
+  // Get user's chat rooms
+  async getUserChatRooms(userId) {
+    const chatRooms = await ChatRoom.find({
+      "participants.user": userId,
+      "participants.hasLeft": false,
+    })
+      .populate("participants.profile", "realName displayName")
+      .populate({
+        path: "claim",
+        populate: {
+          path: "post",
+          select: "memoryText city year",
+        },
+      })
+      .sort({ lastMessageAt: -1 });
+
+    // Get last message and unread count for each room
+    const roomsWithDetails = await Promise.all(
+      chatRooms.map(async (room) => {
+        const lastMessage = await Message.findOne({ chatRoom: room._id })
+          .sort({ createdAt: -1 })
+          .populate("sender", "realName");
+
+        const unreadCount = await room.getUnreadCount(userId);
+
+        return {
+          ...room.toObject(),
+          lastMessage,
+          unreadCount,
+        };
+      }),
+    );
+
+    return roomsWithDetails;
+  }
+
+  // Leave chat room
+  async leaveChatRoom(roomId, userId) {
     const chatRoom = await ChatRoom.findById(roomId);
-
-    if (!chatRoom || !chatRoom.isParticipant(userId)) {
-      throw new Error("ACCESS_DENIED");
+    if (!chatRoom) {
+      throw new Error("CHAT_NOT_FOUND");
     }
 
-    if (new Date() > chatRoom.expiresAt) {
-      throw new Error("CHAT_EXPIRED");
+    const participant = chatRoom.participants.find(
+      (p) => p.user.toString() === userId.toString(),
+    );
+
+    if (!participant) {
+      throw new Error("NOT_PARTICIPANT");
     }
 
-    let cleanContent = content;
-    let cleanMetadata = { ...metadata };
-
-    if (type === 'photo') {
-      if (content) {
-        cleanContent = this.stripOriginFromUrl(content);
-      }
-      if (metadata.photoUrl) {
-        cleanMetadata.photoUrl = this.stripOriginFromUrl(metadata.photoUrl);
-      }
-    }
-
-    const message = await Message.create({
-      chatRoom: roomId,
-      sender: userId,
-      type,
-      content: cleanContent,
-      metadata: cleanMetadata,
-    });
-
-    await message.populate("sender", "realName displayName");
-
-    chatRoom.lastMessageAt = new Date();
+    participant.hasLeft = true;
     await chatRoom.save();
 
-    await this.sendMessageNotifications(chatRoom, message, userId);
-
-    return message;
-  }
-
-  /**
-   * Strip origin from URL - keep only path
-   */
-  stripOriginFromUrl(url) {
-    if (!url) return url;
-    
-    try {
-      const urlObj = new URL(url);
-      return urlObj.pathname + urlObj.search;
-    } catch {
-      return url;
-    }
-  }
-
-  /**
-   * Broadcast message to room
-   */
-  broadcastMessage(message) {
-    if (this.io) {
-      this.io.to(`chat:${message.chatRoom}`).emit('new-message', message);
-    }
-  }
-
-  /**
-   * ✅ Upload photo - NESTED wanted/chat path
-   */
-  async uploadPhoto(file, userId) {
-    try {
-      const originalPath = file.path;
-      const filename = file.filename;
-      
-      let metadata;
-      try {
-        metadata = await sharp(originalPath).metadata();
-      } catch (err) {
-        console.error('Failed to read image metadata:', err);
-        metadata = { width: 0, height: 0 };
-      }
-      
-      // Optimize image
-      const optimizedPath = originalPath.replace(/(\.[\w]+)$/, '-optimized$1');
-      
-      await sharp(originalPath)
-        .resize(1920, 1920, { 
-          fit: 'inside', 
-          withoutEnlargement: true 
-        })
-        .jpeg({ quality: 85 })
-        .toFile(optimizedPath);
-      
-      await fs.rename(optimizedPath, originalPath);
-      
-      // ✅ NESTED PATH: /uploads/wanted/chat/filename
-      const relativeUrl = `/uploads/wanted/chat/${filename}`;
-      
-      console.log('✅ Photo uploaded successfully:', {
-        url: relativeUrl,
-        width: metadata.width,
-        height: metadata.height,
-        filePath: originalPath,
-      });
-      
-      return {
-        url: relativeUrl,
-        width: metadata.width || 0,
-        height: metadata.height || 0,
-      };
-    } catch (error) {
-      console.error('Photo upload failed:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Leave chat room
-   */
-  async leaveChatRoom(roomId, userId) {
-    const room = await ChatRoom.findById(roomId);
-    
-    if (!room) throw new Error('CHAT_NOT_FOUND');
-    
-    const participant = room.participants.find(
-      p => p.user.toString() === userId
-    );
-    
-    if (!participant) throw new Error('NOT_PARTICIPANT');
-    
-    participant.hasLeft = true;
-    await room.save();
-
+    // Add system message
     const profile = await WantedProfile.findOne({ userId });
     await Message.create({
       chatRoom: roomId,
       sender: userId,
-      type: 'system',
-      content: `${profile?.realName || 'User'} has left the chat`,
-      metadata: { systemAction: 'user_left' },
-    });
-
-    this.io?.to(`chat:${roomId}`).emit('user-left-chat', {
-      userId,
-      timestamp: new Date(),
+      type: "system",
+      content: `${profile?.realName || "User"} has left the chat`,
+      metadata: {
+        systemAction: "user_left",
+      },
     });
 
     return true;
   }
 }
 
-// Export singleton
-const chatService = new ChatService();
-chatService.initializeSocket = chatService.initialize;
-export default chatService;
+export default new ChatService();

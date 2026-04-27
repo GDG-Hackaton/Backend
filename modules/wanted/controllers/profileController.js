@@ -144,41 +144,6 @@ class ProfileController {
   }
 
   /**
-   * Upload profile avatar
-   * @route POST /api/wanted/profile/avatar
-   */
-  async uploadAvatar(req, res) {
-    try {
-      if (!req.file) {
-        return res.status(400).json({
-          success: false,
-          message: req.preferredLanguage === 'am' ? 'ምንም ፋይል አልተጫነም' : 'No file uploaded',
-        });
-      }
-
-      const profile = req.wantedProfile;
-      if (!profile) {
-        return res.status(404).json({
-          success: false,
-          message: getMessage('error', 'profile_not_found', req.preferredLanguage),
-        });
-      }
-
-      const avatarUrl = `/uploads/wanted/profiles/${req.file.filename}`;
-      profile.avatarUrl = avatarUrl;
-      await profile.save();
-
-      res.json({
-        success: true,
-        message: req.preferredLanguage === 'am' ? 'ፎቶው በትክክል ተጭኗል' : 'Avatar uploaded successfully',
-        data: { avatarUrl },
-      });
-    } catch (error) {
-      this.handleError(error, res, req.preferredLanguage);
-    }
-  }
-
-  /**
    * Get public profile by user ID
    * @route GET /api/wanted/profile/:userId
    */

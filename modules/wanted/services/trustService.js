@@ -168,7 +168,7 @@ class TrustService {
       trustScore: { $gte: 80 },
       'privacySettings.showInSearch': true,
     })
-      .select('realName trustScore successfulReconnections connectionCity avatarUrl')
+      .select('realName trustScore successfulReconnections connectionCity')
       .sort({ trustScore: -1, successfulReconnections: -1 })
       .limit(limit);
   }

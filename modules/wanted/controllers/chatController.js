@@ -68,34 +68,30 @@ class ChatController {
     }
   }
 
-async uploadPhoto(req, res) {
-  try {
-    const userId = this.getUserIdOrReject(req, res);
-    if (!userId) return;
-    const preferredLanguage = req.user.preferredLanguage || "en";
+  // Upload photo
+  async uploadPhoto(req, res) {
+    try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+      const preferredLanguage = req.user.preferredLanguage || "en";
 
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "No file uploaded",
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "No file uploaded",
+        });
+      }
+
+      const photoData = await chatService.uploadPhoto(req.file, userId);
+
+      res.json({
+        success: true,
+        data: photoData,
       });
+    } catch (error) {
+      this.handleError(error, res, req.user?.preferredLanguage);
     }
-
-    const photoData = await chatService.uploadPhoto(req.file, userId);
-
-    // ✅ Return success with photo data
-    res.json({
-      success: true,
-      data: {
-        url: photoData.url,   
-        width: photoData.width,
-        height: photoData.height,
-      },
-    });
-  } catch (error) {
-    this.handleError(error, res, req.user?.preferredLanguage);
   }
-}
 
   async sendMessage(req, res) {
     try {

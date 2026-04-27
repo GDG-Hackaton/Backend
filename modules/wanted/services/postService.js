@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { WantedPost, WantedProfile, Claim } from '../index.js';
+import { WantedPost, WantedProfile } from '../index.js';
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
 
@@ -23,37 +23,27 @@ class PostService {
 
   async getPostById(postId, incrementView = false) {
     const cached = await redis.get(`wanted:post:${postId}`);
-    let post;
 
     if (cached && !incrementView) {
-      post = JSON.parse(cached);
-    } else {
-      post = await WantedPost.findById(postId).populate(
-        'posterProfile',
-        'realName displayName trustScore verifiedReconnector avatarUrl',
-      );
-
-      if (!post) {
-        return null;
-      }
-
-      await post.checkExpiration();
-
-      if (incrementView) {
-        await post.incrementView();
-      }
-      
-      post = post.toObject();
+      return JSON.parse(cached);
     }
 
-    // Always fetch claims for the post to ensure they are up to date and include chatRoom
-    const claims = await Claim.find({ post: postId })
-      .populate('chatRoom')
-      .lean();
-    
-    post.claims = claims;
+    const post = await WantedPost.findById(postId).populate(
+      'posterProfile',
+      'realName displayName trustScore verifiedReconnector',
+    );
 
-    await redis.setex(`wanted:post:${postId}`, 3600, JSON.stringify(post));
+    if (!post) {
+      return null;
+    }
+
+    await post.checkExpiration();
+
+    if (incrementView) {
+      await post.incrementView();
+    }
+
+    await redis.setex(`wanted:post:${postId}`, 3600, JSON.stringify(post.toObject()));
     return post;
   }
 
@@ -84,7 +74,7 @@ class PostService {
 
     const [posts, total] = await Promise.all([
       WantedPost.find(query)
-        .populate('posterProfile', 'realName trustScore verifiedReconnector avatarUrl')
+        .populate('posterProfile', 'realName trustScore verifiedReconnector')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
