@@ -53,18 +53,6 @@ const wantedProfileSchema = new mongoose.Schema({
     default: false,
   },
   
-  // Telegram Integration
-  telegramId: {
-    type: String,
-    sparse: true,
-    unique: true,
-  },
-  
-  telegramVerified: {
-    type: Boolean,
-    default: false,
-  },
-  
   // Trust System
   trustScore: {
     type: Number,
