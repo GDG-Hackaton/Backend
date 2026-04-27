@@ -2417,3 +2417,27 @@
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 607.123 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 21:54:34"}
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m\u001b[0mGET /api/wanted/claims/pending \u001b[36m304\u001b[0m 707.911 ms - -\u001b[0m\u001b[39m","timestamp":"2026-04-26 21:54:35"}
 {"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReceived SIGINT, starting graceful shutdown\u001b[39m","timestamp":"2026-04-26 21:54:36"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-27 10:23:01"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mInitializing Reunite server\u001b[39m","timestamp":"2026-04-27 10:23:02"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mdatabase connected\u001b[39m","timestamp":"2026-04-27 10:23:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMongoDB connected\u001b[39m","timestamp":"2026-04-27 10:23:04"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-27 10:23:05"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis ready\u001b[39m","timestamp":"2026-04-27 10:23:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mRedis connected\u001b[39m","timestamp":"2026-04-27 10:23:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSetting up static files\u001b[39m","timestamp":"2026-04-27 10:23:06","uploadsPath":"C:\\Users\\lelis\\Desktop\\reunite\\server\\uploads"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mChat service initialized successfully\u001b[39m","namespace":"/wanted","timestamp":"2026-04-27 10:23:06"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mDatabase indexes created\u001b[39m","timestamp":"2026-04-27 10:23:07"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mEmail service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mSecurity service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mLoading initial metrics...\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMetrics service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring data collection started\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mMonitoring service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mBroadcast service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Web-Channel Automation Service initialized\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32m🔄 Starting social media scraper scheduler...\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mStarting data retention scheduler...\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mData retention scheduler started\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mServer initialization complete\u001b[39m","timestamp":"2026-04-27 10:23:08"}
+{"environment":"production","level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReunite server running\u001b[39m","port":5500,"timestamp":"2026-04-27 10:23:08"}
+{"level":"\u001b[32minfo\u001b[39m","message":"\u001b[32mReceived SIGINT, starting graceful shutdown\u001b[39m","timestamp":"2026-04-27 10:23:13"}
