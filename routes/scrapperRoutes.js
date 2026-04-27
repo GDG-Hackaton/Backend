@@ -5,10 +5,8 @@ import SocialScraperService from '../services/socialScraper.js';
 
 const router = Router();
 
-router.use(authenticate, requireAdmin);
-
 // Manual trigger - scrape all sources
-router.post('/scrape/all', async (req, res) => {
+router.post('/all', authenticate, requireAdmin, async (req, res) => {
   try {
     const cases = await SocialScraperService.scrapeAllSources();
     
@@ -29,7 +27,7 @@ router.post('/scrape/all', async (req, res) => {
 });
 
 // Scrape specific URL
-router.post('/scrape/url', async (req, res) => {
+router.post('/url', authenticate, requireAdmin, async (req, res) => {
   try {
     const { url } = req.body;
     
@@ -49,7 +47,7 @@ router.post('/scrape/url', async (req, res) => {
 });
 
 // Get scraper status
-router.get('/scrape/status', (req, res) => {
+router.get('/status', authenticate, requireAdmin, (req, res) => {
   res.json({
     success: true,
     data: SocialScraperService.getStats()

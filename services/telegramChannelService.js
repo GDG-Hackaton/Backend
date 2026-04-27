@@ -28,8 +28,16 @@ class TelegramChannelService {
   buildWantedReplyMarkup(postUrl, browseUrl) {
     return {
       inline_keyboard: [
-        [{ text: 'View This Post', url: postUrl }],
-        [{ text: 'Browse All Posts', url: browseUrl }],
+        [{ text: 'ሙሉውን ለመመልከት | View This Post', url: postUrl }],
+        [{ text: 'ሁሉንም ፍለጋዎችን ለማየት | Browse All Posts', url: browseUrl }],
+      ],
+    };
+  }
+
+  buildBrowseReplyMarkup(browseUrl) {
+    return {
+      inline_keyboard: [
+        [{ text: 'አሁኑኑ ያስሱ | Browse Now', url: browseUrl }],
       ],
     };
   }
@@ -212,12 +220,12 @@ class TelegramChannelService {
       `💫 <b>እርስዎም የኛ አባል በመሆን ሰዎችን ማገናኘት ይችላሉ!</b>`,
       `💫 <b>You can help reconnect people!</b>`,
       ``,
-      `🔗 <a href="${this.getFrontendUrl('/wanted')}">አሁኑኑ ያስሱ</a> | <a href="${this.getFrontendUrl('/wanted')}">Browse Now</a>`,
-      ``,
       `#Felagiye #DailyStats #Reunite`,
     ].join('\n');
 
-    return this.sendToChannel(fullMessage);
+    return this.sendToChannel(fullMessage, {
+      reply_markup: this.buildBrowseReplyMarkup(this.getFrontendUrl('/wanted')),
+    });
   }
 }
 

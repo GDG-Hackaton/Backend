@@ -1,5 +1,9 @@
-import puppeteer from 'puppeteer-core';
 import { logger } from '../utils/logger.js';
+
+async function loadPuppeteer() {
+  const module = await import('puppeteer-core');
+  return module.default;
+}
 
 class BrowserManager {
   constructor() {
@@ -27,6 +31,7 @@ class BrowserManager {
 
     this.isInitializing = true;
     try {
+      const puppeteer = await loadPuppeteer();
       // Try to find local chrome/chromium if path not provided
       const executablePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; 
       

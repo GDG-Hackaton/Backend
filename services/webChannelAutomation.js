@@ -89,11 +89,19 @@ class WebChannelAutomationService {
   async processPotentialCaseFromInteraction(interaction, ctx) {
     try {
       let caseData = null;
+      let confidence = 0;
 
       // Extract case information from interaction
       if (interaction.messageText) {
         const extracted = await intelligentExtraction(interaction.messageText);
-        if (extracted && extracted.confidence > 60) {
+        confidence = extracted?.extractionMetadata?.confidenceScore || 0;
+
+        interaction.aiProcessed = true;
+        interaction.aiConfidence = confidence;
+        interaction.aiResponse = extracted?.description || interaction.messageText;
+        await interaction.save();
+
+        if (extracted && confidence >= 60) {
           caseData = this.buildCaseDataFromExtraction(extracted, interaction);
         }
       }
@@ -309,6 +317,9 @@ ${casePreview}
   }
 
   buildCaseDataFromExtraction(extracted, interaction) {
+    const confidenceScore = extracted.extractionMetadata?.confidenceScore || 0;
+    const priorityScore = extracted.extractionMetadata?.priorityScore || 50;
+
     return {
       person: {
         name: extracted.name || "Unknown",
@@ -337,12 +348,24 @@ ${casePreview}
         userId: interaction.telegramId,
         platform: "telegram_bot",
         interactionId: interaction._id,
+        originalText: interaction.messageText,
       },
       reporter: {
         telegramId: interaction.telegramId,
         name: interaction.firstName,
         contact: null,
       },
+      aiData: {
+        summary: extracted.description || interaction.messageText,
+        confidenceScore,
+        extractionService: extracted.extractionMetadata?.service,
+      },
+      priority: {
+        level: extracted.extractionMetadata?.priorityLevel || "MEDIUM",
+        score: priorityScore,
+      },
+      status: "active",
+      sourceType: "telegram_automation",
     };
   }
 
@@ -356,7 +379,7 @@ ${casePreview}
     return `
 👤 <b>${caseData.person.name || "Unknown"}</b>
 🎂 Age: ${caseData.person.age || "Unknown"}
-📍 Last Seen: ${caseData.lastSeen?.address || "Unknown"}
+📍 Last Seen: ${caseData.lastSeen?.location?.address || "Unknown"}
 👕 Clothing: ${caseData.person.clothing?.join(", ") || "Not specified"}
 📝 Description: ${caseData.person.description || "Not provided"}
     `;
@@ -380,7 +403,7 @@ Please share responsibly. Contact authorities for emergencies.`;
 
   formatSMSMessage(caseData) {
     const name = caseData.person.name || "Unknown";
-    const location = caseData.lastSeen?.address || "Unknown location";
+    const location = caseData.lastSeen?.location?.address || "Unknown location";
     const caseId = caseData.caseId;
 
     return `MISSING: ${name} last seen ${location}. Case ID: ${caseId}. Help find them!`;
@@ -390,7 +413,7 @@ Please share responsibly. Contact authorities for emergencies.`;
     return `🚨 MISSING PERSON ALERT 🚨
 
 👤 ${caseData.person.name || "Unknown Person"}
-📍 Last seen: ${caseData.lastSeen?.address || "Unknown location"}
+📍 Last seen: ${caseData.lastSeen?.location?.address || "Unknown location"}
 🕐 Reported: ${new Date(caseData.createdAt).toLocaleString()}
 
 Please help us find this person. Share responsibly.

@@ -12,8 +12,41 @@ class ProfileController {
     this.updateProfile = this.updateProfile.bind(this);
     this.getPublicProfile = this.getPublicProfile.bind(this);
     this.deleteProfile = this.deleteProfile.bind(this);
+    this.uploadAvatar = this.uploadAvatar.bind(this);
     this.handleError = this.handleError.bind(this);
     this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
+  }
+
+  async uploadAvatar(req, res) {
+    try {
+      const profile = req.wantedProfile;
+      const lang = req.preferredLanguage || 'en';
+
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: lang === 'am' ? 'ምስል አልተመረጠም' : 'No image uploaded',
+        });
+      }
+
+      // Generate public URL for the avatar
+      const filename = req.file.filename;
+      const avatarUrl = `/uploads/wanted/profiles/${filename}`;
+
+      // Update profile if it exists (for existing profiles updating their avatar)
+      if (profile) {
+        profile.avatarUrl = avatarUrl;
+        await profile.save();
+      }
+
+      res.json({
+        success: true,
+        message: lang === 'am' ? 'ፎቶ በትክክል ተቀይሯል' : 'Avatar uploaded successfully',
+        data: { avatarUrl },
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
   }
 
   getUserIdOrReject(req, res) {

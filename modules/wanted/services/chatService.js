@@ -480,6 +480,42 @@ class ChatService {
 
     return true;
   }
+
+  // Delete message
+  async deleteMessage(messageId, userId) {
+    const message = await Message.findById(messageId);
+    if (!message) {
+      throw new Error("MESSAGE_NOT_FOUND");
+    }
+
+    // Verify ownership
+    if (message.sender.toString() !== userId.toString()) {
+      throw new Error("UNAUTHORIZED_DELETE");
+    }
+
+    // If it's a photo, delete the file
+    if (message.type === "photo" && message.content) {
+      try {
+        const filename = path.basename(message.content);
+        const filePath = path.join(env.UPLOAD_PATH, "chat", filename);
+        await fs.unlink(filePath).catch((e) => logger.warn(`Failed to delete chat file: ${e.message}`));
+      } catch (err) {
+        logger.error("Error deleting chat photo file", { error: err.message });
+      }
+    }
+
+    await Message.findByIdAndDelete(messageId);
+
+    // Broadcast deletion
+    if (this.io) {
+      this.io.to(`chat:${message.chatRoom}`).emit("message-deleted", {
+        messageId,
+        roomId: message.chatRoom,
+      });
+    }
+
+    return true;
+  }
 }
 
 export default new ChatService();

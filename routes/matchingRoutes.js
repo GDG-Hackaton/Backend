@@ -1,10 +1,14 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.middleware.js";
-import matchingEngine from "../modules/matching/matchingEngine.js";
 import Case from "../modules/cases/Case.js";
 import { requireAdmin, requireCoordinator } from "../middleware/rbacMiddleware.js";
 
 const router = Router();
+
+async function loadMatchingEngine() {
+  const module = await import("../modules/matching/matchingEngine.js");
+  return module.default;
+}
 
 router.post("/find", authenticate, requireAdmin, async (req, res) => {
   try {
@@ -20,6 +24,7 @@ router.post("/find", authenticate, requireAdmin, async (req, res) => {
       return res.status(404).json({ success: false, error: "Case not found" });
     }
 
+    const matchingEngine = await loadMatchingEngine();
     const matches = await matchingEngine.findMatches(caseData);
     res.json({ success: true, data: matches });
   } catch (error) {
@@ -40,6 +45,7 @@ router.post("/merge", authenticate, requireCoordinator, async (req, res) => {
       });
     }
 
+    const matchingEngine = await loadMatchingEngine();
     const result = await matchingEngine.mergeCases(
       primaryCaseId,
       duplicateCaseId,

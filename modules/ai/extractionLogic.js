@@ -3,7 +3,6 @@ import {
   extractWithOpenRouter,
   extractWithOpenAICompatible,
 } from "./openRouterFallback.js";
-import { extractTextFromImage } from "./ocrService.js";
 
 export async function intelligentExtraction(
   text,
@@ -22,6 +21,7 @@ export async function intelligentExtraction(
   // If image provided but no text, do OCR first
   if (imageBase64 && !text) {
     try {
+      const { extractTextFromImage } = await import("./ocrService.js");
       const ocrResult = await extractTextFromImage(imageBase64, language);
       text = ocrResult.text;
 

@@ -22,6 +22,11 @@ const wantedProfileSchema = new mongoose.Schema({
     maxlength: [100, 'Display name cannot exceed 100 characters'],
   },
   
+  avatarUrl: {
+    type: String,
+    trim: true,
+  },
+  
   // Heritage
   isEthiopianHeritage: {
     type: Boolean,

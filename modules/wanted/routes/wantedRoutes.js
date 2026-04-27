@@ -13,7 +13,7 @@ import {
 } from '../middleware/auth.js';
 import { validate, validateQuery, validateParams } from '../middleware/validate.js';
 import { rateLimiters } from '../middleware/rateLimit.js';
-import { chatUpload, handleUploadError } from '../middleware/upload.js';
+import { chatUpload, profileUpload, handleUploadError } from '../middleware/upload.js';
 import { 
   createPostSchema, 
   updatePostSchema, 
@@ -102,6 +102,14 @@ router.post(
   requireBaseAuth,
   validate(createProfileSchema),
   profileController.createProfile
+);
+
+router.post(
+  '/profile/avatar',
+  requireBaseAuthWithProfile,
+  profileUpload.single('avatar'),
+  handleUploadError,
+  profileController.uploadAvatar
 );
 
 router.get(
@@ -292,6 +300,13 @@ router.post(
     metadata: z.record(z.any()).optional(),
   })),
   chatController.sendMessage
+);
+
+router.delete(
+  '/chat/messages/:messageId',
+  requireWantedAuth,
+  validateParams(z.object({ messageId: z.string() })),
+  chatController.deleteMessage
 );
 
 router.post(

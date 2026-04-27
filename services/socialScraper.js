@@ -1,4 +1,3 @@
-import * as cheerio from "cheerio";
 import cron from "node-cron";
 import Case from "../modules/cases/Case.js";
 import { intelligentExtraction } from "../modules/ai/extractionLogic.js";
@@ -6,9 +5,17 @@ import TelegramIntegration from "../modules/integrations/telegramBot.js";
 import { browserManager } from "../utils/browserManager.js";
 import { logger } from "../utils/logger.js";
 
+async function loadCheerio() {
+  const cheerioModule = await import("cheerio");
+  return cheerioModule;
+}
+
 class SocialScraperService {
   constructor() {
     this.isRunning = false;
+    this.schedulerTask = null;
+    this.initialRunTimeout = null;
+    this.schedulerStarted = false;
     this.browserScrapingEnabled =
       process.env.ENABLE_BROWSER_SCRAPING !== "false"; // Default true
 
@@ -58,16 +65,27 @@ class SocialScraperService {
   }
 
   startScheduler() {
+    if (this.schedulerStarted) {
+      return this.schedulerTask;
+    }
+
     logger.info("🔄 Starting social media scraper scheduler...");
 
     // Run every hour instead of every 15 minutes to reduce load
-    cron.schedule("0 * * * *", async () => {
+    this.schedulerTask = cron.schedule("0 * * * *", async () => {
       logger.info("⏰ Running scheduled scrape...");
       await this.scrapeAllSources();
     });
+    this.schedulerStarted = true;
 
     // Initial run after 10 seconds
-    setTimeout(() => this.scrapeAllSources(), 10000);
+    this.initialRunTimeout = setTimeout(() => {
+      this.scrapeAllSources().catch((error) => {
+        logger.error("Initial scheduled scrape failed:", error.message);
+      });
+    }, 10000);
+
+    return this.schedulerTask;
   }
 
   async scrapeAllSources() {
@@ -164,6 +182,7 @@ class SocialScraperService {
     }
 
     const html = await response.text();
+    const cheerio = await loadCheerio();
     const $ = cheerio.load(html);
     const text = $("body").text().replace(/\s+/g, " ").trim();
 
@@ -203,6 +222,7 @@ class SocialScraperService {
           });
 
           const content = await page.content();
+          const cheerio = await loadCheerio();
           const $ = cheerio.load(content);
 
           let newestMessageId = null;
@@ -293,6 +313,7 @@ class SocialScraperService {
           });
 
           const content = await page.content();
+          const cheerio = await loadCheerio();
           const $ = cheerio.load(content);
 
           const lastSeen = this.lastSeenIds.twitter?.[query];
@@ -489,7 +510,10 @@ class SocialScraperService {
   getStats() {
     return {
       isRunning: this.isRunning,
+      schedulerStarted: this.schedulerStarted,
+      browserScrapingEnabled: this.browserScrapingEnabled,
       trackedCount: this.scrapedPosts.size,
+      sources: this.sources,
       lastRun: this.lastRunSummary,
     };
   }

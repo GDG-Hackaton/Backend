@@ -13,10 +13,19 @@ import { connectDB, disconnectDB } from "./config/db.js";
 import { connectRedis, disconnectRedis, redis } from "./config/redis.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { wantedRoutes, chatService } from "./modules/wanted/index.js";
+import caseRoutes from "./modules/cases/caseRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import matchingRoutes from "./routes/matchingRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+import scraperRoutes from "./routes/scrapperRoutes.js";
+import generalRoutes from "./routes/generalRoutes.js";
+import predictionsRoutes from "./routes/predictionsRoutes.js";
+import broadcastRoutes from "./modules/broadcast/broadcastRoutes.js";
 import { cleanupOldUploads } from "./modules/wanted/middleware/upload.js";
 import emailService from "./services/emailService.js";
 import logger from "./utils/logger.js";
 import channelService from "./services/telegramChannelService.js";
+import socialScraperService from "./services/socialScraper.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -105,7 +114,7 @@ class Application {
         },
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization", "Accept-Language"],
+        allowedHeaders: ["Content-Type", "Authorization", "Accept-Language", "x-device-id"],
       }),
     );
 
@@ -160,9 +169,16 @@ class Application {
   }
 
   setupRoutes() {
+    this.app.use("/api/cases", caseRoutes);
+    this.app.use("/api/ai", aiRoutes);
+    this.app.use("/api/predictions", predictionsRoutes);
+    this.app.use("/api/matching", matchingRoutes);
+    this.app.use("/api/dashboard", dashboardRoutes);
+    this.app.use("/api/scrape", scraperRoutes);
+    this.app.use("/api/broadcast", broadcastRoutes);
+    this.app.use("/api", generalRoutes);
     this.app.use("/api/wanted", wantedRoutes);
     this.app.use("/api/auth", authRoutes);
-    this.app.use("/api/missing", authRoutes);
     this.app.use("/api/*", (req, res) => {
       res.status(404).json({
         success: false,
@@ -269,6 +285,10 @@ class Application {
     try {
       chatService.initializeSocket(this.server);
       await emailService.initialize();
+      const scraperTask = socialScraperService.startScheduler();
+      if (scraperTask) {
+        this.cronTasks.push(scraperTask);
+      }
       if (env.isProduction) {
         const cronTask = (await import("node-cron")).default.schedule("0 9 * * *", async () => {
           logger.info("Posting daily summary to telegram channel");
@@ -318,6 +338,11 @@ class Application {
 
     for (const task of this.cronTasks) {
       task?.stop?.();
+    }
+
+    if (socialScraperService.initialRunTimeout) {
+      clearTimeout(socialScraperService.initialRunTimeout);
+      socialScraperService.initialRunTimeout = null;
     }
 
     await new Promise((resolve, reject) => {

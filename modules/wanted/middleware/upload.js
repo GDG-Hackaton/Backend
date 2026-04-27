@@ -1,6 +1,6 @@
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs/promises';
+import fs, { promises as fsPromises } from 'fs';
 import { getMessage } from '../utils/messages.js';
 import { env } from '../../../config/env.js';
 import crypto from 'crypto';
@@ -10,20 +10,28 @@ import logger from '../../../utils/logger.js';
  * Configure multer for file uploads
  */
 const storage = multer.diskStorage({
-  destination: async (req, file, cb) => {
+  destination: (req, file, cb) => {
     try {
-      const dateDir = new Date().toISOString().split('T')[0];
-      const uploadDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat', dateDir);
-      await fs.mkdir(uploadDir, { recursive: true });
+      const isAvatar = file.fieldname === 'avatar';
+      const subDir = isAvatar ? 'profiles' : path.join('chat', new Date().toISOString().split('T')[0]);
+      
+      // Use project root for uploads to match static file serving
+      const uploadDir = path.resolve(process.cwd(), '..', 'uploads', 'wanted', subDir);
+      
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
       cb(null, uploadDir);
     } catch (error) {
       cb(error);
     }
   },
   filename: (req, file, cb) => {
+    const isAvatar = file.fieldname === 'avatar';
     const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
     const ext = path.extname(file.originalname);
-    cb(null, `chat-${uniqueSuffix}${ext}`);
+    const prefix = isAvatar ? 'avatar' : 'chat';
+    cb(null, `${prefix}-${uniqueSuffix}${ext}`);
   },
 });
 
@@ -57,6 +65,15 @@ export const chatUpload = multer({
   fileFilter: imageFilter,
   limits: {
     fileSize: env.MAX_FILE_SIZE || 5 * 1024 * 1024, // 5MB default
+    files: 1,
+  },
+});
+
+export const profileUpload = multer({
+  storage,
+  fileFilter: imageFilter,
+  limits: {
+    fileSize: 2 * 1024 * 1024, // 2MB for avatars
     files: 1,
   },
 });
@@ -108,13 +125,13 @@ export const cleanupOldUploads = async (daysOld = 30) => {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-    const dateDirs = await fs.readdir(uploadBaseDir);
+    const dateDirs = await fsPromises.readdir(uploadBaseDir);
     
     for (const dateDir of dateDirs) {
       const dirDate = new Date(dateDir);
       if (dirDate < cutoffDate) {
         const fullPath = path.join(uploadBaseDir, dateDir);
-        await fs.rm(fullPath, { recursive: true, force: true });
+        await fsPromises.rm(fullPath, { recursive: true, force: true });
         logger.info('Cleaned up old uploads', { dateDir });
       }
     }
