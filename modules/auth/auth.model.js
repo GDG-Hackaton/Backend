@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import User from "../users/User.js";
 
 const authSchema = new mongoose.Schema(
   {
