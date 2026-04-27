@@ -1,7 +1,11 @@
 import { Router } from 'express';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/rbacMiddleware.js';
 import SocialScraperService from '../services/socialScraper.js';
 
 const router = Router();
+
+router.use(authenticate, requireAdmin);
 
 // Manual trigger - scrape all sources
 router.post('/scrape/all', async (req, res) => {

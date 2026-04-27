@@ -13,6 +13,8 @@ const getBearerToken = (req) => {
   return authHeader.split(' ')[1];
 };
 
+const normalizeRole = (role) => String(role || '').trim().toUpperCase();
+
 export const authenticate = (req, res, next) => {
   const token = getBearerToken(req);
 
@@ -30,7 +32,11 @@ export const authenticate = (req, res, next) => {
 };
 
 export const requireRole = (requiredRole) => (req, res, next) => {
-  if (!req.user || req.user.role !== requiredRole) {
+  const allowedRoles = Array.isArray(requiredRole)
+    ? requiredRole.map(normalizeRole)
+    : [normalizeRole(requiredRole)];
+
+  if (!req.user || !allowedRoles.includes(normalizeRole(req.user.role))) {
     return errorResponse(res, 'Forbidden', 403);
   }
 

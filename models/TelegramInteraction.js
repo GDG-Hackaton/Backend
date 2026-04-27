@@ -160,25 +160,23 @@ telegramInteractionSchema.index({ detectedLanguage: 1 });
 telegramInteractionSchema.index({ location: "2dsphere" });
 
 // Pre-save middleware for data processing
-telegramInteractionSchema.pre("save", async function (next) {
+telegramInteractionSchema.pre("save", async function () {
   try {
-    // Detect language from message text
     if (this.messageText && !this.detectedLanguage) {
-      const { LocalizationService } = await import("../utils/localization.js");
-      this.detectedLanguage = LocalizationService.detectLanguage(
+      const { default: localizationService } = await import(
+        "../utils/localization.js"
+      );
+      this.detectedLanguage = localizationService.detectLanguage(
         this.messageText,
       );
     }
 
-    // Set user language if not set
     if (!this.userLanguage) {
       this.userLanguage = this.detectedLanguage || "en";
     }
-
-    next();
   } catch (error) {
     console.error("Telegram interaction pre-save error:", error);
-    next(error);
+    throw error;
   }
 });
 

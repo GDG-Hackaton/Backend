@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { aiService } from "../services/aiService.js";
+import { authenticate } from "../middleware/auth.middleware.js";
+import { requireAdmin } from "../middleware/rbacMiddleware.js";
 import { intelligentExtraction } from "../modules/ai/extractionLogic.js";
 import { generateCaseSummary } from "../modules/ai/geminiHandler.js";
 import { processAssistantMessage } from "../modules/ai/assistant.js";
@@ -189,7 +191,7 @@ router.post("/analyze", async (req, res) => {
   }
 });
 
-router.post("/verify", async (req, res) => {
+router.post("/verify", authenticate, requireAdmin, async (req, res) => {
   try {
     const { imageUrl1, imageUrl2, imageData1, imageData2 } = req.body;
     const result = await aiService.verifyFaces(

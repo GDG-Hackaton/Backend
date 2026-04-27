@@ -1,6 +1,7 @@
 import axios from "axios";
 import FormData from "form-data";
 import fs from "fs";
+import path from "path";
 import { logger } from "../utils/logger.js";
 
 class AIService {
@@ -8,8 +9,7 @@ class AIService {
     this.baseURL = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
   }
 
-  async buildFormData(input, fieldName = "file") {
-    const formData = new FormData();
+  async resolveFilePayload(input, fieldName = "file") {
     if (!input) {
       throw new Error("No image input provided");
     }
@@ -30,25 +30,48 @@ class AIService {
 
     if (imageDataBase64) {
       const buffer = Buffer.from(imageDataBase64, "base64");
-      formData.append(fieldName, buffer, {
+      return {
+        value: buffer,
+        options: {
         filename: `${fieldName}.jpg`,
         contentType: "image/jpeg",
-      });
-      return formData;
+        },
+      };
     }
 
     if (imageUrl) {
       if (imageUrl.startsWith("/") || imageUrl.includes(":\\")) {
-        formData.append(fieldName, fs.createReadStream(imageUrl));
-        return formData;
+        return {
+          value: fs.createReadStream(imageUrl),
+          options: {
+            filename: path.basename(imageUrl),
+          },
+        };
       }
 
       const response = await axios.get(imageUrl, { responseType: "stream" });
-      formData.append(fieldName, response.data);
-      return formData;
+      return {
+        value: response.data,
+        options: {
+          filename: `${fieldName}.jpg`,
+          contentType: response.headers["content-type"] || "image/jpeg",
+        },
+      };
     }
 
     throw new Error("Unsupported image input format");
+  }
+
+  async buildFormData(input, fieldName = "file") {
+    const formData = new FormData();
+    const payload = await this.resolveFilePayload(input, fieldName);
+    formData.append(fieldName, payload.value, payload.options);
+    return formData;
+  }
+
+  async appendInputToFormData(formData, input, fieldName = "file") {
+    const payload = await this.resolveFilePayload(input, fieldName);
+    formData.append(fieldName, payload.value, payload.options);
   }
 
   async postToService(path, formData) {
@@ -93,14 +116,8 @@ class AIService {
   async verifyFaces(input1, input2) {
     try {
       const formData = new FormData();
-      const file1 = await this.buildFormData(input1, "file1");
-      const file2 = await this.buildFormData(input2, "file2");
-      for (const [key, value] of file1) {
-        formData.append(key, value);
-      }
-      for (const [key, value] of file2) {
-        formData.append(key, value);
-      }
+      await this.appendInputToFormData(formData, input1, "file1");
+      await this.appendInputToFormData(formData, input2, "file2");
       return await this.postToService("/verify", formData);
     } catch (error) {
       logger.error("AI Verification error:", error.message);

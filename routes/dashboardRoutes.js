@@ -1,8 +1,12 @@
 import { Router } from 'express';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/rbacMiddleware.js';
 import Case from '../modules/cases/Case.js';
 import User from '../modules/users/User.js';
 
 const router = Router();
+
+router.use(authenticate, requireAdmin);
 
 router.get('/stats', async (req, res) => {
   try {

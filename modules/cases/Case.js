@@ -51,6 +51,7 @@ const caseSchema = new mongoose.Schema({
     description: String,
     distinguishingFeatures: [String],
     imageUrl: String,
+    imageData: String,
     embedding: [Number],
     embeddingModel: String,
     possibleDestinations: [String],
@@ -179,7 +180,7 @@ const caseSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-caseSchema.pre("save", function (next) {
+caseSchema.pre("save", function () {
   this.updatedAt = new Date();
 
   if (!this.caseId) {
@@ -189,8 +190,6 @@ caseSchema.pre("save", function (next) {
   if (!this.priority.score) {
     this.priority = calculatePriority(this);
   }
-
-  next();
 });
 
 // Helper function to calculate priority

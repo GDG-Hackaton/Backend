@@ -45,9 +45,8 @@ broadcastRecipientSchema.index({ platform: 1, isActive: 1 });
 broadcastRecipientSchema.index({ platform: 1, priority: 1 });
 
 // Update the updatedAt field on save
-broadcastRecipientSchema.pre("save", function (next) {
+broadcastRecipientSchema.pre("save", function () {
   this.updatedAt = new Date();
-  next();
 });
 
 const BroadcastRecipient = mongoose.model(

@@ -1,5 +1,7 @@
 import { logger } from "../utils/logger.js";
 
+const normalizeRole = (role) => String(role || "").trim().toUpperCase();
+
 export const requireRole = (requiredRoles) => {
   return (req, res, next) => {
     try {
@@ -13,10 +15,10 @@ export const requireRole = (requiredRoles) => {
       }
 
       const roles = Array.isArray(requiredRoles)
-        ? requiredRoles
-        : [requiredRoles];
+        ? requiredRoles.map(normalizeRole)
+        : [normalizeRole(requiredRoles)];
 
-      if (!roles.includes(user.role)) {
+      if (!roles.includes(normalizeRole(user.role))) {
         return res.status(403).json({
           success: false,
           error: "Insufficient permissions",

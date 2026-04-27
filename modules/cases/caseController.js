@@ -5,10 +5,54 @@ import { generateCaseSummary } from "../ai/geminiHandler.js";
 import WeatherRiskService from "../../services/weatherRisk.js";
 import TelegramIntegration from "../integrations/telegramBot.js";
 import SMSGatewayService from "../../services/smsGateway.js";
+import { aiService } from "../../services/aiService.js";
 import { predictionService } from "../../services/predictionService.js";
 import { metricsService } from "../../services/metricsService.js";
 import { logger } from "../../utils/logger.js";
 import { broadcastService } from "../../services/broadcastService.js";
+
+const FIELD_RESPONDER_ROLES = new Set([
+  "ADMIN",
+  "COORDINATOR",
+  "VERIFIED_VOLUNTEER",
+]);
+
+const normalizeRole = (role) => String(role || "").trim().toUpperCase();
+
+async function resolveRequestUser(req) {
+  if (req.user?.id) {
+    return User.findById(req.user.id);
+  }
+
+  if (req.auth?.id) {
+    return User.findById(req.auth.id);
+  }
+
+  if (req.auth?.user) {
+    return req.auth.user;
+  }
+
+  const deviceId = req.headers["x-device-id"] || req.body?.deviceId;
+  if (deviceId) {
+    return User.findOne({ deviceId });
+  }
+
+  return null;
+}
+
+async function requireFieldResponder(req, res) {
+  const user = await resolveRequestUser(req);
+
+  if (!user || !FIELD_RESPONDER_ROLES.has(normalizeRole(user.role))) {
+    res.status(403).json({
+      success: false,
+      error: "Only admins and registered volunteers can submit sightings.",
+    });
+    return null;
+  }
+
+  return user;
+}
 
 function generateBroadcastMessage(caseData, weatherAlert, language = "en") {
   const person = caseData.person || {};
@@ -46,7 +90,7 @@ function resolveTimestamp(value) {
 }
 
 function resolveCoordinates(value) {
-  if (!value) return [0, 0];
+  if (!value) return [];
   if (Array.isArray(value) && value.length === 2) {
     const [first, second] = value.map(Number);
     if (Number.isFinite(first) && Number.isFinite(second)) {
@@ -64,7 +108,7 @@ function resolveCoordinates(value) {
     }
   }
 
-  return [0, 0];
+  return [];
 }
 
 function buildCaseFromReport(req) {
@@ -425,7 +469,8 @@ export const addSighting = async (req, res) => {
   try {
     const { location, description, clothing, confidence } = req.body;
     const { id } = req.params;
-    const deviceId = req.headers["x-device-id"];
+    const user = await requireFieldResponder(req, res);
+    if (!user) return;
 
     const query = mongoose.Types.ObjectId.isValid(id)
       ? { $or: [{ caseId: id }, { _id: id }] }
@@ -439,8 +484,6 @@ export const addSighting = async (req, res) => {
         error: "Case not found",
       });
     }
-
-    const user = await User.findOrCreate(deviceId);
 
     const sighting = {
       location: {
@@ -562,6 +605,8 @@ export const getNearbyCases = async (req, res) => {
 export const quickSight = async (req, res) => {
   try {
     const { location, description } = req.body;
+    const user = await requireFieldResponder(req, res);
+    if (!user) return;
 
     // Find nearby active cases
     const nearbyCases = await Case.find({
@@ -595,6 +640,7 @@ export const quickSight = async (req, res) => {
       description,
       timestamp: new Date(),
       confidence: 60, // Default for quick reports
+      reportedBy: user._id,
     });
 
     await targetCase.save();

@@ -1,5 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
+import { authenticate } from "../../middleware/auth.middleware.js";
+import { requireAdmin } from "../../middleware/rbacMiddleware.js";
 import {
   createCase,
   getAllCases,
@@ -27,8 +29,8 @@ router.get("/search", searchCases);
 router.get("/nearby", getNearbyCases);
 router.get("/high-priority", getHighPriorityCases);
 router.get("/:id", getCaseById);
-router.put("/:id", updateCase);
-router.patch("/:id/resolve", resolveCase);
+router.put("/:id", authenticate, requireAdmin, updateCase);
+router.patch("/:id/resolve", authenticate, requireAdmin, resolveCase);
 
 // Sightings
 router.post("/:id/sightings", addSighting);

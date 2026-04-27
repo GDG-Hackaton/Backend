@@ -1,8 +1,12 @@
 import express from "express";
+import { authenticate } from "../../middleware/auth.middleware.js";
+import { requireAdmin } from "../../middleware/rbacMiddleware.js";
 import broadcastRecipientController from "./broadcastRecipientController.js";
 import { broadcastService } from "../../services/broadcastService.js";
 
 const router = express.Router();
+
+router.use(authenticate, requireAdmin);
 
 // Get all recipients
 router.get("/recipients", async (req, res) => {

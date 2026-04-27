@@ -13,7 +13,7 @@ export const register = async (req, res) => {
         .json({ success: false, error: "Device already registered" });
     }
 
-    user = new User({ deviceId, name, phone, role: "REPORTER" });
+    user = new User({ deviceId, name, phone, role: "VERIFIED_VOLUNTEER" });
     await user.save();
 
     // Add to SMS broadcast recipients if phone provided

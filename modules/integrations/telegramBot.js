@@ -1720,11 +1720,26 @@ ${caseItem.lastSeen?.address || "Unknown location"}
   }
 
   async sendMessage(chatId, text, extra = {}) {
-    if (!this.bot) {
-      throw new Error("Telegram bot not initialized");
+    try {
+      if (this.bot) {
+        return await this.bot.telegram.sendMessage(chatId, text, extra);
+      }
+    } catch (error) {
+      const isChannelMessage = String(chatId) === String(this.channelId);
+      if (!isChannelMessage) {
+        throw error;
+      }
     }
 
-    return this.bot.telegram.sendMessage(chatId, text, extra);
+    const isChannelMessage = String(chatId) === String(this.channelId);
+    if (isChannelMessage) {
+      const { default: channelService } = await import(
+        "../../services/telegramChannelService.js"
+      );
+      return channelService.sendToChannel(text, extra);
+    }
+
+    throw new Error("Telegram bot not initialized");
   }
 
   async broadcastCase(caseData, weatherAlert = null) {
@@ -1740,7 +1755,7 @@ ${caseItem.lastSeen?.address || "Unknown location"}
     try {
       const message = this.formatBroadcastMessage(caseData, weatherAlert);
 
-      await this.bot.telegram.sendMessage(this.channelId, message, {
+      await this.sendMessage(this.channelId, message, {
         parse_mode: "HTML",
         reply_markup: {
           inline_keyboard: [

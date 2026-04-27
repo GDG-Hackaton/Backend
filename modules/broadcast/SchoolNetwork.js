@@ -57,9 +57,8 @@ schoolNetworkSchema.index({ location: "2dsphere" });
 schoolNetworkSchema.index({ region: 1, isActive: 1 });
 
 // Update the updatedAt field on save
-schoolNetworkSchema.pre("save", function (next) {
+schoolNetworkSchema.pre("save", function () {
   this.updatedAt = new Date();
-  next();
 });
 
 const SchoolNetwork = mongoose.model("SchoolNetwork", schoolNetworkSchema);

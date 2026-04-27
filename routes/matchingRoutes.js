@@ -1,11 +1,12 @@
 import { Router } from "express";
+import { authenticate } from "../middleware/auth.middleware.js";
 import matchingEngine from "../modules/matching/matchingEngine.js";
 import Case from "../modules/cases/Case.js";
-import { requireCoordinator } from "../middleware/rbacMiddleware.js";
+import { requireAdmin, requireCoordinator } from "../middleware/rbacMiddleware.js";
 
 const router = Router();
 
-router.post("/find", async (req, res) => {
+router.post("/find", authenticate, requireAdmin, async (req, res) => {
   try {
     const { caseId } = req.body;
     if (!caseId) {
@@ -27,7 +28,7 @@ router.post("/find", async (req, res) => {
   }
 });
 
-router.post("/merge", requireCoordinator, async (req, res) => {
+router.post("/merge", authenticate, requireCoordinator, async (req, res) => {
   try {
     const { primaryCaseId, duplicateCaseId } = req.body;
     const adminUserId = req.user?._id;
