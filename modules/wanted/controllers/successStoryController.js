@@ -3,6 +3,7 @@ import { WantedProfile } from '../models/WantedProfile.js';
 import { getMessage } from '../utils/messages.js';
 import { redis } from '../../../config/redis.js';
 import logger from '../../../utils/logger.js';
+import successStoryService from '../services/successStoryService.js';
 
 class SuccessStoryController {
   constructor() {

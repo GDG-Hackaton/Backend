@@ -1,4 +1,5 @@
-import { WantedPost, WantedProfile } from '../index.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { WantedProfile } from '../models/WantedProfile.js';
 import { redis } from '../../../config/redis.js';
 import logger from '../../../utils/logger.js';
 import { env } from '../../../config/env.js';
@@ -313,6 +314,37 @@ class SuccessStoryService {
     await post.save();
 
     return comment;
+  }
+
+  async getUserStories(userId) {
+    const posts = await WantedPost.find({
+      poster: userId,
+      status: 'reconnected',
+      'successStory.shared': true,
+    })
+      .populate('posterProfile', 'realName trustScore connectionCity avatarUrl')
+      .sort({ 'successStory.createdAt': -1 })
+      .lean();
+
+    return posts.map((post) => ({
+      _id: post._id,
+      postId: post._id,
+      title: post.successStory?.title || {},
+      story: post.successStory?.story || {},
+      city: post.city,
+      year: post.year,
+      category: post.category,
+      likes: post.successStory?.likes || 0,
+      comments: post.successStory?.comments || [],
+      photos: post.successStory?.photos || [],
+      createdAt: post.successStory?.createdAt || post.createdAt,
+      poster: {
+        name: post.posterProfile?.realName || 'Anonymous',
+        trustScore: post.posterProfile?.trustScore || 0,
+        city: post.posterProfile?.connectionCity || '',
+        avatarUrl: post.posterProfile?.avatarUrl,
+      },
+    }));
   }
 
   async updatePosterTrust(posterProfileId) {

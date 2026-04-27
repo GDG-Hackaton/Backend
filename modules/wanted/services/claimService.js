@@ -1,5 +1,8 @@
 import bcrypt from 'bcrypt';
-import { Claim, WantedPost, WantedProfile, ChatRoom } from '../index.js';
+import { Claim } from '../models/Claim.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { WantedProfile } from '../models/WantedProfile.js';
+import { ChatRoom } from '../models/ChatRoom.js';
 import { Message } from '../models/Message.js';
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';

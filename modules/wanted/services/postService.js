@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
-import { WantedPost, WantedProfile } from '../index.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { WantedProfile } from '../models/WantedProfile.js';
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
 
