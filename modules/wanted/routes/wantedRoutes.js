@@ -4,7 +4,6 @@ import { submitClaim, getPendingClaims, getMyClaims, reviewClaim, withdrawClaim 
 import chatController from '../controllers/chatController.js';
 import profileController from '../controllers/profileController.js';
 import verificationController from '../controllers/verificationController.js';
-import videoCallController from '../controllers/videoCallController.js';
 import successStoryController from '../controllers/successStoryController.js';
 import { 
   requireBaseAuth, 
@@ -31,9 +30,6 @@ import {
 import { z } from 'zod';
 
 const router = Router();
-
-
-// PUBLIC ROUTES (No authentication required)
 
 
 router.get(
@@ -313,36 +309,6 @@ router.post(
   chatController.leaveChatRoom
 );
 
-
-// VIDEO CALL ROUTES
-router.post(
-  '/chat/:roomId/video',
-  rateLimiters.api,
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  videoCallController.generateToken
-);
-
-router.post(
-  '/chat/:roomId/video/end',
-  rateLimiters.api,
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  validate(z.object({
-    callId: z.string(),
-    duration: z.number().optional(),
-  })),
-  videoCallController.endCall
-);
-
-router.get(
-  '/chat/:roomId/calls',
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  videoCallController.getCallHistory
-);
-
-
 // SUCCESS STORIES ROUTES
 router.post(
   '/stories/share',
@@ -356,12 +322,5 @@ router.post(
 );
 
 
-// WEBHOOK ROUTES
-
-
-router.post(
-  '/webhooks/zegocloud',
-  videoCallController.webhookHandler
-);
 
 export default router;

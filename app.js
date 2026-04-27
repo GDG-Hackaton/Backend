@@ -83,8 +83,6 @@ class Application {
             ],
             scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
             imgSrc: ["'self'", "data:", "https:", "blob:"],
-            connectSrc: ["'self'", "ws:", "wss:", "https://api.zegocloud.com"],
-            frameSrc: ["'self'", "https://zegocloud.com"],
           },
         },
         crossOriginEmbedderPolicy: false,
