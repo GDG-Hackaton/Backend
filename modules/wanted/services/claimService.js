@@ -135,7 +135,7 @@ async submitClaim(postId, userId, claimData) {
 
     return Claim.populate(claims, [
       { path: 'post', select: 'memoryText city year category' },
-      { path: 'claimantProfile', select: 'realName trustScore verifiedReconnector' },
+      { path: 'claimantProfile', select: 'realName trustScore verifiedReconnector avatarUrl' },
     ]);
   }
 
@@ -146,7 +146,7 @@ async submitClaim(postId, userId, claimData) {
         select: 'memoryText city year category status poster',
         populate: {
           path: 'posterProfile',
-          select: 'realName',
+          select: 'realName avatarUrl',
         },
       })
       .sort({ createdAt: -1 });

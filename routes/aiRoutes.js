@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { aiService } from "../services/aiService.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { requireAdmin } from "../middleware/rbacMiddleware.js";
@@ -8,6 +9,12 @@ import { processAssistantMessage } from "../modules/ai/assistant.js";
 import Case from "../modules/cases/Case.js";
 
 const router = Router();
+const aiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 function normalizeGender(gender) {
   if (!gender) return "unknown";
@@ -136,7 +143,7 @@ router.get("/languages", (req, res) => {
   });
 });
 
-router.post("/assistant", async (req, res) => {
+router.post("/assistant", aiRateLimiter, async (req, res) => {
   try {
     const { message, language = "en", context = {}, imageData } = req.body;
     const result = await processAssistantMessage(message, language, {
@@ -150,7 +157,7 @@ router.post("/assistant", async (req, res) => {
   }
 });
 
-router.post("/extract", async (req, res) => {
+router.post("/extract", aiRateLimiter, async (req, res) => {
   try {
     const { text, imageData, language = "auto" } = req.body;
     const data = await intelligentExtraction(text, imageData, language);
@@ -161,7 +168,7 @@ router.post("/extract", async (req, res) => {
   }
 });
 
-router.post("/summarize", async (req, res) => {
+router.post("/summarize", aiRateLimiter, async (req, res) => {
   try {
     const { caseData } = req.body;
     if (!caseData) {
