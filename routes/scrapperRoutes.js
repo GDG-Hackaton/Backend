@@ -54,4 +54,35 @@ router.get('/status', authenticate, requireAdmin, (req, res) => {
   });
 });
 
+router.get('/sources', authenticate, requireAdmin, (req, res) => {
+  res.json({
+    success: true,
+    data: SocialScraperService.getSources(),
+  });
+});
+
+router.put('/sources', authenticate, requireAdmin, (req, res) => {
+  const updated = SocialScraperService.updateSources(req.body || {});
+  res.json({
+    success: true,
+    data: updated,
+  });
+});
+
+router.post('/scheduler/start', authenticate, requireAdmin, (req, res) => {
+  SocialScraperService.startScheduler();
+  res.json({
+    success: true,
+    data: SocialScraperService.getStats(),
+  });
+});
+
+router.post('/scheduler/stop', authenticate, requireAdmin, (req, res) => {
+  SocialScraperService.stopScheduler();
+  res.json({
+    success: true,
+    data: SocialScraperService.getStats(),
+  });
+});
+
 export default router;

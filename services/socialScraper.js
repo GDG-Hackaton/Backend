@@ -88,6 +88,36 @@ class SocialScraperService {
     return this.schedulerTask;
   }
 
+  stopScheduler() {
+    if (this.schedulerTask) {
+      this.schedulerTask.stop();
+      this.schedulerTask = null;
+    }
+    if (this.initialRunTimeout) {
+      clearTimeout(this.initialRunTimeout);
+      this.initialRunTimeout = null;
+    }
+    this.schedulerStarted = false;
+  }
+
+  getSources() {
+    return JSON.parse(JSON.stringify(this.sources));
+  }
+
+  updateSources(nextSources = {}) {
+    const normalizeList = (value) =>
+      Array.isArray(value)
+        ? value.map((item) => String(item || "").trim()).filter(Boolean)
+        : [];
+
+    this.sources = {
+      telegram: normalizeList(nextSources.telegram ?? this.sources.telegram),
+      twitter: normalizeList(nextSources.twitter ?? this.sources.twitter),
+    };
+
+    return this.getSources();
+  }
+
   async scrapeAllSources() {
     if (this.isRunning) {
       logger.warn("⚠️ Scraper already running, skipping...");
@@ -461,14 +491,12 @@ class SocialScraperService {
           level: extracted.extractionMetadata?.priorityLevel || "MEDIUM",
           score: extracted.extractionMetadata?.priorityScore || 50,
         },
-        status: "active",
+        status: "pending_verification",
         sourceType: "social_media_auto",
       };
 
       const newCase = await Case.create(caseData);
       logger.info(`Auto-created Case: ${newCase.caseId}`);
-
-      await TelegramIntegration.broadcastCase(newCase);
 
       return newCase;
     } catch (error) {
@@ -513,6 +541,7 @@ class SocialScraperService {
       schedulerStarted: this.schedulerStarted,
       browserScrapingEnabled: this.browserScrapingEnabled,
       trackedCount: this.scrapedPosts.size,
+      schedule: "0 * * * *",
       sources: this.sources,
       lastRun: this.lastRunSummary,
     };

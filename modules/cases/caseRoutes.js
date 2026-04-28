@@ -15,6 +15,8 @@ import {
   getCaseStats,
   sendSMSUpdate,
   quickSight,
+  getPendingVerificationCases,
+  reviewPendingCase,
 } from "./caseController.js";
 
 const router = Router();
@@ -28,13 +30,20 @@ router.get("/stats", getCaseStats);
 router.get("/search", searchCases);
 router.get("/nearby", getNearbyCases);
 router.get("/high-priority", getHighPriorityCases);
+router.get(
+  "/pending-verification",
+  authenticate,
+  requireAdmin,
+  getPendingVerificationCases,
+);
 router.get("/:id", getCaseById);
 router.put("/:id", authenticate, requireAdmin, updateCase);
 router.patch("/:id/resolve", authenticate, requireAdmin, resolveCase);
+router.patch("/:id/review", authenticate, requireAdmin, reviewPendingCase);
 
 // Sightings
-router.post("/:id/sightings", addSighting);
+router.post("/:id/sightings", authenticate, addSighting);
 router.post("/:caseId/sms", sendSMSUpdate);
-router.post("/quick", quickSight);
+router.post("/quick", authenticate, quickSight);
 
 export default router;

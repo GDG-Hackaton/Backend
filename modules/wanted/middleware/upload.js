@@ -57,6 +57,21 @@ const imageFilter = (req, file, cb) => {
   }
 };
 
+const audioFilter = (req, file, cb) => {
+  const allowedTypes = [
+    'audio/webm',
+    'audio/ogg',
+    'audio/mp4',
+    'audio/mpeg',
+    'audio/wav',
+  ];
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+    return;
+  }
+  cb(new Error('Invalid audio type'), false);
+};
+
 /**
  * Multer instance for chat photos
  */
@@ -74,6 +89,15 @@ export const profileUpload = multer({
   fileFilter: imageFilter,
   limits: {
     fileSize: 2 * 1024 * 1024, // 2MB for avatars
+    files: 1,
+  },
+});
+
+export const chatVoiceUpload = multer({
+  storage,
+  fileFilter: audioFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
     files: 1,
   },
 });

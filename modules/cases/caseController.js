@@ -11,14 +11,6 @@ import { metricsService } from "../../services/metricsService.js";
 import { logger } from "../../utils/logger.js";
 import { broadcastService } from "../../services/broadcastService.js";
 
-const FIELD_RESPONDER_ROLES = new Set([
-  "ADMIN",
-  "COORDINATOR",
-  "VERIFIED_VOLUNTEER",
-]);
-
-const normalizeRole = (role) => String(role || "").trim().toUpperCase();
-
 async function resolveRequestUser(req) {
   if (req.user?.id) {
     return User.findById(req.user.id);
@@ -43,10 +35,10 @@ async function resolveRequestUser(req) {
 async function requireFieldResponder(req, res) {
   const user = await resolveRequestUser(req);
 
-  if (!user || !FIELD_RESPONDER_ROLES.has(normalizeRole(user.role))) {
+  if (!user) {
     res.status(403).json({
       success: false,
-      error: "Only admins and registered volunteers can submit sightings.",
+      error: "Sign in to submit sightings.",
     });
     return null;
   }
@@ -175,7 +167,10 @@ async function enrichCaseImageData(caseData) {
 
     if (analysisResult.status === "fulfilled" && analysisResult.value) {
       const analysis = analysisResult.value;
-      if (typeof analysis.age === "number") {
+      if (
+        typeof analysis.age === "number" &&
+        (caseData.person.age === undefined || caseData.person.age === null)
+      ) {
         caseData.person.age = analysis.age;
       }
       if (analysis.gender) {
@@ -791,5 +786,74 @@ export const sendSMSUpdate = async (req, res) => {
     res.json({ success: true, data: result });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const getPendingVerificationCases = async (req, res) => {
+  try {
+    const cases = await Case.find({
+      status: "pending_verification",
+      "source.type": { $in: ["telegram", "social"] },
+    })
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    res.json({
+      success: true,
+      data: cases,
+      count: cases.length,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const reviewPendingCase = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { decision, notes } = req.body || {};
+    if (!["approve", "reject"].includes(decision)) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Decision must be approve or reject" });
+    }
+
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ caseId: id }, { _id: id }] }
+      : { caseId: id };
+    const caseData = await Case.findOne(query);
+    if (!caseData) {
+      return res.status(404).json({ success: false, error: "Case not found" });
+    }
+
+    if (decision === "approve") {
+      caseData.status = "active";
+      caseData.resolution = undefined;
+      await caseData.save();
+      try {
+        await TelegramIntegration.broadcastCase(caseData);
+      } catch (error) {
+        logger.warn("Telegram broadcast after approval failed", {
+          caseId: caseData.caseId,
+          message: error.message,
+        });
+      }
+    } else {
+      caseData.status = "archived";
+      caseData.resolution = {
+        outcome: "false_report",
+        notes: notes || "Rejected by admin moderation",
+        resolvedAt: new Date(),
+      };
+      await caseData.save();
+    }
+
+    return res.json({
+      success: true,
+      data: caseData,
+      message: decision === "approve" ? "Case approved" : "Case rejected",
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
 };

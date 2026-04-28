@@ -155,14 +155,15 @@ class PostService {
     };
   }
 
-  async markAsReconnected(postId, userId, successStory = null) {
+  async markAsReconnected(postId, userId, successStory = null, options = {}) {
     const post = await WantedPost.findById(postId);
 
     if (!post) {
       throw new Error('POST_NOT_FOUND');
     }
 
-    if (post.poster.toString() !== userId.toString()) {
+    const isAdmin = options.userRole && String(options.userRole).toLowerCase() === 'admin';
+    if (!isAdmin && post.poster.toString() !== userId.toString()) {
       throw new Error('UNAUTHORIZED');
     }
 

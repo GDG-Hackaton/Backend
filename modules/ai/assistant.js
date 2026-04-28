@@ -5,6 +5,14 @@ import SMSGatewayService from "../../services/smsGateway.js";
 
 export const supportedLanguages = ["en", "am", "orm"];
 
+function detectLanguageFromMessage(message = "") {
+  if (typeof message !== "string") return null;
+  if (/[\u1200-\u137F]/.test(message)) {
+    return "am";
+  }
+  return null;
+}
+
 function validateCaseFields(message, existingData = {}) {
   const requiredFields = [
     "name",
@@ -122,9 +130,12 @@ function generateFollowUpQuestion(missingFields, language) {
 
 export async function processAssistantMessage(message, language, context) {
   try {
-    const effectiveLanguage = supportedLanguages.includes(language)
-      ? language
-      : "en";
+    const detectedLanguage = detectLanguageFromMessage(message);
+    const effectiveLanguage = detectedLanguage || (
+      supportedLanguages.includes(language)
+        ? language
+        : "en"
+    );
 
     // Check if this is case creation context
     const isCaseCreation =

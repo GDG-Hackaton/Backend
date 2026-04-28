@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
+import emailService from '../../services/emailService.js';
 import User from './auth.model.js';
 import { env } from '../../config/env.js';
 
@@ -147,12 +148,22 @@ export const sendResetLink = async (email) => {
   user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
   await user.save();
 
-  // Send email with reset link
-  // TODO: Implement email sending
+  const resetUrl = `${env.FRONTEND_URL}/auth/reset-password?token=${encodeURIComponent(resetToken)}`;
+  await emailService.sendEmail({
+    to: user.email,
+    subject: 'Reset your password',
+    template: 'password-reset',
+    data: {
+      name: user.name || user.email,
+      resetUrl,
+      expiresIn: '1 hour',
+    },
+  });
 };
 
 export const resetPassword = async (payload) => {
-  const { token, password } = payload;
+  const { token, password, newPassword } = payload;
+  const nextPassword = password || newPassword;
 
   const user = await User.findOne({
     resetPasswordToken: token,
@@ -163,7 +174,7 @@ export const resetPassword = async (payload) => {
     throw new Error('Invalid or expired token');
   }
 
-  user.password = await bcrypt.hash(password, env.BCRYPT_ROUNDS || 10);
+  user.password = await bcrypt.hash(nextPassword, env.BCRYPT_ROUNDS || 10);
   user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
   await user.save();

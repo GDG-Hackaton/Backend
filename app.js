@@ -5,6 +5,7 @@ import compression from "compression";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 import { createServer } from "http";
 import mongoose from "mongoose";
@@ -205,7 +206,16 @@ class Application {
     );
 
     if (env.isProduction) {
-      const clientDistPath = path.join(__dirname, "../../client/dist");
+      const candidateClientPaths = [
+        path.join(__dirname, "../client/dist"),
+        path.join(__dirname, "../client/dev-dist"),
+        path.join(__dirname, "../../client/dist"),
+        path.join(process.cwd(), "client/dist"),
+      ];
+      const clientDistPath =
+        candidateClientPaths.find((candidatePath) =>
+          fs.existsSync(path.join(candidatePath, "index.html")),
+        ) || candidateClientPaths[0];
 
       this.app.use(
         express.static(clientDistPath, {

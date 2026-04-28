@@ -8,6 +8,31 @@ import path from 'path';
 import sharp from 'sharp';
 
 class SuccessStoryService {
+  normalizeStoryText(input, fallback = '') {
+    if (typeof input === 'string') {
+      return input.trim();
+    }
+
+    if (input && typeof input === 'object') {
+      const candidate =
+        input.en ||
+        input.am ||
+        Object.values(input).find((value) => typeof value === 'string' && value.trim());
+      return typeof candidate === 'string' ? candidate.trim() : fallback;
+    }
+
+    return fallback;
+  }
+
+  getLocalizedText(fieldValue, language = 'en') {
+    if (!fieldValue) return '';
+    if (typeof fieldValue === 'string') return fieldValue;
+    if (typeof fieldValue === 'object') {
+      return fieldValue[language] || fieldValue.en || fieldValue.am || '';
+    }
+    return '';
+  }
+
   /**
    * Share a success story with images
    */
@@ -34,9 +59,9 @@ class SuccessStoryService {
     // Create or update success story
     post.successStory = {
       shared: true,
-      title: title || {},
-      story: story || {},
-      photos: [...(post.successStory?.photos || []), ...photos],
+      title: this.normalizeStoryText(title, post.successStory?.title || ''),
+      story: this.normalizeStoryText(story, post.successStory?.story || ''),
+      photos,
       likes: post.successStory?.likes || 0,
       likedBy: post.successStory?.likedBy || [],
       comments: post.successStory?.comments || [],
@@ -130,12 +155,8 @@ class SuccessStoryService {
     const formattedStories = stories.map(story => ({
       _id: story._id,
       postId: story._id,
-      title: story.successStory?.title?.[language] || 
-             story.successStory?.title?.en || 
-             story.successStory?.title?.am || '',
-      story: story.successStory?.story?.[language] || 
-             story.successStory?.story?.en || 
-             story.successStory?.story?.am || '',
+      title: this.getLocalizedText(story.successStory?.title, language),
+      story: this.getLocalizedText(story.successStory?.story, language),
       successStory: {
         title: story.successStory?.title,
         story: story.successStory?.story,
@@ -145,8 +166,7 @@ class SuccessStoryService {
         createdAt: story.successStory?.createdAt
       },
       memoryText: story.memoryText,
-      excerpt: (story.successStory?.story?.[language] || 
-                story.successStory?.story?.en || '').substring(0, 200) + '...',
+      excerpt: `${this.getLocalizedText(story.successStory?.story, language).substring(0, 200)}...`,
       photos: story.successStory?.photos || [],
       likes: story.successStory?.likes || 0,
       commentsCount: (story.successStory?.comments || []).length,
@@ -209,12 +229,8 @@ class SuccessStoryService {
 
     const formatted = stories.map(story => ({
       _id: story._id,
-      title: story.successStory?.title?.[language] || 
-             story.successStory?.title?.en || 
-             story.successStory?.title?.am,
-      story: story.successStory?.story?.[language] || 
-             story.successStory?.story?.en || 
-             story.successStory?.story?.am,
+      title: this.getLocalizedText(story.successStory?.title, language),
+      story: this.getLocalizedText(story.successStory?.story, language),
       photos: story.successStory?.photos || [],
       likes: story.successStory?.likes || 0,
       city: story.city,
@@ -245,8 +261,8 @@ class SuccessStoryService {
 
     return {
       _id: post._id,
-      title: post.successStory.title?.[language] || post.successStory.title?.en,
-      story: post.successStory.story?.[language] || post.successStory.story?.en,
+      title: this.getLocalizedText(post.successStory.title, language),
+      story: this.getLocalizedText(post.successStory.story, language),
       photos: post.successStory.photos || [],
       likes: post.successStory.likes || 0,
       comments: post.successStory.comments || [],

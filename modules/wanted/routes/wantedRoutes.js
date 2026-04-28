@@ -13,7 +13,7 @@ import {
 } from '../middleware/auth.js';
 import { validate, validateQuery, validateParams } from '../middleware/validate.js';
 import { rateLimiters } from '../middleware/rateLimit.js';
-import { chatUpload, profileUpload, handleUploadError } from '../middleware/upload.js';
+import { chatUpload, chatVoiceUpload, profileUpload, handleUploadError } from '../middleware/upload.js';
 import { 
   createPostSchema, 
   updatePostSchema, 
@@ -212,7 +212,7 @@ router.delete(
 
 router.post(
   '/posts/:id/reconnected',
-  requireWantedAuth,
+  requireBaseAuth,
   validateParams(z.object({ id: z.string() })),
   validate(z.object({
     successStory: z.object({
@@ -315,6 +315,14 @@ router.post(
   chatUpload.single('photo'),
   handleUploadError,
   chatController.uploadPhoto
+);
+
+router.post(
+  '/chat/upload/voice',
+  requireWantedAuth,
+  chatVoiceUpload.single('voice'),
+  handleUploadError,
+  chatController.uploadVoice
 );
 
 router.post(

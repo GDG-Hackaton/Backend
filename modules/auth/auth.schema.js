@@ -18,5 +18,9 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(1, "Token is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters").optional(),
+  newPassword: z.string().min(6, "Password must be at least 6 characters").optional(),
+}).refine((data) => Boolean(data.password || data.newPassword), {
+  message: "Password is required",
+  path: ["password"],
 });

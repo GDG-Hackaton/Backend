@@ -382,15 +382,32 @@ class ChatService {
     await fs.rename(optimizedPath, file.path);
 
     // Return URL
-    const url = `${env.API_URL}/uploads/chat/${file.filename}`;
+    const normalizedPath = file.path.replace(/\\/g, "/");
+    const marker = "/uploads/";
+    const markerIndex = normalizedPath.lastIndexOf(marker);
+    const relativePath =
+      markerIndex >= 0 ? normalizedPath.slice(markerIndex) : `/uploads/wanted/chat/${file.filename}`;
 
     // Get image dimensions
     const metadata = await sharp(file.path).metadata();
 
     return {
-      url,
+      url: relativePath,
       width: metadata.width,
       height: metadata.height,
+    };
+  }
+
+  async uploadVoice(file) {
+    const normalizedPath = file.path.replace(/\\/g, "/");
+    const marker = "/uploads/";
+    const markerIndex = normalizedPath.lastIndexOf(marker);
+    const relativePath =
+      markerIndex >= 0 ? normalizedPath.slice(markerIndex) : `/uploads/wanted/chat/${file.filename}`;
+    return {
+      url: relativePath,
+      size: file.size,
+      mimeType: file.mimetype,
     };
   }
 
@@ -494,11 +511,14 @@ class ChatService {
     }
 
     // If it's a photo, delete the file
-    if (message.type === "photo" && message.content) {
+    if ((message.type === "photo" || message.type === "voice") && message.content) {
       try {
-        const filename = path.basename(message.content);
-        const filePath = path.join(env.UPLOAD_PATH, "chat", filename);
-        await fs.unlink(filePath).catch((e) => logger.warn(`Failed to delete chat file: ${e.message}`));
+        const relativeUploadPath = String(message.content).replace(/^https?:\/\/[^/]+/, "");
+        const sanitized = relativeUploadPath.replace(/^\/+/, "");
+        const filePath = path.resolve(path.join(env.UPLOAD_PATH, ".."), sanitized);
+        await fs.unlink(filePath).catch((e) =>
+          logger.warn(`Failed to delete chat file: ${e.message}`),
+        );
       } catch (err) {
         logger.error("Error deleting chat photo file", { error: err.message });
       }

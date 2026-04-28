@@ -7,6 +7,7 @@ class ChatController {
     this.getChatRooms = this.getChatRooms.bind(this);
     this.getChatHistory = this.getChatHistory.bind(this);
     this.uploadPhoto = this.uploadPhoto.bind(this);
+    this.uploadVoice = this.uploadVoice.bind(this);
     this.sendMessage = this.sendMessage.bind(this);
     this.deleteMessage = this.deleteMessage.bind(this);
     this.leaveChatRoom = this.leaveChatRoom.bind(this);
@@ -106,6 +107,28 @@ class ChatController {
       res.json({
         success: true,
         data: photoData,
+      });
+    } catch (error) {
+      this.handleError(error, res, req.user?.preferredLanguage);
+    }
+  }
+
+  async uploadVoice(req, res) {
+    try {
+      const userId = this.getUserIdOrReject(req, res);
+      if (!userId) return;
+
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "No voice file uploaded",
+        });
+      }
+
+      const voiceData = await chatService.uploadVoice(req.file, userId);
+      res.json({
+        success: true,
+        data: voiceData,
       });
     } catch (error) {
       this.handleError(error, res, req.user?.preferredLanguage);

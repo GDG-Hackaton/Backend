@@ -157,6 +157,7 @@ class PostController {
         req.params.id,
         userId,
         req.body.successStory,
+        { userRole: req.user?.role },
       );
 
        channelService.postReconnection(post, req.body.successStory).catch(err => {
