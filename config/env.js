@@ -119,6 +119,9 @@ export const env = {
     hasValue(process.env.TWILIO_ACCOUNT_SID) &&
     hasValue(process.env.TWILIO_AUTH_TOKEN) &&
     hasValue(process.env.TWILIO_PHONE_NUMBER),
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
+  GOOGLE_AUTH_ENABLED: hasValue(process.env.GOOGLE_CLIENT_ID),
 
   UPLOAD_PATH: process.env.UPLOAD_PATH || './uploads',
   MAX_FILE_SIZE: parseInteger(process.env.MAX_FILE_SIZE, 5 * 1024 * 1024),

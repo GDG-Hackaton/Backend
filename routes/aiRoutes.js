@@ -6,6 +6,7 @@ import { requireAdmin } from "../middleware/rbacMiddleware.js";
 import { intelligentExtraction } from "../modules/ai/extractionLogic.js";
 import { generateCaseSummary } from "../modules/ai/geminiHandler.js";
 import { processAssistantMessage } from "../modules/ai/assistant.js";
+import { transcribeAudioBuffer } from "../modules/ai/transcription.service.js";
 import Case from "../modules/cases/Case.js";
 
 const router = Router();
@@ -164,6 +165,28 @@ router.post("/extract", aiRateLimiter, async (req, res) => {
     res.json({ success: true, data });
   } catch (error) {
     console.error("AI extract route error:", error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post("/transcribe", aiRateLimiter, async (req, res) => {
+  try {
+    const { audioData, mimeType = "audio/ogg", language = "auto" } = req.body;
+    if (!audioData) {
+      return res
+        .status(400)
+        .json({ success: false, error: "audioData is required" });
+    }
+
+    const base64Data = String(audioData).replace(/^data:audio\/[^;]+;base64,/, "");
+    const result = await transcribeAudioBuffer(
+      Buffer.from(base64Data, "base64"),
+      mimeType,
+      language,
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error("AI transcribe route error:", error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

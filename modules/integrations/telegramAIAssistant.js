@@ -1,5 +1,11 @@
 import { processAssistantMessage } from "../ai/assistant.js";
+import { transcribeAudioUrl } from "../ai/transcription.service.js";
 import { logger } from "../../utils/logger.js";
+
+const getTelegramLanguage = (ctx) => {
+  const preferred = ctx.session?.language || ctx.from?.language_code || "en";
+  return String(preferred).toLowerCase().startsWith("am") ? "am" : "en";
+};
 
 class TelegramAIAssistant {
   constructor(bot) {
@@ -76,6 +82,10 @@ class TelegramAIAssistant {
       "what do you think",
       "suggestions",
       "advice",
+      "እርዳኝ",
+      "አግዘኝ",
+      "ቦት",
+      "ኤአይ",
     ];
 
     const lowerText = text.toLowerCase();
@@ -86,6 +96,7 @@ class TelegramAIAssistant {
     const userId = ctx.from.id;
     const conversationId = `telegram_${userId}_${Date.now()}`;
 
+    const language = getTelegramLanguage(ctx);
     const conversation = {
       id: conversationId,
       userId,
@@ -95,6 +106,7 @@ class TelegramAIAssistant {
       messages: [],
       context: {
         user: ctx.from,
+        language,
         currentIntent: null,
         caseData: null,
         searchQuery: null,
@@ -103,19 +115,37 @@ class TelegramAIAssistant {
 
     this.activeConversations.set(userId, conversation);
 
-    const welcomeMessage = `
+    const welcomeMessage =
+      language === "am"
+        ? `
+🤖 <b>የAI አጋዥ ተነስቷል</b>
+
+<i>ስለ ጠፉ ሰዎች ጉዳዮች በአማርኛ ወይም በእንግሊዝኛ ሙሉ መመሪያ እሰጣለሁ።</i>
+
+💡 <b>ልረዳዎት የምችለው:</b>
+• ዝርዝር ሪፖርት ማዘጋጀት
+• ተመሳሳይ ጉዳዮችን መፈለግ
+• ፎቶ እና ጽሁፍ መተንተን
+• የፍለጋ መመሪያ መስጠት
+• ቀጣይ እርምጃ መጠቆም
+
+<i>ዛሬ በምን ልረዳዎት?</i>
+
+<i>ውይይቱ ለ30 ደቂቃ ይቆያል • ለማቆም /end ይጠቀሙ</i>
+    `
+        : `
 🤖 <b>AI ASSISTANT ACTIVATED</b>
 
-<i>Hello! I'm your intelligent assistant for missing persons cases.</i>
+<i>I can guide you through missing-person reporting, case search, and next steps in a practical way.</i>
 
 💡 <b>I can help you:</b>
-• Create detailed case reports
-• Search for similar cases
+• Create a complete case report
+• Search similar or active cases
 • Analyze photos and descriptions
-• Provide search strategies
-• Answer questions about cases
+• Suggest search strategies
+• Explain what to do next
 
-<i>What would you like to help with today?</i>
+<i>What would you like help with today?</i>
 
 <i>Conversation active for 30 minutes • Type /end to finish</i>
     `;
@@ -132,6 +162,7 @@ class TelegramAIAssistant {
   async handleAIConversation(ctx, conversation) {
     const userMessage = ctx.message.text;
     const userId = ctx.from.id;
+    const language = getTelegramLanguage(ctx);
 
     try {
       // Add user message to conversation
@@ -145,18 +176,17 @@ class TelegramAIAssistant {
       await ctx.sendChatAction("typing");
 
       // Process with AI assistant
-      const aiResponse = await processAssistantMessage({
-        message: userMessage,
-        conversationId: conversation.id,
+      const aiResponse = await processAssistantMessage(userMessage, language, {
+        ...conversation.context,
         platform: "telegram",
-        userId: userId,
-        context: conversation.context,
+        conversationId: conversation.id,
+        userId,
       });
 
       // Add AI response to conversation
       conversation.messages.push({
         role: "assistant",
-        content: aiResponse.message,
+        content: aiResponse.text,
         timestamp: new Date(),
         actions: aiResponse.actions,
       });
@@ -185,7 +215,11 @@ class TelegramAIAssistant {
       }
     } catch (error) {
       logger.error("AI conversation error:", error);
-      await ctx.reply("❌ Sorry, I encountered an error. Please try again.");
+      await ctx.reply(
+        language === "am"
+          ? "❌ ችግር ተፈጥሯል። እባክዎ ደግመው ይሞክሩ።"
+          : "❌ Sorry, I ran into an error. Please try again.",
+      );
 
       // Reset conversation on error
       this.activeConversations.delete(userId);
@@ -194,36 +228,61 @@ class TelegramAIAssistant {
 
   async handleVoiceMessage(ctx) {
     const userId = ctx.from.id;
+    const language = getTelegramLanguage(ctx);
 
     try {
-      await ctx.reply("🎤 Voice message received! Processing...");
+      await ctx.reply(
+        language === "am"
+          ? "🎤 የድምጽ መልእክት ደርሷል። በማቀናበር ላይ..."
+          : "🎤 Voice message received. Processing...",
+      );
 
-      // Get voice file
       const voice = ctx.message.voice;
       const fileLink = await ctx.telegram.getFileLink(voice.file_id);
+      const transcription = await transcribeAudioUrl(
+        fileLink.href,
+        "audio/ogg",
+        language,
+      );
+      const transcribedText = transcription.transcript?.trim();
 
-      // Here you would integrate with speech-to-text service
-      // For now, we'll simulate processing
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (!transcribedText) {
+        throw new Error("No transcript returned");
+      }
 
-      const transcribedText = "[Voice transcription would be processed here]";
-
-      // Start or continue AI conversation with transcribed text
       const conversation = this.activeConversations.get(userId);
       if (conversation) {
+        await ctx.reply(
+          language === "am"
+            ? `📝 የተቀየረ ጽሁፍ: "${transcribedText}"`
+            : `📝 Transcribed: "${transcribedText}"`,
+        );
         await this.handleAIConversation(
           { ...ctx, message: { text: transcribedText } },
           conversation,
         );
       } else {
-        await ctx.reply(
-          `🎤 <b>Voice transcribed:</b> "${transcribedText}"\n\n<i>Use /ai to start an AI conversation</i>`,
-          { parse_mode: "HTML" },
-        );
+        await this.startAIConversation(ctx);
+        const nextConversation = this.activeConversations.get(userId);
+        if (nextConversation) {
+          await ctx.replyWithHTML(
+            language === "am"
+              ? `🎤 <b>የድምጽ መልእክት ወደ ጽሁፍ ተቀይሯል:</b>\n"${transcribedText}"`
+              : `🎤 <b>Voice transcribed:</b>\n"${transcribedText}"`,
+          );
+          await this.handleAIConversation(
+            { ...ctx, message: { text: transcribedText } },
+            nextConversation,
+          );
+        }
       }
     } catch (error) {
       logger.error("Voice processing error:", error);
-      await ctx.reply("❌ Failed to process voice message.");
+      await ctx.reply(
+        language === "am"
+          ? "❌ የድምጽ መልእክቱን ማቀናበር አልተሳካም።"
+          : "❌ Failed to process the voice message.",
+      );
     }
   }
 
@@ -300,7 +359,7 @@ class TelegramAIAssistant {
   }
 
   formatAIResponse(aiResponse) {
-    let message = aiResponse.message;
+    let message = aiResponse.text;
 
     // Add confidence indicator if available
     if (aiResponse.confidence) {

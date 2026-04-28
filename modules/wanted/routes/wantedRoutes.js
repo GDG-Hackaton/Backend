@@ -112,6 +112,14 @@ router.post(
   profileController.uploadAvatar
 );
 
+router.post(
+  '/profile/identity-photo',
+  requireBaseAuthWithProfile,
+  profileUpload.single('identityPhoto'),
+  handleUploadError,
+  profileController.uploadIdentityPhoto
+);
+
 router.get(
   '/profile',
   requireBaseAuthWithProfile,

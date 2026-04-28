@@ -18,6 +18,7 @@ const authRateLimiter = rateLimit({
 
 router.post('/register', authRateLimiter, authController.register);
 router.post('/login', authRateLimiter, authController.login);
+router.post('/google', authRateLimiter, authController.googleLogin);
 router.post('/refresh-token', authRateLimiter, authController.refreshToken);
 router.post('/forgot-password', authRateLimiter, authController.forgotPassword);
 router.post('/reset-password', authRateLimiter, authController.resetPassword);

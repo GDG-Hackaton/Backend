@@ -26,6 +26,17 @@ const wantedProfileSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+
+  identityPhotoUrl: {
+    type: String,
+    trim: true,
+  },
+
+  identityPhotoStatus: {
+    type: String,
+    enum: ['not_submitted', 'submitted', 'verified', 'rejected'],
+    default: 'not_submitted',
+  },
   
   // Heritage
   isEthiopianHeritage: {

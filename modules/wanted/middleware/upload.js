@@ -1,10 +1,16 @@
 import multer from 'multer';
 import path from 'path';
 import fs, { promises as fsPromises } from 'fs';
+import { fileURLToPath } from 'url';
 import { getMessage } from '../utils/messages.js';
 import { env } from '../../../config/env.js';
 import crypto from 'crypto';
 import logger from '../../../utils/logger.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const resolveUploadRoot = () =>
+  path.resolve(__dirname, '../../../..', env.UPLOAD_PATH || './uploads');
 
 /**
  * Configure multer for file uploads
@@ -15,8 +21,7 @@ const storage = multer.diskStorage({
       const isAvatar = file.fieldname === 'avatar';
       const subDir = isAvatar ? 'profiles' : path.join('chat', new Date().toISOString().split('T')[0]);
       
-      // Use project root for uploads to match static file serving
-      const uploadDir = path.resolve(process.cwd(), '..', 'uploads', 'wanted', subDir);
+      const uploadDir = path.join(resolveUploadRoot(), 'wanted', subDir);
       
       if (!fs.existsSync(uploadDir)) {
         fs.mkdirSync(uploadDir, { recursive: true });
@@ -145,7 +150,7 @@ export const handleUploadError = (err, req, res, next) => {
  */
 export const cleanupOldUploads = async (daysOld = 30) => {
   try {
-    const uploadBaseDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat');
+    const uploadBaseDir = path.join(resolveUploadRoot(), 'wanted', 'chat');
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
