@@ -759,42 +759,82 @@ export const getNearbyCases = async (req, res) => {
 
 export const quickSight = async (req, res) => {
   try {
-    const { location, description } = req.body;
+    const body = req.body || {};
+    const rawLocation = body.location || {};
+    const lat = Number(rawLocation.lat ?? rawLocation.latitude ?? body.lat);
+    const lng = Number(rawLocation.lng ?? rawLocation.longitude ?? body.lng);
+    const address =
+      rawLocation.address || body.address || body.locationAddress || undefined;
+    const description = typeof body.description === "string" ? body.description : "";
+    const confidenceValue = Number(body.confidence);
+    const confidence =
+      Number.isFinite(confidenceValue) && confidenceValue >= 0 && confidenceValue <= 100
+        ? confidenceValue
+        : 60;
+    const clothing = Array.isArray(body.clothing)
+      ? body.clothing.filter(Boolean)
+      : typeof body.clothing === "string"
+        ? body.clothing
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean)
+        : [];
+    const targetCaseId = typeof body.caseId === "string" ? body.caseId.trim() : "";
+
     const user = await requireFieldResponder(req, res);
     if (!user) return;
 
-    // Find nearby active cases
-    const nearbyCases = await Case.find({
-      status: "active",
-      "lastSeen.location": {
-        $near: {
-          $geometry: {
-            type: "Point",
-            coordinates: [location.lng, location.lat],
-          },
-          $maxDistance: 500, // 500 meters
-        },
-      },
-    }).limit(3);
-
-    if (nearbyCases.length === 0) {
-      return res.json({
-        success: true,
-        message: "Sighting recorded, no nearby active cases",
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return res.status(400).json({
+        success: false,
+        error: "Valid lat/lng location is required",
       });
     }
 
-    // Add sighting to the most likely case
-    const targetCase = nearbyCases[0];
+    let targetCase = null;
+    if (targetCaseId) {
+      targetCase = await Case.findOne({
+        status: "active",
+        $or: [{ caseId: targetCaseId }, { _id: targetCaseId }],
+      });
+    }
+
+    // Find nearby active cases when target case is not explicitly provided
+    if (!targetCase) {
+      const nearbyCases = await Case.find({
+        status: "active",
+        "lastSeen.location": {
+          $near: {
+            $geometry: {
+              type: "Point",
+              coordinates: [lng, lat],
+            },
+            $maxDistance: 500, // 500 meters
+          },
+        },
+      }).limit(3);
+
+      if (nearbyCases.length === 0) {
+        return res.json({
+          success: true,
+          message: "Sighting recorded, no nearby active cases",
+        });
+      }
+
+      // Add sighting to the most likely case
+      targetCase = nearbyCases[0];
+    }
 
     targetCase.sightings.push({
       location: {
         type: "Point",
-        coordinates: [location.lng, location.lat],
+        coordinates: [lng, lat],
+        address,
       },
       description,
+      clothing,
       timestamp: new Date(),
-      confidence: 60, // Default for quick reports
+      confidence,
       reportedBy: user._id,
     });
 
@@ -809,14 +849,17 @@ export const quickSight = async (req, res) => {
         <div style="font-family: Arial, sans-serif; line-height: 1.5;">
           <h2 style="margin: 0 0 12px;">New sighting reported</h2>
           <p><b>Case:</b> ${targetCase.person?.name || "Unknown"} • <code>${targetCase.caseId}</code></p>
+          <p><b>Location:</b> ${address || "Unknown"}</p>
           <p><b>Description:</b> ${description || "—"}</p>
+          <p><b>Confidence:</b> ${confidence}%</p>
+          <p><b>Clothing:</b> ${clothing.length ? clothing.join(", ") : "—"}</p>
           ${mapLink ? `<p><a href="${mapLink}">Open map location</a></p>` : ""}
           <p style="color:#6b7280;font-size:12px;margin-top:16px;">Reunite case updates</p>
         </div>
       `;
       const smsText = mapLink
-        ? `Reunite update (${targetCase.caseId}): New sighting. Map: ${mapLink}`
-        : `Reunite update (${targetCase.caseId}): New sighting reported.`;
+        ? `Reunite update (${targetCase.caseId}): New sighting at ${address || "location"}. Map: ${mapLink}`
+        : `Reunite update (${targetCase.caseId}): New sighting at ${address || "location"}.`;
       await notifyReporter(targetCase, { subject, html, smsText });
     } catch (error) {
       logger.warn("Reporter notification failed (quick sighting)", {
@@ -829,6 +872,11 @@ export const quickSight = async (req, res) => {
       success: true,
       message: `Sighting added to case ${targetCase.caseId}`,
       caseId: targetCase.caseId,
+      data: {
+        caseId: targetCase.caseId,
+        confidence,
+        location: { lat, lng, address: address || null },
+      },
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

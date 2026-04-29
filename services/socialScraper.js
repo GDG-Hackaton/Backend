@@ -64,7 +64,7 @@ class SocialScraperService {
     };
   }
 
-  startScheduler() {
+  startScheduler({ runOnStartup = true } = {}) {
     if (this.schedulerStarted) {
       return this.schedulerTask;
     }
@@ -78,12 +78,14 @@ class SocialScraperService {
     });
     this.schedulerStarted = true;
 
-    // Initial run after 10 seconds
-    this.initialRunTimeout = setTimeout(() => {
-      this.scrapeAllSources().catch((error) => {
-        logger.error("Initial scheduled scrape failed:", error.message);
-      });
-    }, 10000);
+    if (runOnStartup) {
+      // Initial run after 10 seconds
+      this.initialRunTimeout = setTimeout(() => {
+        this.scrapeAllSources().catch((error) => {
+          logger.error("Initial scheduled scrape failed:", error.message);
+        });
+      }, 10000);
+    }
 
     return this.schedulerTask;
   }

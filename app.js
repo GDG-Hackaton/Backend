@@ -63,15 +63,29 @@ class Application {
     try {
       await connectDB();
       logger.info("MongoDB connected");
-
-      await connectRedis();
-      logger.info("Redis connected");
     } catch (error) {
-      logger.error("Database connection failed", {
+      logger.error("MongoDB connection failed", {
         error: error.message,
         stack: error.stack,
       });
-      throw error;
+      if (env.isProduction) {
+        throw error;
+      }
+      logger.warn("Continuing startup in degraded mode (MongoDB unavailable)");
+    }
+
+    try {
+      await connectRedis();
+      logger.info("Redis connected");
+    } catch (error) {
+      logger.error("Redis connection failed", {
+        error: error.message,
+        stack: error.stack,
+      });
+      if (env.isProduction) {
+        throw error;
+      }
+      logger.warn("Continuing startup in degraded mode (Redis unavailable)");
     }
   }
 
@@ -297,9 +311,15 @@ class Application {
     try {
       chatService.initializeSocket(this.server);
       await emailService.initialize();
-      const scraperTask = socialScraperService.startScheduler();
-      if (scraperTask) {
-        this.cronTasks.push(scraperTask);
+      if (env.SCRAPER_ENABLED) {
+        const scraperTask = socialScraperService.startScheduler({
+          runOnStartup: env.SCRAPER_RUN_ON_STARTUP,
+        });
+        if (scraperTask) {
+          this.cronTasks.push(scraperTask);
+        }
+      } else {
+        logger.info("Social scraper disabled");
       }
       if (env.isProduction) {
         const cronTask = (await import("node-cron")).default.schedule("0 9 * * *", async () => {

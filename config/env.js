@@ -80,6 +80,13 @@ export const env = {
     'http://localhost:5173',
 
   MONGODB_URI: process.env.MONGODB_URI,
+  MONGODB_URI_FALLBACK:
+    process.env.MONGODB_URI_FALLBACK || 'mongodb://127.0.0.1:27017/reunite',
+  MONGODB_CONNECT_RETRIES: parseInteger(process.env.MONGODB_CONNECT_RETRIES, 3),
+  MONGODB_CONNECT_RETRY_DELAY_MS: parseInteger(
+    process.env.MONGODB_CONNECT_RETRY_DELAY_MS,
+    1500,
+  ),
 
   REDIS_HOST: redisHost,
   REDIS_PORT: redisPort,
@@ -148,6 +155,9 @@ export const env = {
 
   LOG_LEVEL: process.env.LOG_LEVEL || (isProduction ? 'info' : 'debug'),
   SENTRY_DSN: process.env.SENTRY_DSN || '',
+
+  SCRAPER_ENABLED: parseBoolean(process.env.SCRAPER_ENABLED, isProduction),
+  SCRAPER_RUN_ON_STARTUP: parseBoolean(process.env.SCRAPER_RUN_ON_STARTUP, false),
 };
 
 const validationErrors = [];
