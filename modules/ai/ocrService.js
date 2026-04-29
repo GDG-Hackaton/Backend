@@ -38,12 +38,9 @@ export async function extractTextFromImage(imageBase64, language = "auto") {
 
 function getTesseractLanguage(language) {
   const mapping = {
-    auto: "eng+amh+orm+tir+som",
+    auto: "eng+am",
     eng: "eng",
     amh: "amh",
-    tir: "tir",
-    orm: "orm",
-    som: "som",
   };
 
   return mapping[language] || mapping.auto;

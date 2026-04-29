@@ -10,6 +10,7 @@ import { predictionService } from "../../services/predictionService.js";
 import { metricsService } from "../../services/metricsService.js";
 import { logger } from "../../utils/logger.js";
 import { broadcastService } from "../../services/broadcastService.js";
+import emailService from "../../services/emailService.js";
 
 async function resolveRequestUser(req) {
   if (req.user?.id) {
@@ -38,12 +39,58 @@ async function requireFieldResponder(req, res) {
   if (!user) {
     res.status(403).json({
       success: false,
-      error: "Sign in to submit sightings.",
+      error: "Sign in to submit this request.",
     });
     return null;
   }
 
   return user;
+}
+
+const buildGoogleMapsLink = (coordinates) => {
+  if (!Array.isArray(coordinates) || coordinates.length !== 2) return null;
+  const [lng, lat] = coordinates.map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return `https://www.google.com/maps?q=${lat},${lng}`;
+};
+
+async function notifyReporter(caseData, { subject, html, smsText }) {
+  if (!caseData?.reportedBy?.user) {
+    return { email: false, sms: false, skipped: ["reporter_unavailable"] };
+  }
+
+  const reporter = await User.findById(caseData.reportedBy.user).lean();
+  if (!reporter) {
+    return { email: false, sms: false, skipped: ["reporter_not_found"] };
+  }
+
+  const results = { email: false, sms: false, skipped: [] };
+
+  if (caseData.notifications?.emailEnabled && caseData.notifications?.emailTo) {
+    const emailResult = await emailService.sendEmail({
+      to: caseData.notifications.emailTo,
+      subject,
+      html,
+    });
+    results.email = Boolean(emailResult?.success);
+    if (!results.email) results.skipped.push("email_failed");
+  } else {
+    results.skipped.push("email_disabled");
+  }
+
+  if (caseData.notifications?.smsEnabled && caseData.notifications?.smsPhone && smsText) {
+    try {
+      const smsResult = await SMSGatewayService.sendSMS(caseData.notifications.smsPhone, smsText);
+      results.sms = Boolean(smsResult?.success);
+      if (!results.sms) results.skipped.push("sms_failed");
+    } catch {
+      results.skipped.push("sms_failed");
+    }
+  } else {
+    results.skipped.push("sms_disabled");
+  }
+
+  return results;
 }
 
 function generateBroadcastMessage(caseData, weatherAlert, language = "en") {
@@ -206,6 +253,10 @@ async function enrichCaseImageData(caseData) {
 
 export const createCase = async (req, res) => {
   try {
+    // Enforce sign-in for real-world submissions
+    const user = await requireFieldResponder(req, res);
+    if (!user) return;
+
     const caseData =
       req.files?.length ||
       req.body?.missingPersonName ||
@@ -215,12 +266,6 @@ export const createCase = async (req, res) => {
 
     let smsResult = null;
     let weatherAlert = null;
-
-    // Extract device ID from header or generate one
-    const deviceId = req.headers["x-device-id"] || `device-${Date.now()}`;
-
-    // Find or create user
-    const user = await User.findOrCreate(deviceId);
 
     // Check if reporter wants SMS notifications
     const smsPhone = req.body.smsPhone || req.body.reporterPhone;
@@ -250,9 +295,18 @@ export const createCase = async (req, res) => {
 
     // Add reporter info
     caseData.reportedBy = {
-      deviceId: user.deviceId,
+      // Prefer the authenticated user's deviceId if present; fall back to stable ID
+      user: user._id,
+      deviceId: user.deviceId || String(user._id),
       trustScore: user.trustScore.value,
     };
+
+    // Default notification channels for the reporter (can be changed later)
+    caseData.notifications = caseData.notifications || {};
+    if (user.email) {
+      caseData.notifications.emailEnabled = true;
+      caseData.notifications.emailTo = user.email;
+    }
 
     // Create case
     const newCase = new Case(caseData);
@@ -504,6 +558,32 @@ export const addSighting = async (req, res) => {
       sighting,
     });
 
+    // Notify reporter (email/SMS) with map link + details
+    try {
+      const mapLink = buildGoogleMapsLink(sighting.location.coordinates);
+      const subject = `Update: New sighting for ${caseData.person?.name || "your case"} (${caseData.caseId})`;
+      const html = `
+        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+          <h2 style="margin: 0 0 12px;">New sighting reported</h2>
+          <p><b>Case:</b> ${caseData.person?.name || "Unknown"} • <code>${caseData.caseId}</code></p>
+          <p><b>Location:</b> ${sighting.location.address || "Unknown"}</p>
+          <p><b>Description:</b> ${sighting.description || "—"}</p>
+          <p><b>Confidence:</b> ${sighting.confidence ?? "—"}%</p>
+          ${mapLink ? `<p><a href="${mapLink}">Open map location</a></p>` : ""}
+          <p style="color:#6b7280;font-size:12px;margin-top:16px;">Reunite case updates</p>
+        </div>
+      `;
+      const smsText = mapLink
+        ? `Reunite update (${caseData.caseId}): New sighting at ${sighting.location.address || "location"}. Map: ${mapLink}`
+        : `Reunite update (${caseData.caseId}): New sighting at ${sighting.location.address || "location"}.`;
+      await notifyReporter(caseData, { subject, html, smsText });
+    } catch (error) {
+      logger.warn("Reporter notification failed (sighting)", {
+        caseId: caseData.caseId,
+        message: error.message,
+      });
+    }
+
     res.json({
       success: true,
       data: caseData,
@@ -552,9 +632,89 @@ export const resolveCase = async (req, res) => {
       );
     }
 
+    // Notify reporter (email/SMS) about resolution
+    try {
+      const subject = `Resolved: ${caseData.person?.name || "Case"} (${caseData.caseId})`;
+      const html = `
+        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+          <h2 style="margin: 0 0 12px;">Case resolved</h2>
+          <p><b>Case:</b> ${caseData.person?.name || "Unknown"} • <code>${caseData.caseId}</code></p>
+          <p><b>Outcome:</b> ${String(outcome || "resolved").replaceAll("_", " ")}</p>
+          <p><b>Notes:</b> ${notes || "—"}</p>
+          <p style="color:#6b7280;font-size:12px;margin-top:16px;">Reunite case updates</p>
+        </div>
+      `;
+      const smsText = `Reunite update (${caseData.caseId}): Case resolved (${String(outcome || "resolved").replaceAll("_", " ")}).`;
+      await notifyReporter(caseData, { subject, html, smsText });
+    } catch (error) {
+      logger.warn("Reporter notification failed (resolved)", {
+        caseId: caseData.caseId,
+        message: error.message,
+      });
+    }
+
     res.json({ success: true, data: caseData });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const updateCaseNotifications = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { emailEnabled, smsEnabled, smsPhone } = req.body || {};
+
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ caseId: id }, { _id: id }] }
+      : { caseId: id };
+
+    const caseData = await Case.findOne(query);
+    if (!caseData) {
+      return res.status(404).json({ success: false, error: "Case not found" });
+    }
+
+    const requesterId = req.user?.id;
+    const isOwner =
+      requesterId &&
+      caseData.reportedBy?.user &&
+      String(caseData.reportedBy.user) === String(requesterId);
+    const requester = requesterId ? await User.findById(requesterId).lean() : null;
+    const isAdmin = requester?.role === "ADMIN" || requester?.role === "COORDINATOR";
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ success: false, error: "Forbidden" });
+    }
+
+    caseData.notifications = caseData.notifications || {};
+
+    if (typeof emailEnabled === "boolean") {
+      caseData.notifications.emailEnabled = emailEnabled;
+      if (emailEnabled && requester?.email) {
+        caseData.notifications.emailTo = requester.email;
+      }
+    }
+
+    if (typeof smsEnabled === "boolean") {
+      caseData.notifications.smsEnabled = smsEnabled;
+    }
+
+    if (typeof smsPhone === "string" && smsPhone.trim()) {
+      const validation = SMSGatewayService.validatePhoneNumber(smsPhone.trim());
+      if (validation.valid) {
+        caseData.notifications.smsPhone = validation.number;
+      }
+    }
+
+    await caseData.save();
+
+    return res.json({
+      success: true,
+      data: {
+        notifications: caseData.notifications,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
@@ -639,6 +799,31 @@ export const quickSight = async (req, res) => {
     });
 
     await targetCase.save();
+
+    // Notify reporter for quick sighting as well
+    try {
+      const lastSighting = targetCase.sightings[targetCase.sightings.length - 1];
+      const mapLink = buildGoogleMapsLink(lastSighting.location.coordinates);
+      const subject = `Update: New nearby sighting for ${targetCase.person?.name || "your case"} (${targetCase.caseId})`;
+      const html = `
+        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+          <h2 style="margin: 0 0 12px;">New sighting reported</h2>
+          <p><b>Case:</b> ${targetCase.person?.name || "Unknown"} • <code>${targetCase.caseId}</code></p>
+          <p><b>Description:</b> ${description || "—"}</p>
+          ${mapLink ? `<p><a href="${mapLink}">Open map location</a></p>` : ""}
+          <p style="color:#6b7280;font-size:12px;margin-top:16px;">Reunite case updates</p>
+        </div>
+      `;
+      const smsText = mapLink
+        ? `Reunite update (${targetCase.caseId}): New sighting. Map: ${mapLink}`
+        : `Reunite update (${targetCase.caseId}): New sighting reported.`;
+      await notifyReporter(targetCase, { subject, html, smsText });
+    } catch (error) {
+      logger.warn("Reporter notification failed (quick sighting)", {
+        caseId: targetCase.caseId,
+        message: error.message,
+      });
+    }
 
     res.json({
       success: true,

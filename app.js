@@ -22,6 +22,7 @@ import scraperRoutes from "./routes/scrapperRoutes.js";
 import generalRoutes from "./routes/generalRoutes.js";
 import predictionsRoutes from "./routes/predictionsRoutes.js";
 import broadcastRoutes from "./modules/broadcast/broadcastRoutes.js";
+import volunteersRoutes from "./routes/volunteersRoutes.js";
 import { cleanupOldUploads } from "./modules/wanted/middleware/upload.js";
 import emailService from "./services/emailService.js";
 import logger from "./utils/logger.js";
@@ -179,6 +180,7 @@ class Application {
     this.app.use("/api/broadcast", broadcastRoutes);
     this.app.use("/api", generalRoutes);
     this.app.use("/api/wanted", wantedRoutes);
+    this.app.use("/api/volunteers", volunteersRoutes);
     this.app.use("/api/auth", authRoutes);
     this.app.use("/api/*", (req, res) => {
       res.status(404).json({

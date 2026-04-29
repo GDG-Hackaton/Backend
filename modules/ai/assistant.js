@@ -103,14 +103,6 @@ function generateFollowUpQuestion(missingFields, language) {
       lastSeenTime: "መቼ ነበር የተያዘበት?",
       description: "ስለ ሰው ተጨማሪ መረጃ ለመስጠት ይችላሉ?",
     },
-    orm: {
-      name: "Maqaan namicha eenyu?",
-      age: "Umriin namicha meeqatu?",
-      clothing: "Namichi maal uffate?",
-      lastSeenLocation: "Iddoo namichi xumurame eessatti?",
-      lastSeenTime: "Yeroo namichi xumurame yeroo eenyu?",
-      description: "Waa'ee namicha odeeffannoo dabalataa kennuu dandeessa?",
-    },
   };
 
   const langQuestions = questions[language] || questions.en;
@@ -122,20 +114,16 @@ function generateFollowUpQuestion(missingFields, language) {
     const fieldNames = missingFields.map((f) => langQuestions[f]).join(", ");
     return language === "am"
       ? `እባክዎ እነዚህን መረጃዎች ያስተካክሉ: ${fieldNames}`
-      : language === "orm"
-        ? `Mee odeeffannoo kana guutaa: ${fieldNames}`
-        : `Please provide these details: ${fieldNames}`;
+      : `Please provide these details: ${fieldNames}`;
   }
 }
 
 export async function processAssistantMessage(message, language, context) {
   try {
     const detectedLanguage = detectLanguageFromMessage(message);
-    const effectiveLanguage = detectedLanguage || (
-      supportedLanguages.includes(language)
-        ? language
-        : "en"
-    );
+    const effectiveLanguage =
+      detectedLanguage ||
+      (supportedLanguages.includes(language) ? language : "en");
 
     // Check if this is case creation context
     const isCaseCreation =
@@ -196,7 +184,6 @@ export async function processAssistantMessage(message, language, context) {
     const fallbackText = {
       en: "An unexpected error occurred. Please try again.",
       am: "ያልተለመደ ችግር ተለመደ። እባክዎ እንደገና ይሞክሩ።",
-      orm: "Dogoggora hin eegamne uumame. Mee irra deebi'ee yaali.",
     };
 
     return {
@@ -214,6 +201,25 @@ function createSystemPrompt(language, context) {
     orm: "Respond in Oromo.",
   };
 
+  const caseContext = context?.caseData
+    ? `
+Current case context:
+- Case ID: ${context.caseData.caseId || "unknown"}
+- Status: ${context.caseData.status || "unknown"}
+- Priority: ${context.caseData.priority?.level || "unknown"} (${context.caseData.priority?.score ?? "n/a"})
+- Person: ${context.caseData.person?.name || "Unknown"}
+- Age: ${context.caseData.person?.age ?? "Unknown"}
+- Last seen: ${context.caseData.lastSeen?.address || "Unknown"}
+- Last seen time: ${context.caseData.lastSeen?.timestamp || "Unknown"}
+- Clothing: ${(context.caseData.person?.clothing || []).join(", ") || "Unknown"}
+- Description: ${context.caseData.person?.description || "Unknown"}
+- Distinguishing features: ${(context.caseData.person?.distinguishingFeatures || []).join(", ") || "Unknown"}
+- Recent sightings: ${context.caseData.sightings?.length || 0}
+- Assigned volunteers: ${context.caseData.assignedVolunteers || 0}
+- AI summary: ${context.caseData.aiData?.summary || "Unavailable"}
+`
+    : "- No active case context provided";
+
   const basePrompt = `You are an AI assistant for a missing persons coordination system in Ethiopia.
 
 Your capabilities:
@@ -225,7 +231,7 @@ Your capabilities:
 - Support English, Amharic and Afan Oromo
 
 Current context:
-${context?.caseData ? `- Active case: ${context.caseData.person?.name || "Unknown person"}` : "- No active case"}
+${caseContext}
 ${context?.userLocation ? `- User location: ${context.userLocation.latitude}, ${context.userLocation.longitude}` : ""}
 
 When responding:
@@ -234,6 +240,10 @@ When responding:
 - Suggest broadcasting options when appropriate
 - Keep responses concise but informative
 - If the user asks about broadcasting, provide action buttons for different platforms
+- When case context is available, ground your answer in that case instead of generic advice
+- Mention concrete risks, likely next steps, and what information is still missing
+- If the case status is pending_verification or resolved, explicitly reflect that in your guidance
+- Support bilingual users naturally; if the user writes in Amharic, answer in Amharic
 
 If the user wants to broadcast information, suggest appropriate platforms and provide action buttons in your response.
 ${supportedText[language] || supportedText.en}`;
@@ -250,7 +260,6 @@ function parseAssistantResponse(aiResponse, language, context) {
   const broadcastKeywords = {
     en: ["broadcast", "share", "post", "send to", "notify"],
     am: ["ያውጡ", "ያካፍሉ", "ያስተላልፉ", "ያሳውቁ"],
-    orm: ["Gabaasaa", "Ergaa", "Yaadachiisaa", "dabarsaa", "qoodaa"],
   };
 
   const keywords = broadcastKeywords[language] || broadcastKeywords.en;
@@ -295,13 +304,6 @@ function generateBroadcastMessage(context, language) {
 እባክዎ ያንብቡ እና ያግዙ።`;
   }
 
-  if (language === "orm") {
-    return `Namni bade: ${person.name || "Maqaan isaa hin beekamu"}
-Umrii: ${person.age || "Hin beekamu"}
-Iddoo: ${caseData.lastSeen?.address || "Hin beekamu"}
-Mee qoradhaa fi gargaaraa.`;
-  }
-
   return `Missing Person: ${person.name || "Name unknown"}
 Age: ${person.age || "Unknown"}
 Location: ${caseData.lastSeen?.address || "Unknown"}
@@ -313,22 +315,18 @@ function getBroadcastLabel(platform, language) {
     telegram: {
       en: "Broadcast to Telegram",
       am: "በቴሌግራም ያውጡ",
-      orm: "Telegram irratti qoodi",
     },
     whatsapp: {
       en: "Broadcast to WhatsApp",
       am: "በዋትስአፕ ያውጡ",
-      orm: "WhatsApp irratti qoodi",
     },
     facebook: {
       en: "Broadcast to Facebook",
       am: "በፌስቡክ ያውጡ",
-      orm: "Facebook irratti qoodi",
     },
     sms: {
       en: "Send SMS",
       am: "በኤስኤምኤስ ያውጡ",
-      orm: "SMS ergi",
     },
   };
 

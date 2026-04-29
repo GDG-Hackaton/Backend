@@ -61,10 +61,16 @@ class TelegramAIAssistant {
 
     if (conversation && this.isConversationActive(conversation)) {
       await this.handleAIConversation(ctx, conversation);
-    } else if (this.isAITrigger(ctx.message.text)) {
-      await this.startAIConversation(ctx);
+      return;
     }
-    // If neither, the message is ignored by AI assistant
+
+    // Always respond to non-command requests:
+    // If no active conversation exists (or it's expired), create one silently
+    // and answer immediately.
+    const createdConversation = await this.startAIConversation(ctx, {
+      sendWelcome: false,
+    });
+    await this.handleAIConversation(ctx, createdConversation);
   }
 
   isAITrigger(text) {
@@ -92,7 +98,7 @@ class TelegramAIAssistant {
     return triggers.some((trigger) => lowerText.includes(trigger));
   }
 
-  async startAIConversation(ctx) {
+  async startAIConversation(ctx, { sendWelcome = true } = {}) {
     const userId = ctx.from.id;
     const conversationId = `telegram_${userId}_${Date.now()}`;
 
@@ -150,13 +156,17 @@ class TelegramAIAssistant {
 <i>Conversation active for 30 minutes • Type /end to finish</i>
     `;
 
-    const keyboard = this.getAIKeyboard();
-    await ctx.replyWithHTML(welcomeMessage, keyboard);
+    if (sendWelcome) {
+      const keyboard = this.getAIKeyboard();
+      await ctx.replyWithHTML(welcomeMessage, keyboard);
+    }
 
     // Log conversation start
     logger.info(
       `AI conversation started: ${conversationId} for user ${userId}`,
     );
+
+    return conversation;
   }
 
   async handleAIConversation(ctx, conversation) {

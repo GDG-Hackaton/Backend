@@ -18,6 +18,7 @@ import {
   quickSight,
   getPendingVerificationCases,
   reviewPendingCase,
+  updateCaseNotifications,
 } from "./caseController.js";
 
 const router = Router();
@@ -36,8 +37,8 @@ const sightingLimiter = rateLimit({
 });
 
 // CRUD operations
-router.post("/", reportLimiter, createCase);
-router.post("/report", reportLimiter, upload.any(), createCase);
+router.post("/", reportLimiter, authenticate, createCase);
+router.post("/report", reportLimiter, authenticate, upload.any(), createCase);
 router.get("/", getAllCases);
 router.get("/stats", getCaseStats);
 router.get("/search", searchCases);
@@ -53,10 +54,11 @@ router.get("/:id", getCaseById);
 router.put("/:id", authenticate, requireAdmin, updateCase);
 router.patch("/:id/resolve", authenticate, requireAdmin, resolveCase);
 router.patch("/:id/review", authenticate, requireAdmin, reviewPendingCase);
+router.patch("/:id/notifications", authenticate, updateCaseNotifications);
 
 // Sightings
 router.post("/:id/sightings", sightingLimiter, authenticate, addSighting);
-router.post("/:caseId/sms", sendSMSUpdate);
+router.post("/:caseId/sms", authenticate, sendSMSUpdate);
 router.post("/quick", sightingLimiter, authenticate, quickSight);
 
 export default router;

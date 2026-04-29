@@ -14,7 +14,10 @@ import logger from "../../../utils/logger.js";
 class ChatService {
   constructor() {
     this.io = null;
-    this.userSockets = new Map(); 
+    // Map userId -> Set(socketId) to support multi-device presence
+    this.userSockets = new Map();
+    // Map socketId -> userId (string) for fast disconnect cleanup
+    this.socketUsers = new Map();
     this.setupFileUpload();
   }
 
@@ -94,12 +97,19 @@ class ChatService {
     const userId = socket.userId;
 
     // Store socket mapping
-    this.userSockets.set(userId.toString(), socket.id);
+    const userKey = userId.toString();
+    if (!this.userSockets.has(userKey)) {
+      this.userSockets.set(userKey, new Set());
+    }
+    this.userSockets.get(userKey).add(socket.id);
+    this.socketUsers.set(socket.id, userKey);
 
     logger.info("User connected to chat", { userId: userId?.toString() });
 
     // Join user's chat rooms
     this.joinUserChatRooms(socket, userId);
+    // Notify presence (clients show the *other* participant as online)
+    void this.broadcastUserStatus(userKey, true);
 
     // Handle events
     socket.on("join-room", (roomId) => this.handleJoinRoom(socket, roomId));
@@ -148,6 +158,17 @@ class ChatService {
 
       socket.join(`chat:${roomId}`);
 
+      // Send current online presence to the joining socket.
+      // This prevents "online status" being stuck until the other user reconnects.
+      for (const participant of chatRoom.participants) {
+        const participantUserId = participant.user.toString();
+        if (participantUserId === userId.toString() || participant.hasLeft) continue;
+        socket.emit("user-status", {
+          userId: participantUserId,
+          isOnline: this.isUserOnline(participantUserId),
+        });
+      }
+
       // Send recent messages
       const messages = await Message.find({ chatRoom: roomId })
         .sort({ createdAt: -1 })
@@ -177,6 +198,27 @@ class ChatService {
   handleLeaveRoom(socket, roomId) {
     socket.leave(`chat:${roomId}`);
     socket.emit("room-left", { roomId });
+  }
+
+  isUserOnline(userId) {
+    const sockets = this.userSockets.get(userId);
+    return Boolean(sockets && sockets.size > 0);
+  }
+
+  async broadcastUserStatus(userId, isOnline) {
+    if (!this.io) return;
+
+    try {
+      const rooms = await ChatRoom.find({ "participants.user": userId });
+      rooms.forEach((room) => {
+        this.io.to(`chat:${room._id}`).emit("user-status", { userId, isOnline });
+      });
+    } catch (error) {
+      logger.error("Failed to broadcast user status", {
+        error: error.message,
+        stack: error.stack,
+      });
+    }
   }
 
   async sendMessage(roomId, userId, { content, type = "text", metadata = {} }) {
@@ -241,9 +283,12 @@ class ChatService {
   async sendMessageNotifications(chatRoom, message, senderId) {
     try {
       const offlineParticipants = chatRoom.participants.filter((p) => {
-        const socketId = this.userSockets.get(p.user.toString());
+        const sockets = this.userSockets.get(p.user.toString());
+        const isOnline = sockets && sockets.size > 0;
         return (
-          !socketId && p.user.toString() !== senderId.toString() && !p.hasLeft
+          !isOnline &&
+          p.user.toString() !== senderId.toString() &&
+          !p.hasLeft
         );
       });
 
@@ -363,9 +408,21 @@ class ChatService {
 
   // Handle disconnect
   handleDisconnect(socket) {
-    const userId = socket.userId;
-    this.userSockets.delete(userId.toString());
-    logger.info("User disconnected from chat", { userId: userId?.toString() });
+    const userKey = this.socketUsers.get(socket.id) || socket.userId?.toString();
+    this.socketUsers.delete(socket.id);
+
+    if (!userKey) return;
+
+    const sockets = this.userSockets.get(userKey);
+    if (sockets) {
+      sockets.delete(socket.id);
+      if (sockets.size === 0) {
+        this.userSockets.delete(userKey);
+        logger.info("User disconnected from chat", { userId: userKey });
+        // Notify other chat participants that this user went offline
+        void this.broadcastUserStatus(userKey, false);
+      }
+    }
   }
 
   // Upload photo
