@@ -1920,8 +1920,14 @@ ${guidance}
             ],
             [
               {
+                text: "📚 Browse Cases",
+                url: `${this.getAppUrl()}/cases`,
+              },
+            ],
+            [
+              {
                 text: "🤝 Volunteer",
-                url: `${this.getAppUrl()}/cases/${caseData.caseId}`,
+                url: `${this.getAppUrl()}/volunteers`,
               },
             ],
           ],
