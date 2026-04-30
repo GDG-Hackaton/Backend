@@ -4,6 +4,7 @@
 import TelegramIntegration from "../integrations/telegramBot.js";
 import SMSGatewayService from "../../services/smsGateway.js";
 import Case from "../cases/Case.js";
+import User from "../users/User.js";
 
 export async function broadcastMessage(platform, message, caseId, language) {
   try {
@@ -66,12 +67,7 @@ function enhanceMessageWithCaseData(message, caseData, language) {
 
 async function broadcastToTelegram(message, caseData) {
   try {
-    // Get telegram bot instance
-    const telegramBot = new TelegramIntegration();
-
-    if (!telegramBot.isReady) {
-      throw new Error("Telegram bot not initialized");
-    }
+    const telegramBot = TelegramIntegration;
 
     // Send to main channel
     if (telegramBot.channelId) {

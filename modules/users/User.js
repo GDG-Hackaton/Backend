@@ -22,6 +22,10 @@ const userSchema = new mongoose.Schema({
   },
   phone: String,
   telegramId: String,
+  telegramChatId: String,
+  username: String,
+  telegramData: mongoose.Schema.Types.Mixed,
+  lastActivity: Date,
   whatsappId: String,
   password: {
     type: String,
@@ -68,6 +72,21 @@ const userSchema = new mongoose.Schema({
     },
     lastActive: Date,
     totalSearches: { type: Number, default: 0 }
+  },
+  isVolunteer: {
+    type: Boolean,
+    default: false,
+  },
+  location: {
+    type: {
+      type: String,
+      enum: ['Point'],
+      default: 'Point',
+    },
+    coordinates: {
+      type: [Number],
+      default: undefined,
+    },
   },
   
   reports: [{
@@ -142,6 +161,8 @@ userSchema.methods.addActivity = async function(event, details = {}) {
   this.lastSeen = new Date();
   return this.save();
 };
+
+userSchema.index({ location: '2dsphere' });
 
 const User = mongoose.models.User || mongoose.model('User', userSchema);
 

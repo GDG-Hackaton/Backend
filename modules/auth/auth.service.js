@@ -43,7 +43,9 @@ const verifyGoogleCredential = async (credential) => {
     throw new Error('Google credential audience mismatch');
   }
 
-  if (!payload.email || payload.email_verified !== 'true') {
+  const emailVerified =
+    payload.email_verified === true || String(payload.email_verified).toLowerCase() === 'true';
+  if (!payload.email || !emailVerified) {
     throw new Error('Google account email is not verified');
   }
 

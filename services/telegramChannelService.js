@@ -13,7 +13,7 @@ class TelegramChannelService {
   }
 
   getFrontendUrl(path = '') {
-    const base = String(env.FRONTEND_URL || '').replace(/\/+$/, '');
+    const base = String(env.FRONTEND_URL || 'https://reunite.ai').replace(/\/+$/, '');
     const normalizedPath = path ? `/${String(path).replace(/^\/+/, '')}` : '';
     return `${base}${normalizedPath}`;
   }

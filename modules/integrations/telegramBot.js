@@ -31,6 +31,38 @@ class TelegramIntegration {
     return this.getLanguage(ctx) === "am" ? amharic : english;
   }
 
+  getAppUrl() {
+    return process.env.APP_URL || process.env.FRONTEND_URL || "https://reunite.ai";
+  }
+
+  async persistSettingFromText(ctx, text) {
+    const settingField = ctx.session?.awaitingSettingField;
+    if (!settingField) return false;
+
+    const value = String(text || "").trim();
+    if (!value) return true;
+
+    if (settingField === "name") {
+      await User.findOneAndUpdate(
+        { telegramId: String(ctx.from.id) },
+        { name: value, updatedAt: new Date() },
+        { upsert: true },
+      );
+      await ctx.reply("✅ Profile name updated.");
+    } else if (settingField === "phone") {
+      await User.findOneAndUpdate(
+        { telegramId: String(ctx.from.id) },
+        { phone: value, updatedAt: new Date() },
+        { upsert: true },
+      );
+      await ctx.reply("✅ Phone number updated.");
+    }
+
+    ctx.session.awaitingSettingField = null;
+    await ctx.reply("⚙️ Use /settings to continue.", this.getMainKeyboard());
+    return true;
+  }
+
   initialize() {
     const token = process.env.TELEGRAM_BOT_TOKEN;
 
@@ -914,6 +946,19 @@ ${casePreview}
       ctx.answerCbQuery();
     });
 
+    this.bot.action(/stats_(.+)/, async (ctx) => {
+      const caseId = ctx.match[1];
+      const caseItem = await Case.findOne({ caseId });
+      if (!caseItem) {
+        await ctx.reply("❌ Case not found.");
+      } else {
+        await ctx.replyWithHTML(
+          `📊 <b>Case Stats</b>\n\n🆔 <code>${caseItem.caseId}</code>\n📌 Status: <b>${String(caseItem.status || "unknown").toUpperCase()}</b>\n🚨 Priority: <b>${caseItem.priority?.level || "MEDIUM"}</b>`,
+        );
+      }
+      ctx.answerCbQuery();
+    });
+
     // Handle text messages (for AI extraction)
     this.bot.on("text", async (ctx) => {
       // Skip commands
@@ -925,6 +970,10 @@ ${casePreview}
       if (ctx.session?.awaitingReport) {
         ctx.session.awaitingReport = false;
         await this.processReport(ctx, text);
+        return;
+      }
+
+      if (await this.persistSettingFromText(ctx, text)) {
         return;
       }
 
@@ -1017,7 +1066,7 @@ setupActions() {
 
   this.bot.action("full_privacy", async (ctx) => {
     await ctx.answerCbQuery();
-    const appUrl = process.env.APP_URL || "https://reunite.ai";
+    const appUrl = this.getAppUrl();
     await ctx.replyWithHTML("📋 <b>Full Privacy Policy:</b>", {
       reply_markup: {
         inline_keyboard: [
@@ -1040,6 +1089,59 @@ setupActions() {
   this.bot.action("start_volunteer_reg", async (ctx) => {
     await ctx.answerCbQuery();
     ctx.scene.enter("volunteer_registration");
+  });
+
+  this.bot.action("tutorial", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.sendHelp(ctx);
+  });
+
+  this.bot.action(/^skill_(.+)$/, async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.wizard.state.volunteerData = ctx.wizard.state.volunteerData || {};
+    const existing = new Set(ctx.wizard.state.volunteerData.skills || []);
+    existing.add(ctx.match[1]);
+    ctx.wizard.state.volunteerData.skills = Array.from(existing);
+    await ctx.reply(`✅ Skill added: ${ctx.match[1]}`);
+  });
+
+  this.bot.action("skills_done", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.volunteerConfirmationStep(ctx);
+  });
+
+  this.bot.action("edit_profile", async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.session.awaitingSettingField = "name";
+    await ctx.reply("👤 Send your updated full name.");
+  });
+
+  this.bot.action("edit_phone", async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.session.awaitingSettingField = "phone";
+    await ctx.reply("📱 Send your updated phone number.");
+  });
+
+  this.bot.action("edit_location", async (ctx) => {
+    await ctx.answerCbQuery();
+    await ctx.reply("📍 Please share your location using Telegram location button.");
+  });
+
+  this.bot.action("toggle_notifications", async (ctx) => {
+    await ctx.answerCbQuery();
+    const user = await User.findOne({ telegramId: String(ctx.from.id) });
+    const current = Boolean(user?.notifications?.telegram);
+    await User.findOneAndUpdate(
+      { telegramId: String(ctx.from.id) },
+      { "notifications.telegram": !current, updatedAt: new Date() },
+      { upsert: true },
+    );
+    await ctx.reply(`🔔 Telegram notifications ${!current ? "enabled" : "disabled"}.`);
+  });
+
+  this.bot.action("privacy_settings", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.sendPrivacyPolicy(ctx);
   });
 
   this.bot.action(/^confirm_case_(.+)$/, async (ctx) => {
@@ -1126,10 +1228,10 @@ setupActions() {
       [
         Markup.button.url(
           "🌐 Web App",
-          process.env.APP_URL || "https://reunite_support",
+          this.getAppUrl(),
         ),
       ],
-      [Markup.button.url("💬 Support", "https://t.me/reunite_support")],
+      [Markup.button.url("💬 Support", "https://t.me/reunite_bot")],
       [Markup.button.callback("📚 Tutorial", "tutorial")],
     ]);
 
@@ -1391,7 +1493,7 @@ Reunite AI helps locate missing persons through:
     `;
 
     const keyboard = Markup.inlineKeyboard([
-      [Markup.button.url("📖 Full Terms", `${process.env.APP_URL}/terms`)],
+      [Markup.button.url("📖 Full Terms", `${this.getAppUrl()}/terms`)],
       [Markup.button.callback("📋 Privacy Policy", "show_privacy")],
       [Markup.button.callback(" Close", "close_terms")],
     ]);
@@ -1482,7 +1584,7 @@ Reunite AI helps locate missing persons through:
         [
           Markup.button.url(
             "🌐 Full Details",
-            `${process.env.APP_URL}/cases/${caseId}`,
+            `${this.getAppUrl()}/cases/${caseId}`,
           ),
         ],
       ]);
@@ -1714,7 +1816,7 @@ ${priorityColor} <b>Priority:</b> ${newCase.priority.level}
 ${priorityEmoji} <b>${caseItem.person.name || "Unknown Person"}</b>
 
 👤 Age: ${caseItem.person.age || "Unknown"}
-📍 Last Seen: ${caseItem.lastSeen?.address || "Unknown location"}
+📍 Last Seen: ${caseItem.lastSeen?.location?.address || caseItem.lastSeen?.address || "Unknown location"}
 🕐 ${new Date(caseItem.createdAt).toLocaleDateString()}
 
 <i>${caseItem.person.description?.substring(0, 100) || "No description available"}...</i>
@@ -1813,13 +1915,13 @@ ${guidance}
             [
               {
                 text: "🔍 View Details",
-                url: `${process.env.APP_URL}/cases/${caseData.caseId}`,
+                url: `${this.getAppUrl()}/cases/${caseData.caseId}`,
               },
             ],
             [
               {
                 text: "🤝 Volunteer",
-                callback_data: `volunteer_${caseData.caseId}`,
+                url: `${this.getAppUrl()}/cases/${caseData.caseId}`,
               },
             ],
           ],
@@ -1845,7 +1947,8 @@ ${guidance}
       }).limit(20);
 
       for (const volunteer of volunteers) {
-        if (volunteer.chatId) {
+        const targetChatId = volunteer.telegramChatId || volunteer.chatId;
+        if (targetChatId) {
           const alertMessage = `
     🚨 URGENT: NEW CASE NEARBY            
 
@@ -1874,7 +1977,7 @@ ${caseData.aiData?.summary || "Missing person reported in your area."}
             ],
           ]);
 
-          await this.bot.telegram.sendMessage(volunteer.chatId, alertMessage, {
+          await this.bot.telegram.sendMessage(targetChatId, alertMessage, {
             parse_mode: "HTML",
             ...keyboard,
           });
@@ -1900,7 +2003,7 @@ ${priorityEmoji} <b>MISSING PERSON ALERT</b> ${priorityEmoji}
 
 👤 <b>${caseData.person.name || "Unknown Person"}</b>
 🎂 Age: ${caseData.person.age || "Unknown"}
-📍 Last Seen: ${caseData.lastSeen?.address || "Unknown location"}
+📍 Last Seen: ${caseData.lastSeen?.location?.address || caseData.lastSeen?.address || "Unknown location"}
 
 👕 <b>Clothing:</b> ${caseData.person.clothing?.join(", ") || "Not specified"}
 📝 <b>Description:</b> ${caseData.person.description || "Not provided"}
@@ -1971,7 +2074,7 @@ The case has been broadcasted to all platforms and volunteers.
       await ctx.replyWithHTML(successMessage);
     } catch (error) {
       logger.error("Case confirmation error:", error);
-      await ctx.reply("❌ Failed to create case. Please try again.");
+      await ctx.reply(" Failed to create case. Please try again.");
     }
   }
 
