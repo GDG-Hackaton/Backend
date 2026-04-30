@@ -110,6 +110,9 @@ class Application {
             imgSrc: ["'self'", "data:", "https:", "blob:"],
           },
         },
+        // Google Identity Services uses postMessage/popup flows.
+        // strict same-origin COOP can block those cross-origin window messages.
+        crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
         crossOriginEmbedderPolicy: false,
         crossOriginResourcePolicy: { policy: "cross-origin" },
       }),
