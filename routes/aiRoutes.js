@@ -2,10 +2,10 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { aiService } from "../services/aiService.js";
 import { authenticate } from "../middleware/auth.middleware.js";
-import { requireAdmin } from "../middleware/rbacMiddleware.js";
 import { intelligentExtraction } from "../modules/ai/extractionLogic.js";
 import { generateCaseSummary } from "../modules/ai/geminiHandler.js";
 import { processAssistantMessage } from "../modules/ai/assistant.js";
+import { transcribeAudioBuffer } from "../modules/ai/transcription.service.js";
 import Case from "../modules/cases/Case.js";
 
 const router = Router();
@@ -50,6 +50,55 @@ function cosineSimilarity(a = [], b = []) {
 
   if (magA === 0 || magB === 0) return 0;
   return dot / Math.sqrt(magA * magB);
+}
+
+function serializeCaseForAssistant(caseData) {
+  if (!caseData) return null;
+
+  const lastSeenAt = caseData.lastSeen?.timestamp || caseData.createdAt || null;
+  const sightings = Array.isArray(caseData.sightings) ? caseData.sightings : [];
+  const assignedVolunteers = Array.isArray(caseData.assignedVolunteers)
+    ? caseData.assignedVolunteers
+    : [];
+
+  return {
+    caseId: caseData.caseId,
+    status: caseData.status,
+    priority: caseData.priority,
+    person: {
+      name: caseData.person?.name || null,
+      age: caseData.person?.age ?? null,
+      gender: caseData.person?.gender || "unknown",
+      clothing: caseData.person?.clothing || [],
+      description: caseData.person?.description || "",
+      distinguishingFeatures: caseData.person?.distinguishingFeatures || [],
+      possibleDestinations: caseData.person?.possibleDestinations || [],
+    },
+    lastSeen: {
+      address: caseData.lastSeen?.address || caseData.lastSeen?.location?.address || null,
+      timestamp: lastSeenAt,
+      coordinates:
+        caseData.lastSeen?.location?.coordinates ||
+        caseData.lastSeen?.coordinates ||
+        null,
+    },
+    aiData: {
+      summary: caseData.aiData?.summary || "",
+      confidenceScore: caseData.aiData?.confidenceScore ?? null,
+      priorityFactors: caseData.aiData?.priorityFactors || [],
+      searchStrategy: caseData.aiData?.searchStrategy || null,
+    },
+    sightings: sightings.slice(-5).map((sighting) => ({
+      timestamp: sighting.timestamp,
+      address: sighting.location?.address || null,
+      confidence: sighting.confidence ?? null,
+      description: sighting.description || "",
+    })),
+    assignedVolunteers: assignedVolunteers.length,
+    createdAt: caseData.createdAt,
+    updatedAt: caseData.updatedAt,
+    weatherRisk: caseData.weatherRisk || null,
+  };
 }
 
 async function searchCasesByEmbedding(
@@ -146,8 +195,21 @@ router.get("/languages", (req, res) => {
 router.post("/assistant", aiRateLimiter, async (req, res) => {
   try {
     const { message, language = "en", context = {}, imageData } = req.body;
+    let caseContext = null;
+
+    const caseIdFromContext =
+      context.caseId || context.currentCaseId || context.selectedCaseId || null;
+
+    if (caseIdFromContext) {
+      const caseRecord = await Case.findOne({
+        $or: [{ caseId: caseIdFromContext }, { _id: caseIdFromContext }],
+      }).lean();
+      caseContext = serializeCaseForAssistant(caseRecord);
+    }
+
     const result = await processAssistantMessage(message, language, {
       ...context,
+      caseData: caseContext || context.caseData || null,
       imageBase64: imageData,
     });
     res.json({ success: true, data: result });
@@ -164,6 +226,28 @@ router.post("/extract", aiRateLimiter, async (req, res) => {
     res.json({ success: true, data });
   } catch (error) {
     console.error("AI extract route error:", error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post("/transcribe", aiRateLimiter, async (req, res) => {
+  try {
+    const { audioData, mimeType = "audio/ogg", language = "auto" } = req.body;
+    if (!audioData) {
+      return res
+        .status(400)
+        .json({ success: false, error: "audioData is required" });
+    }
+
+    const base64Data = String(audioData).replace(/^data:audio\/[^;]+;base64,/, "");
+    const result = await transcribeAudioBuffer(
+      Buffer.from(base64Data, "base64"),
+      mimeType,
+      language,
+    );
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error("AI transcribe route error:", error);
     res.status(500).json({ success: false, error: error.message });
   }
 });
@@ -198,7 +282,7 @@ router.post("/analyze", async (req, res) => {
   }
 });
 
-router.post("/verify", authenticate, requireAdmin, async (req, res) => {
+router.post("/verify", authenticate, async (req, res) => {
   try {
     const { imageUrl1, imageUrl2, imageData1, imageData2 } = req.body;
     const result = await aiService.verifyFaces(

@@ -5,6 +5,53 @@ import emailService from '../../services/emailService.js';
 import User from './auth.model.js';
 import { env } from '../../config/env.js';
 
+const issueTokensForUser = async (user, device = 'web') => {
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRES_IN }
+  );
+
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    env.JWT_REFRESH_SECRET,
+    { expiresIn: env.JWT_REFRESH_EXPIRE || '7d' }
+  );
+
+  user.refreshTokens.push({ token: refreshToken, device });
+  user.lastLogin = new Date();
+  await user.save();
+
+  return { token, refreshToken };
+};
+
+const verifyGoogleCredential = async (credential) => {
+  if (!env.GOOGLE_AUTH_ENABLED) {
+    throw new Error('Google sign-in is not configured');
+  }
+
+  const response = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+  );
+
+  if (!response.ok) {
+    throw new Error('Invalid Google credential');
+  }
+
+  const payload = await response.json();
+  if (payload.aud !== env.GOOGLE_CLIENT_ID) {
+    throw new Error('Google credential audience mismatch');
+  }
+
+  const emailVerified =
+    payload.email_verified === true || String(payload.email_verified).toLowerCase() === 'true';
+  if (!payload.email || !emailVerified) {
+    throw new Error('Google account email is not verified');
+  }
+
+  return payload;
+};
+
 export const register = async (payload) => {
   const { name, email, phone, password } = payload;
 
@@ -31,21 +78,7 @@ export const register = async (payload) => {
     authProvider: 'email',
   });
 
-  const token = jwt.sign(
-    { id: user._id, email: user.email, role: user.role },
-    env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN } 
-  );
-
-  const refreshToken = jwt.sign(
-    { id: user._id },
-    env.JWT_REFRESH_SECRET,
-    { expiresIn: env.JWT_REFRESH_EXPIRE || '7d' }
-  );
-
-  // 5. Save refresh token & Profile
-  user.refreshTokens.push({ token: refreshToken, device: 'web' });
-  await user.save();
+  const { token, refreshToken } = await issueTokensForUser(user, 'web');
   return {
     user: { id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role },
     token,
@@ -79,22 +112,7 @@ export const login = async (payload) => {
     throw new Error('Account is not active');
   }
 
-  // Update last login
-  user.lastLogin = new Date();
-  await user.save();
-
-  // Generate tokens
-  const token = jwt.sign(
-    { id: user._id, email: user.email, role: user.role },
-    env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN }
-  );
-
-  const refreshToken = jwt.sign(
-    { id: user._id },
-    env.JWT_REFRESH_SECRET,
-    { expiresIn: env.JWT_REFRESH_EXPIRE || "7d"}
-  );
+  const { token, refreshToken } = await issueTokensForUser(user, 'web');
 
   return {
     user: {
@@ -106,6 +124,52 @@ export const login = async (payload) => {
     },
     token,
     refreshToken,
+  };
+};
+
+export const loginWithGoogle = async (payload) => {
+  const googleData = await verifyGoogleCredential(payload.credential);
+  const email = googleData.email.toLowerCase();
+
+  let user = await User.findOne({ email });
+  let isNewUser = false;
+
+  if (!user) {
+    user = await User.create({
+      name: googleData.name || googleData.given_name || email.split('@')[0],
+      email,
+      authProvider: 'google',
+      isVerified: true,
+      status: 'active',
+    });
+    isNewUser = true;
+  } else {
+    if (user.status !== 'active') {
+      throw new Error('Account is not active');
+    }
+
+    if (!user.name) {
+      user.name = googleData.name || googleData.given_name || email.split('@')[0];
+    }
+    if (!user.authProvider) {
+      user.authProvider = 'google';
+    }
+    user.isVerified = true;
+  }
+
+  const { token, refreshToken } = await issueTokensForUser(user, 'google');
+
+  return {
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+    },
+    token,
+    refreshToken,
+    isNewUser,
   };
 };
 

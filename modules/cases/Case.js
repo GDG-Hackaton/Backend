@@ -88,6 +88,7 @@ const caseSchema = new mongoose.Schema({
   sightings: [sightingSchema],
 
   reportedBy: {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     deviceId: String,
     trustScore: { type: Number, default: 50 },
   },
@@ -142,6 +143,8 @@ const caseSchema = new mongoose.Schema({
     smsProvider: { type: String, default: "ethiotelecom" },
     lastSMSAt: Date,
     smsCount: { type: Number, default: 0 },
+    emailEnabled: { type: Boolean, default: false },
+    emailTo: String,
   },
   source: {
     type: {

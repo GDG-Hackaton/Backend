@@ -22,6 +22,47 @@ class TelegramIntegration {
     this.initialize();
   }
 
+  getLanguage(ctx) {
+    const preferred = ctx.session?.language || ctx.from?.language_code || "en";
+    return String(preferred).toLowerCase().startsWith("am") ? "am" : "en";
+  }
+
+  t(ctx, english, amharic) {
+    return this.getLanguage(ctx) === "am" ? amharic : english;
+  }
+
+  getAppUrl() {
+    return process.env.APP_URL || process.env.FRONTEND_URL || "https://reunite.ai";
+  }
+
+  async persistSettingFromText(ctx, text) {
+    const settingField = ctx.session?.awaitingSettingField;
+    if (!settingField) return false;
+
+    const value = String(text || "").trim();
+    if (!value) return true;
+
+    if (settingField === "name") {
+      await User.findOneAndUpdate(
+        { telegramId: String(ctx.from.id) },
+        { name: value, updatedAt: new Date() },
+        { upsert: true },
+      );
+      await ctx.reply("✅ Profile name updated.");
+    } else if (settingField === "phone") {
+      await User.findOneAndUpdate(
+        { telegramId: String(ctx.from.id) },
+        { phone: value, updatedAt: new Date() },
+        { upsert: true },
+      );
+      await ctx.reply("✅ Phone number updated.");
+    }
+
+    ctx.session.awaitingSettingField = null;
+    await ctx.reply("⚙️ Use /settings to continue.", this.getMainKeyboard());
+    return true;
+  }
+
   initialize() {
     const token = process.env.TELEGRAM_BOT_TOKEN;
 
@@ -801,12 +842,37 @@ ${casePreview}
 
     // Scene-based commands
     this.bot.command("report", (ctx) => ctx.scene.enter("report_case"));
+    this.bot.command("cases", (ctx) => this.sendCasesList(ctx));
     this.bot.command("volunteer", (ctx) =>
       ctx.scene.enter("volunteer_registration"),
     );
     this.bot.command("search", (ctx) => ctx.scene.enter("search_case"));
     this.bot.command("settings", (ctx) => ctx.scene.enter("user_settings"));
     this.bot.command("ai", (ctx) => this.aiAssistant.startAIConversation(ctx));
+    this.bot.command("status", async (ctx) => {
+      const rawText = ctx.message?.text || "";
+      const [, caseId] = rawText.trim().split(/\s+/, 2);
+      if (!caseId) {
+        await ctx.reply(
+          this.t(
+            ctx,
+            "Please use /status CASE-ID",
+            "እባክዎ /status የጉዳይ-መለያ ይጠቀሙ",
+          ),
+        );
+        return;
+      }
+      await this.sendCaseDetails(ctx, caseId);
+    });
+    this.bot.command("language", async (ctx) => {
+      const current = this.getLanguage(ctx);
+      ctx.session.language = current === "am" ? "en" : "am";
+      await ctx.reply(
+        ctx.session.language === "am"
+          ? "ቋንቋው ወደ አማርኛ ተቀይሯል።"
+          : "Language switched to English.",
+      );
+    });
 
     // Other commands
     this.bot.command("help", this.sendHelp.bind(this));
@@ -880,6 +946,19 @@ ${casePreview}
       ctx.answerCbQuery();
     });
 
+    this.bot.action(/stats_(.+)/, async (ctx) => {
+      const caseId = ctx.match[1];
+      const caseItem = await Case.findOne({ caseId });
+      if (!caseItem) {
+        await ctx.reply("❌ Case not found.");
+      } else {
+        await ctx.replyWithHTML(
+          `📊 <b>Case Stats</b>\n\n🆔 <code>${caseItem.caseId}</code>\n📌 Status: <b>${String(caseItem.status || "unknown").toUpperCase()}</b>\n🚨 Priority: <b>${caseItem.priority?.level || "MEDIUM"}</b>`,
+        );
+      }
+      ctx.answerCbQuery();
+    });
+
     // Handle text messages (for AI extraction)
     this.bot.on("text", async (ctx) => {
       // Skip commands
@@ -891,6 +970,10 @@ ${casePreview}
       if (ctx.session?.awaitingReport) {
         ctx.session.awaitingReport = false;
         await this.processReport(ctx, text);
+        return;
+      }
+
+      if (await this.persistSettingFromText(ctx, text)) {
         return;
       }
 
@@ -983,7 +1066,7 @@ setupActions() {
 
   this.bot.action("full_privacy", async (ctx) => {
     await ctx.answerCbQuery();
-    const appUrl = process.env.APP_URL || "https://reunite.ai";
+    const appUrl = this.getAppUrl();
     await ctx.replyWithHTML("📋 <b>Full Privacy Policy:</b>", {
       reply_markup: {
         inline_keyboard: [
@@ -1006,6 +1089,59 @@ setupActions() {
   this.bot.action("start_volunteer_reg", async (ctx) => {
     await ctx.answerCbQuery();
     ctx.scene.enter("volunteer_registration");
+  });
+
+  this.bot.action("tutorial", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.sendHelp(ctx);
+  });
+
+  this.bot.action(/^skill_(.+)$/, async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.wizard.state.volunteerData = ctx.wizard.state.volunteerData || {};
+    const existing = new Set(ctx.wizard.state.volunteerData.skills || []);
+    existing.add(ctx.match[1]);
+    ctx.wizard.state.volunteerData.skills = Array.from(existing);
+    await ctx.reply(`✅ Skill added: ${ctx.match[1]}`);
+  });
+
+  this.bot.action("skills_done", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.volunteerConfirmationStep(ctx);
+  });
+
+  this.bot.action("edit_profile", async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.session.awaitingSettingField = "name";
+    await ctx.reply("👤 Send your updated full name.");
+  });
+
+  this.bot.action("edit_phone", async (ctx) => {
+    await ctx.answerCbQuery();
+    ctx.session.awaitingSettingField = "phone";
+    await ctx.reply("📱 Send your updated phone number.");
+  });
+
+  this.bot.action("edit_location", async (ctx) => {
+    await ctx.answerCbQuery();
+    await ctx.reply("📍 Please share your location using Telegram location button.");
+  });
+
+  this.bot.action("toggle_notifications", async (ctx) => {
+    await ctx.answerCbQuery();
+    const user = await User.findOne({ telegramId: String(ctx.from.id) });
+    const current = Boolean(user?.notifications?.telegram);
+    await User.findOneAndUpdate(
+      { telegramId: String(ctx.from.id) },
+      { "notifications.telegram": !current, updatedAt: new Date() },
+      { upsert: true },
+    );
+    await ctx.reply(`🔔 Telegram notifications ${!current ? "enabled" : "disabled"}.`);
+  });
+
+  this.bot.action("privacy_settings", async (ctx) => {
+    await ctx.answerCbQuery();
+    await this.sendPrivacyPolicy(ctx);
   });
 
   this.bot.action(/^confirm_case_(.+)$/, async (ctx) => {
@@ -1049,65 +1185,53 @@ setupActions() {
   // ===== COMMAND HANDLERS =====
 
   async sendHelp(ctx) {
-    const helpMessage = `
-❓ <b>REUNITE AI BOT - HELP CENTER</b>
+    const helpMessage =
+      this.getLanguage(ctx) === "am"
+        ? `
+❓ <b>የREUNITE እርዳታ ማዕከል</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🎯 <b>MAIN COMMANDS</b>
+🎯 <b>ዋና ትዕዛዞች</b>
 
-/start - Welcome dashboard
-/report - AI-powered case creation
-/cases - Browse active cases
-/search - Advanced case search
-/volunteer - Join volunteer network
+/start - ዋና ማዕከል
+/report - የጠፉ ሰዎች ሪፖርት
+/cases - ንቁ ጉዳዮችን ይመልከቱ
+/status CASE-ID - የጉዳይ ሁኔታ
+/volunteer - እንደ በጎ ፈቃደኛ ይመዝገቡ
+/ai - ከAI አጋዥ ጋር ይነጋገሩ
+/language - ቋንቋ ይቀይሩ
 
+💡 <b>ጥሩ አጠቃቀም</b>
+• ፎቶን ከማብራሪያ ጋር ይላኩ
+• አካባቢዎን ያካፍሉ ለቅርብ ጉዳዮች
+• ለሙሉ መመሪያ በአማርኛ ወይም በእንግሊዝኛ ይጻፉ
+    `
+        : `
+❓ <b>REUNITE HELP CENTER</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📱 <b>FEATURES</b>
+🎯 <b>Main Commands</b>
 
-🤖 <b>AI Integration:</b>
-• Photo analysis for cases
-• Smart text extraction
-• Intelligent matching
-• Real-time assistance
-• Voice message processing
+/start - welcome dashboard
+/report - create a missing-person report
+/cases - browse active cases
+/status CASE-ID - check one case
+/volunteer - join the volunteer network
+/ai - talk with the assistant
+/language - switch Amharic/English
 
-🖼️ <b>Media Support:</b>
-• Photo uploads with AI analysis
-• Document handling
-• Location sharing
-• Voice messages with transcription
-
-🔒 <b>Privacy:</b>
-• GDPR compliant
-• Anonymous processing
-• Secure data handling
-• User consent required
-
-🤖 <b>AI Assistant:</b>
-• /ai - Start AI conversation
-• /end - End AI conversation
-• Voice commands supported
-• Context-aware responses
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-💡 <b>TIPS</b>
-
-
-• Send photos with captions for better AI analysis
+💡 <b>Tips</b>
+• Send photos with short captions for better AI extraction
 • Share your location for nearby cases
-• Use /settings to customize notifications
-• All interactions are private and secure
-
-<i>Need more help? Contact support</i>
+• Use plain language; the bot can guide the next steps
     `;
 
     const keyboard = Markup.inlineKeyboard([
       [
         Markup.button.url(
           "🌐 Web App",
-          process.env.APP_URL || "https://reunite_support",
+          this.getAppUrl(),
         ),
       ],
-      [Markup.button.url("💬 Support", "https://t.me/reunite_support")],
+      [Markup.button.url("💬 Support", "https://t.me/reunite_bot")],
       [Markup.button.callback("📚 Tutorial", "tutorial")],
     ]);
 
@@ -1153,7 +1277,7 @@ setupActions() {
 
       await ctx.replyWithHTML(statsMessage);
     } catch (error) {
-      await ctx.reply("❌ Failed to fetch statistics.");
+      await ctx.reply(this.t(ctx, "❌ Failed to fetch statistics.", "❌ መረጃዎቹን ማምጣት አልተሳካም።"));
     }
   }
 
@@ -1163,11 +1287,11 @@ setupActions() {
       const user = await User.findOne({ telegramId: ctx.from.id });
 
       if (!user?.location) {
-        const message = `
-📍 <b>NEARBY CASES</b>
-
-<i>To find cases near you, please share your location:</i>
-        `;
+        const message = this.t(
+          ctx,
+          `📍 <b>NEARBY CASES</b>\n\n<i>To find cases near you, please share your location:</i>`,
+          `📍 <b>በአቅራቢያዎ ያሉ ጉዳዮች</b>\n\n<i>በአቅራቢያዎ ያሉ ጉዳዮችን ለማየት አካባቢዎን ያጋሩ።</i>`,
+        );
 
         const keyboard = Markup.keyboard([
           [Markup.button.locationRequest("📍 Share Location")],
@@ -1191,7 +1315,7 @@ setupActions() {
       }).limit(5);
 
       if (nearbyCases.length === 0) {
-        await ctx.reply("📍 No active cases found near your location.");
+        await ctx.reply(this.t(ctx, "📍 No active cases found near your location.", "📍 በአቅራቢያዎ ንቁ ጉዳዮች አልተገኙም።"));
         return;
       }
 
@@ -1219,7 +1343,7 @@ setupActions() {
         await ctx.replyWithHTML(message, keyboard);
       }
     } catch (error) {
-      await ctx.reply("❌ Failed to find nearby cases.");
+      await ctx.reply(this.t(ctx, "❌ Failed to find nearby cases.", "❌ በአቅራቢያ ያሉ ጉዳዮችን ማግኘት አልተሳካም።"));
     }
   }
 
@@ -1369,7 +1493,7 @@ Reunite AI helps locate missing persons through:
     `;
 
     const keyboard = Markup.inlineKeyboard([
-      [Markup.button.url("📖 Full Terms", `${process.env.APP_URL}/terms`)],
+      [Markup.button.url("📖 Full Terms", `${this.getAppUrl()}/terms`)],
       [Markup.button.callback("📋 Privacy Policy", "show_privacy")],
       [Markup.button.callback(" Close", "close_terms")],
     ]);
@@ -1410,11 +1534,11 @@ Reunite AI helps locate missing persons through:
         .limit(5);
 
       if (cases.length === 0) {
-        await ctx.reply("✅ No active cases at the moment.");
+        await ctx.reply(this.t(ctx, "✅ No active cases at the moment.", "✅ በአሁኑ ጊዜ ንቁ ጉዳዮች የሉም።"));
         return;
       }
 
-      await ctx.reply(`🔍 <b>Active Cases (${cases.length}):</b>`, {
+      await ctx.reply(this.t(ctx, `🔍 <b>Active Cases (${cases.length}):</b>`, `🔍 <b>ንቁ ጉዳዮች (${cases.length}):</b>`), {
         parse_mode: "HTML",
       });
 
@@ -1438,7 +1562,7 @@ Reunite AI helps locate missing persons through:
         await ctx.replyWithHTML(message, keyboard);
       }
     } catch (error) {
-      await ctx.reply("❌ Failed to fetch cases.");
+      await ctx.reply(this.t(ctx, "❌ Failed to fetch cases.", "❌ ጉዳዮችን ማምጣት አልተሳካም።"));
     }
   }
 
@@ -1447,7 +1571,7 @@ Reunite AI helps locate missing persons through:
       const caseItem = await Case.findOne({ caseId });
 
       if (!caseItem) {
-        await ctx.reply("❌ Case not found.");
+        await ctx.reply(this.t(ctx, "❌ Case not found.", "❌ ጉዳዩ አልተገኘም።"));
         return;
       }
 
@@ -1460,14 +1584,14 @@ Reunite AI helps locate missing persons through:
         [
           Markup.button.url(
             "🌐 Full Details",
-            `${process.env.APP_URL}/cases/${caseId}`,
+            `${this.getAppUrl()}/cases/${caseId}`,
           ),
         ],
       ]);
 
       await ctx.replyWithHTML(message, keyboard);
     } catch (error) {
-      await ctx.reply("❌ Failed to fetch case details.");
+      await ctx.reply(this.t(ctx, "❌ Failed to fetch case details.", "❌ የጉዳዩን ዝርዝር ማምጣት አልተሳካም።"));
     }
   }
 
@@ -1692,7 +1816,7 @@ ${priorityColor} <b>Priority:</b> ${newCase.priority.level}
 ${priorityEmoji} <b>${caseItem.person.name || "Unknown Person"}</b>
 
 👤 Age: ${caseItem.person.age || "Unknown"}
-📍 Last Seen: ${caseItem.lastSeen?.address || "Unknown location"}
+📍 Last Seen: ${caseItem.lastSeen?.location?.address || caseItem.lastSeen?.address || "Unknown location"}
 🕐 ${new Date(caseItem.createdAt).toLocaleDateString()}
 
 <i>${caseItem.person.description?.substring(0, 100) || "No description available"}...</i>
@@ -1700,6 +1824,31 @@ ${priorityEmoji} <b>${caseItem.person.name || "Unknown Person"}</b>
   }
 
   formatDetailedCaseMessage(caseItem) {
+    const status = String(caseItem.status || "unknown").toUpperCase();
+    const lastSeenAt = new Date(
+      caseItem.lastSeen?.timestamp || caseItem.createdAt,
+    );
+    const hoursOpen = Math.max(
+      0,
+      Math.round((Date.now() - lastSeenAt.getTime()) / (1000 * 60 * 60)),
+    );
+
+    let guidance =
+      "Share credible sightings only, verify location carefully, and contact coordinators if you can help on the ground.";
+
+    if (status === "ACTIVE") {
+      guidance =
+        hoursOpen <= 6
+          ? "This is time-sensitive. Prioritize fresh sightings, route checks, transport hubs, and nearby cameras or witnesses."
+          : "Review sightings, confirm last-known movement, and focus on high-probability nearby areas before expanding the search radius.";
+    } else if (status === "PENDING_VERIFICATION") {
+      guidance =
+        "This case is waiting for verification. Treat new information carefully and avoid public certainty until coordinators confirm it.";
+    } else if (status === "RESOLVED") {
+      guidance =
+        "This case is marked resolved. New contradictory information should be escalated to coordinators before any rebroadcast.";
+    }
+
     return `
 📋 <b>CASE DETAILS</b>
 
@@ -1714,6 +1863,10 @@ ${caseItem.lastSeen?.address || "Unknown location"}
 
 🚨 <b>Priority:</b> ${caseItem.priority?.level || 5}/10
 📊 <b>Status:</b> ${caseItem.status.toUpperCase()}
+⏱️ <b>Hours Since Last Known Event:</b> ${hoursOpen}
+
+🧭 <b>Recommended Next Step:</b>
+${guidance}
 
 <i>Case ID: ${caseItem.caseId}</i>
     `;
@@ -1762,13 +1915,19 @@ ${caseItem.lastSeen?.address || "Unknown location"}
             [
               {
                 text: "🔍 View Details",
-                url: `${process.env.APP_URL}/cases/${caseData.caseId}`,
+                url: `${this.getAppUrl()}/cases/${caseData.caseId}`,
+              },
+            ],
+            [
+              {
+                text: "📚 Browse Cases",
+                url: `${this.getAppUrl()}/cases`,
               },
             ],
             [
               {
                 text: "🤝 Volunteer",
-                callback_data: `volunteer_${caseData.caseId}`,
+                url: `${this.getAppUrl()}/volunteers`,
               },
             ],
           ],
@@ -1794,7 +1953,8 @@ ${caseItem.lastSeen?.address || "Unknown location"}
       }).limit(20);
 
       for (const volunteer of volunteers) {
-        if (volunteer.chatId) {
+        const targetChatId = volunteer.telegramChatId || volunteer.chatId;
+        if (targetChatId) {
           const alertMessage = `
     🚨 URGENT: NEW CASE NEARBY            
 
@@ -1823,7 +1983,7 @@ ${caseData.aiData?.summary || "Missing person reported in your area."}
             ],
           ]);
 
-          await this.bot.telegram.sendMessage(volunteer.chatId, alertMessage, {
+          await this.bot.telegram.sendMessage(targetChatId, alertMessage, {
             parse_mode: "HTML",
             ...keyboard,
           });
@@ -1849,7 +2009,7 @@ ${priorityEmoji} <b>MISSING PERSON ALERT</b> ${priorityEmoji}
 
 👤 <b>${caseData.person.name || "Unknown Person"}</b>
 🎂 Age: ${caseData.person.age || "Unknown"}
-📍 Last Seen: ${caseData.lastSeen?.address || "Unknown location"}
+📍 Last Seen: ${caseData.lastSeen?.location?.address || caseData.lastSeen?.address || "Unknown location"}
 
 👕 <b>Clothing:</b> ${caseData.person.clothing?.join(", ") || "Not specified"}
 📝 <b>Description:</b> ${caseData.person.description || "Not provided"}
@@ -1920,7 +2080,7 @@ The case has been broadcasted to all platforms and volunteers.
       await ctx.replyWithHTML(successMessage);
     } catch (error) {
       logger.error("Case confirmation error:", error);
-      await ctx.reply("❌ Failed to create case. Please try again.");
+      await ctx.reply(" Failed to create case. Please try again.");
     }
   }
 

@@ -1,74 +1,91 @@
 # Reunite
 
-A platform for reuniting missing persons using AI and community collaboration.
+**Two powerful systems. One platform. One mission — reunite people.**
 
-## What it does
 
-- Reports missing persons cases
-- Uses AI to extract and structure case information
-- Matches similar reports using intelligent scoring
-- Sends real-time alerts to community networks
-- Enables search and discovery of cases
+
+## What Reunite Does
+
+### 🔍 Missing Person Search
+Find missing persons using AI and community collaboration.
+
+#### Feature             | Description 
+ - **Report Cases**      Submit missing person reports with details 
+ 
+ - **AI Extraction**     Auto-extract names, clothing, location, features 
+ - **Smart Matching**    Match similar cases with confidence scoring 
+ - **Search Zones**      Generate priority search areas 
+ - **Community Alerts**  Notify volunteers via Telegram, WhatsApp, SMS, Web 
+ - **Real-time Updates** Track searches and sightings live 
+
+### 💫  Reconnection Platform
+Reconnect with people from your past through shared memories.
+
+ ####  Feature | Description 
+ - **Browse Posts**  See who's looking for whom 
+ - **Share Memories**  Write your story in English or Amharic 
+ - **Claim Identity**  Let someone know you found their post 
+ - **Private Chat**  Talk after mutual approval 
+ - **Trust System**  Build reputation through verified reconnections 
+ - **Success Stories**  Celebrate reunions and inspire others 
+
 
 ## Project Structure
 
 ```
-reunite-ai/
+reunite/
 ├── server/
 │   ├── config/
 │   ├── modules/
-│   │   ├── auth/
-│   │   ├── cases/
-│   │   ├── matching/
-│   │   ├── ai/
-│   │   ├── search/
-│   │   ├── realtime/
-│   │   └── broadcast/
+│   │   ├── auth/           
+│   │   ├── wanted/         # reconnection
+│   │   ├── cases/          #  missing persons cases
+│   │   ├── matching/       # Case matching engine
+│   │   └── broadcast/      # Multi-channel alerts
+│   ├── services/
 │   ├── middleware/
-│   ├── utils/
 │   ├── app.js
 │   └── server.js
+├── client/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── wanted/     
+│   │   │   ├── cases/      
+│   │   │   └── shared/     #
+│   │   └── hooks/
+│   └── index.html
 ├── tests/
 ├── package.json
 └── .env
 ```
 
+
 ## Tech Stack
 
 - Node.js + Express
 - MongoDB + Mongoose
+- React + Vite + TailwindCSS
 - Zod (validation)
-- Socket.io (real-time updates)
-- BullMQ + Redis (background jobs)
+- Socket.io (real-time)
+- Redis (caching)
 - JWT Authentication
-- Winston logging
-
-## Key Features
-
-- AI-powered case extraction
-- Intelligent matching engine
-- Real-time alerts system
-- Community-based reporting
-- Scalable backend architecture
-- Face recognition integration
-- SMS alert system
-- Advanced geolocation matching
-- Offline reporting system
-- Automated social distribution system
-- Multi-platform alert broadcasting
-- Cross-platform notification engine
+- many more you can see inside package json
 
 ## Setup
 
-### 1. Install dependencies
-npm install
+```bash
+# Install
+ npm install
 
-### 2. Setup environment variables
-Create `.env` file:
+# Environment
+cp .env.example .env
 
-MONGO_URI=your_mongodb_uri
-PORT=5500
-and more found in config/env.js
+# Run
+ npm run dev
 
-### 3. Run server
-npm run dev
+```
+
+
+---
+
+**One platform. Two systems. Countless reunions.**

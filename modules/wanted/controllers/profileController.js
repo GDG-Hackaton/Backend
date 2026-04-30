@@ -13,6 +13,7 @@ class ProfileController {
     this.getPublicProfile = this.getPublicProfile.bind(this);
     this.deleteProfile = this.deleteProfile.bind(this);
     this.uploadAvatar = this.uploadAvatar.bind(this);
+    this.uploadIdentityPhoto = this.uploadIdentityPhoto.bind(this);
     this.handleError = this.handleError.bind(this);
     this.getUserIdOrReject = this.getUserIdOrReject.bind(this);
   }
@@ -43,6 +44,39 @@ class ProfileController {
         success: true,
         message: lang === 'am' ? 'ፎቶ በትክክል ተቀይሯል' : 'Avatar uploaded successfully',
         data: { avatarUrl },
+      });
+    } catch (error) {
+      this.handleError(error, res, req.preferredLanguage);
+    }
+  }
+
+  async uploadIdentityPhoto(req, res) {
+    try {
+      const profile = req.wantedProfile;
+      const lang = req.preferredLanguage || 'en';
+
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: lang === 'am' ? 'ምስል አልተመረጠም' : 'No image uploaded',
+        });
+      }
+
+      const identityPhotoUrl = `/uploads/wanted/profiles/${req.file.filename}`;
+      profile.identityPhotoUrl = identityPhotoUrl;
+      profile.identityPhotoStatus = 'submitted';
+      await profile.save();
+
+      res.json({
+        success: true,
+        message:
+          lang === 'am'
+            ? 'የማረጋገጫ ፎቶ ተልኳል'
+            : 'Verification photo uploaded successfully',
+        data: {
+          identityPhotoUrl,
+          identityPhotoStatus: profile.identityPhotoStatus,
+        },
       });
     } catch (error) {
       this.handleError(error, res, req.preferredLanguage);
@@ -159,8 +193,12 @@ class ProfileController {
       delete updateData.phoneVerified;
       delete updateData.telegramVerified;
       delete updateData.successfulReconnections;
+      delete updateData.identityPhotoStatus;
 
       Object.assign(profile, updateData);
+      if (updateData.identityPhotoUrl) {
+        profile.identityPhotoStatus = 'submitted';
+      }
       await profile.save();
 
       // Recalculate trust score
