@@ -1,4 +1,5 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import { authenticate } from "../middleware/auth.middleware.js";
 import Case from "../modules/cases/Case.js";
 import { requireAdmin, requireCoordinator } from "../middleware/rbacMiddleware.js";
@@ -19,7 +20,13 @@ router.post("/find", authenticate, requireAdmin, async (req, res) => {
         .json({ success: false, error: "caseId is required" });
     }
 
-    const caseData = await Case.findOne({ $or: [{ caseId }, { _id: caseId }] });
+    //const caseData = await Case.findOne({ $or: [{ caseId }, { _id: caseId }] });
+    //+++
+    const query = mongoose.Types.ObjectId.isValid(caseId)
+  ? { $or: [{ caseId }, { _id: caseId }] }
+  : { caseId };
+
+const caseData = await Case.findOne(query);
     if (!caseData) {
       return res.status(404).json({ success: false, error: "Case not found" });
     }

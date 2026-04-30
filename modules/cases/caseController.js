@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import matchingService from "../../services/matching.service.js";
 import Case from "./Case.js";
 import User from "../users/User.js";
 import { generateCaseSummary } from "../ai/geminiHandler.js";
@@ -597,11 +598,36 @@ export const getNearbyCases = async (req, res) => {
   }
 };
 
+
 export const quickSight = async (req, res) => {
   try {
-    const { location, description } = req.body;
+    const { location, lat, lng, description } = req.body;
     const user = await requireFieldResponder(req, res);
     if (!user) return;
+
+
+const resolvedLocation =
+   location &&
+   Number.isFinite(Number(location.lat)) &&
+   Number.isFinite(Number(location.lng))
+    ? {
+        lat: Number(location.lat),
+        lng: Number(location.lng),
+      }
+    : Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))
+      ? {
+          lat: Number(lat),
+          lng: Number(lng),
+        }
+      : null;
+
+
+    if (!resolvedLocation) {
+      return res.status(400).json({
+        success: false,
+        error: "Valid sighting coordinates are required",
+      });
+    }
 
     // Find nearby active cases
     const nearbyCases = await Case.find({
@@ -610,13 +636,13 @@ export const quickSight = async (req, res) => {
         $near: {
           $geometry: {
             type: "Point",
-            coordinates: [location.lng, location.lat],
+            coordinates: [resolvedLocation.lng, resolvedLocation.lat],
           },
           $maxDistance: 500, // 500 meters
         },
       },
     }).limit(3);
-
+    
     if (nearbyCases.length === 0) {
       return res.json({
         success: true,
@@ -630,7 +656,7 @@ export const quickSight = async (req, res) => {
     targetCase.sightings.push({
       location: {
         type: "Point",
-        coordinates: [location.lng, location.lat],
+        coordinates: [resolvedLocation.lng, resolvedLocation.lat],
       },
       description,
       timestamp: new Date(),
