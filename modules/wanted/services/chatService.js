@@ -7,9 +7,15 @@ import fs from "fs/promises";
 import sharp from "sharp";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
+import { fileURLToPath } from "url";
 import emailService from "../../../services/emailService.js";
 import { getMessage } from "../utils/messages.js";
 import logger from "../../../utils/logger.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const resolveUploadRoot = () =>
+  path.resolve(__dirname, "../../../..", env.UPLOAD_PATH || "./uploads");
 
 class ChatService {
   constructor() {
@@ -25,7 +31,7 @@ class ChatService {
   setupFileUpload() {
     const storage = multer.diskStorage({
       destination: async (req, file, cb) => {
-        const uploadDir = path.join(env.UPLOAD_PATH, "chat");
+        const uploadDir = path.join(resolveUploadRoot(), "wanted", "chat");
         await fs.mkdir(uploadDir, { recursive: true });
         cb(null, uploadDir);
       },
@@ -124,8 +130,12 @@ class ChatService {
   async joinUserChatRooms(socket, userId) {
     try {
       const chatRooms = await ChatRoom.find({
-        "participants.user": userId,
-        "participants.hasLeft": false,
+        participants: {
+          $elemMatch: {
+            user: userId,
+            hasLeft: false,
+          },
+        },
       });
 
       chatRooms.forEach((room) => {
@@ -209,7 +219,14 @@ class ChatService {
     if (!this.io) return;
 
     try {
-      const rooms = await ChatRoom.find({ "participants.user": userId });
+      const rooms = await ChatRoom.find({
+        participants: {
+          $elemMatch: {
+            user: userId,
+            hasLeft: false,
+          },
+        },
+      });
       rooms.forEach((room) => {
         this.io.to(`chat:${room._id}`).emit("user-status", { userId, isOnline });
       });
@@ -489,8 +506,12 @@ class ChatService {
   // Get user's chat rooms
   async getUserChatRooms(userId) {
     const chatRooms = await ChatRoom.find({
-      "participants.user": userId,
-      "participants.hasLeft": false,
+      participants: {
+        $elemMatch: {
+          user: userId,
+          hasLeft: false,
+        },
+      },
     })
       .populate("participants.profile", "realName displayName")
       .populate({
@@ -537,12 +558,36 @@ class ChatService {
       throw new Error("NOT_PARTICIPANT");
     }
 
+    const roomIdString = chatRoom._id.toString();
+    const userIdString = userId.toString();
+
+    if (participant.hasLeft) {
+      this.removeUserSocketsFromRoom(userIdString, roomIdString);
+      return {
+        roomId: roomIdString,
+        alreadyLeft: true,
+      };
+    }
+
     participant.hasLeft = true;
+    chatRoom.lastMessageAt = new Date();
     await chatRoom.save();
 
-    // Add system message
+    this.removeUserSocketsFromRoom(userIdString, roomIdString);
+
+    const allParticipantsLeft = chatRoom.participants.every((p) => p.hasLeft);
+    if (allParticipantsLeft) {
+      await Message.deleteMany({ chatRoom: chatRoom._id });
+      await ChatRoom.findByIdAndDelete(chatRoom._id);
+      return {
+        roomId: roomIdString,
+        deleted: true,
+      };
+    }
+
+    // Add system message for the remaining participant(s)
     const profile = await WantedProfile.findOne({ userId });
-    await Message.create({
+    const systemMessage = await Message.create({
       chatRoom: roomId,
       sender: userId,
       type: "system",
@@ -551,8 +596,71 @@ class ChatService {
         systemAction: "user_left",
       },
     });
+    await systemMessage.populate("sender", "realName displayName");
 
-    return true;
+    if (this.io) {
+      this.io.to(`chat:${roomIdString}`).emit("new-message", systemMessage);
+      this.io.to(`chat:${roomIdString}`).emit("chat-participant-left", {
+        roomId: roomIdString,
+        userId: userIdString,
+      });
+    }
+
+    return {
+      roomId: roomIdString,
+      systemMessage,
+    };
+  }
+
+  removeUserSocketsFromRoom(userId, roomId) {
+    if (!this.io) {
+      return;
+    }
+
+    const socketIds = this.userSockets.get(userId);
+    if (!socketIds) {
+      return;
+    }
+
+    socketIds.forEach((socketId) => {
+      const socket = this.io.sockets.sockets.get(socketId);
+      if (!socket) {
+        return;
+      }
+
+      socket.leave(`chat:${roomId}`);
+      socket.emit("chat-left", { roomId });
+      socket.emit("chat-removed", { roomId });
+    });
+  }
+
+  resolveUploadedFilePath(fileUrl) {
+    const normalizedPath = String(fileUrl || "")
+      .split("?")[0]
+      .replace(/^https?:\/\/[^/]+/i, "")
+      .replace(/\\/g, "/");
+
+    const uploadPrefix = "/uploads/";
+    const uploadIndex = normalizedPath.indexOf(uploadPrefix);
+    let relativePath;
+
+    if (uploadIndex >= 0) {
+      relativePath = normalizedPath.slice(uploadIndex + uploadPrefix.length);
+    } else if (normalizedPath.startsWith("uploads/")) {
+      relativePath = normalizedPath.slice("uploads/".length);
+    } else {
+      return null;
+    }
+
+    const uploadRoot = resolveUploadRoot();
+    const filePath = path.resolve(uploadRoot, relativePath);
+    const relativeToRoot = path.relative(uploadRoot, filePath);
+
+    if (relativeToRoot.startsWith("..") || path.isAbsolute(relativeToRoot)) {
+      return null;
+    }
+
+    return filePath;
   }
 
   // Delete message
@@ -570,14 +678,14 @@ class ChatService {
     // If it's a photo, delete the file
     if ((message.type === "photo" || message.type === "voice") && message.content) {
       try {
-        const relativeUploadPath = String(message.content).replace(/^https?:\/\/[^/]+/, "");
-        const sanitized = relativeUploadPath.replace(/^\/+/, "");
-        const filePath = path.resolve(path.join(env.UPLOAD_PATH, ".."), sanitized);
-        await fs.unlink(filePath).catch((e) =>
-          logger.warn(`Failed to delete chat file: ${e.message}`),
-        );
+        const filePath = this.resolveUploadedFilePath(message.content);
+        if (filePath) {
+          await fs.unlink(filePath).catch((e) =>
+            logger.warn(`Failed to delete chat file: ${e.message}`),
+          );
+        }
       } catch (err) {
-        logger.error("Error deleting chat photo file", { error: err.message });
+        logger.error("Error deleting chat media file", { error: err.message });
       }
     }
 
@@ -587,7 +695,7 @@ class ChatService {
     if (this.io) {
       this.io.to(`chat:${message.chatRoom}`).emit("message-deleted", {
         messageId,
-        roomId: message.chatRoom,
+        roomId: message.chatRoom.toString(),
       });
     }
 

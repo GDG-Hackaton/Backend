@@ -10,12 +10,12 @@ class VerificationController {
       const { phoneNumber } = req.body;
       const userId = req.user.id;
       const preferredLanguage = req.preferredLanguage;
-      const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+      const phoneValidation = verificationService.validatePhoneNumber(phoneNumber);
 
-      if (!phoneRegex.test(phoneNumber)) {
+      if (!phoneValidation.valid) {
         return res.status(400).json({
           success: false,
-          message: getMessage('validation', 'invalid_phone', preferredLanguage),
+          message: phoneValidation.error || getMessage('validation', 'invalid_phone', preferredLanguage),
         });
       }
 
@@ -162,6 +162,10 @@ class VerificationController {
     logger.error('Verification controller error', { error: error.message, stack: error.stack });
 
     const errorMap = {
+      INVALID_PHONE: {
+        status: 400,
+        message: getMessage('validation', 'invalid_phone', preferredLanguage),
+      },
       TOO_MANY_ATTEMPTS: {
         status: 429,
         message:

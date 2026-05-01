@@ -18,8 +18,8 @@ const resolveUploadRoot = () =>
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     try {
-      const isAvatar = file.fieldname === 'avatar';
-      const subDir = isAvatar ? 'profiles' : path.join('chat', new Date().toISOString().split('T')[0]);
+      const isProfilePhoto = ['avatar', 'identityPhoto'].includes(file.fieldname);
+      const subDir = isProfilePhoto ? 'profiles' : path.join('chat', new Date().toISOString().split('T')[0]);
       
       const uploadDir = path.join(resolveUploadRoot(), 'wanted', subDir);
       
@@ -33,9 +33,10 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const isAvatar = file.fieldname === 'avatar';
+    const isIdentityPhoto = file.fieldname === 'identityPhoto';
     const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
     const ext = path.extname(file.originalname);
-    const prefix = isAvatar ? 'avatar' : 'chat';
+    const prefix = isAvatar ? 'avatar' : isIdentityPhoto ? 'identity' : 'chat';
     cb(null, `${prefix}-${uniqueSuffix}${ext}`);
   },
 });
@@ -89,7 +90,7 @@ export const chatUpload = multer({
   },
 });
 
-export const profileUpload = multer({
+export const avatarUpload = multer({
   storage,
   fileFilter: imageFilter,
   limits: {
@@ -97,6 +98,17 @@ export const profileUpload = multer({
     files: 1,
   },
 });
+
+export const identityPhotoUpload = multer({
+  storage,
+  fileFilter: imageFilter,
+  limits: {
+    fileSize: 4 * 1024 * 1024, // 4MB for identity photos
+    files: 1,
+  },
+});
+
+export const profileUpload = avatarUpload;
 
 export const chatVoiceUpload = multer({
   storage,
@@ -116,7 +128,14 @@ export const handleUploadError = (err, req, res, next) => {
 
     let message;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      const maxSizeMB = (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024);
+      const fieldSizeLimits = {
+        avatar: 2,
+        identityPhoto: 4,
+        photo: (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024),
+        voice: 10,
+      };
+      const maxSizeMB =
+        fieldSizeLimits[err.field] || (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024);
       message = lang === 'am'
         ? `ፋይሉ ከ${maxSizeMB}MB መብለጥ የለበትም።`
         : `File size cannot exceed ${maxSizeMB}MB.`;

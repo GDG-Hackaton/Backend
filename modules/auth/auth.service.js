@@ -213,7 +213,7 @@ export const sendResetLink = async (email) => {
   await user.save();
 
   const resetUrl = `${env.FRONTEND_URL}/auth/reset-password?token=${encodeURIComponent(resetToken)}`;
-  await emailService.sendEmail({
+  const emailResult = await emailService.sendEmail({
     to: user.email,
     subject: 'Reset your password',
     template: 'password-reset',
@@ -223,6 +223,12 @@ export const sendResetLink = async (email) => {
       expiresIn: '1 hour',
     },
   });
+
+  if (!emailResult?.success) {
+    const error = new Error(emailResult?.error || 'Failed to send password reset email');
+    error.statusCode = 503;
+    throw error;
+  }
 };
 
 export const resetPassword = async (payload) => {

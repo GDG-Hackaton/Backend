@@ -26,35 +26,54 @@ class SMSGatewayService {
     if (this.smsEthiopiaKey) {
       services.push("EthioSMS");
     }
-    return services.join(" + ");
+    return services.length ? services.join(" + ") : "Not configured";
+  }
+
+  hasConfiguredProvider() {
+    return Boolean(this.smsEthiopiaKey || (this.twilioClient && this.twilioPhone));
   }
 
   /**
    * Validate Ethiopian phone number
    */
   validatePhoneNumber(phone) {
-    let cleaned = phone.replace(/\D/g, "");
-
-    // 09xxxxxxxx or 2519xxxxxxxx
-    if (cleaned.length === 10 && cleaned.startsWith("09")) {
+    if (phone === null || phone === undefined) {
       return {
-        valid: true,
-        number: "251" + cleaned.substring(1),
-        display: cleaned,
+        valid: false,
+        error: "Phone number is required",
       };
     }
 
-    if (cleaned.length === 12 && cleaned.startsWith("2519")) {
+    let cleaned = String(phone).trim().replace(/\D/g, "");
+
+    if (cleaned.startsWith("00")) {
+      cleaned = cleaned.substring(2);
+    }
+
+    if (cleaned.length === 13 && cleaned.startsWith("0251")) {
+      cleaned = cleaned.substring(1);
+    }
+
+    if (cleaned.length === 9 && /^[79]\d{8}$/.test(cleaned)) {
+      cleaned = `251${cleaned}`;
+    }
+
+    if (cleaned.length === 10 && /^0[79]\d{8}$/.test(cleaned)) {
+      cleaned = `251${cleaned.substring(1)}`;
+    }
+
+    if (cleaned.length === 12 && /^251[79]\d{8}$/.test(cleaned)) {
       return {
         valid: true,
         number: cleaned,
-        display: "0" + cleaned.substring(3),
+        e164: `+${cleaned}`,
+        display: `0${cleaned.substring(3)}`,
       };
     }
 
     return {
       valid: false,
-      error: "Invalid Ethiopian phone format. Use 09xxxxxxxx",
+      error: "Invalid Ethiopian phone format. Use 09xxxxxxxx, 07xxxxxxxx, or +251xxxxxxxxx",
     };
   }
 
@@ -138,7 +157,7 @@ class SMSGatewayService {
 
     try {
       const response = await this.twilioClient.messages.create({
-        to: "+" + phone,
+        to: phone.startsWith("+") ? phone : `+${phone}`,
         from: this.twilioPhone,
         body: message,
       });
@@ -189,6 +208,8 @@ class SMSGatewayService {
       const truncatedMessage =
         message.length > 160 ? message.substring(0, 157) + "..." : message;
 
+      const providerErrors = [];
+
       // Try EthioSMS first (native provider)
       let result = await this.sendViaEthioSMS(
         validation.number,
@@ -200,6 +221,8 @@ class SMSGatewayService {
         return { ...result, remaining: rateCheck.remaining - 1 };
       }
 
+      if (result?.error) providerErrors.push(`EthioSMS: ${result.error}`);
+
       // Fallback to Twilio
       result = await this.sendViaTwilio(validation.number, truncatedMessage);
 
@@ -208,7 +231,14 @@ class SMSGatewayService {
         return { ...result, remaining: rateCheck.remaining - 1 };
       }
 
-      return { success: false, error: "All SMS providers failed" };
+      if (result?.error) providerErrors.push(`Twilio: ${result.error}`);
+
+      return {
+        success: false,
+        error: providerErrors.length
+          ? `All SMS providers failed (${providerErrors.join("; ")})`
+          : "All SMS providers failed",
+      };
     } catch (error) {
       console.error("SMS send error:", error.message);
       return { success: false, error: error.message };
@@ -223,6 +253,14 @@ class SMSGatewayService {
     const name = (caseData.person?.name || "Person").substring(0, 15);
 
     const message = `Reunite: Case ${caseId} created. ${name} reported missing. Volunteers notified.`;
+
+    return this.sendSMS(phone, message);
+  }
+
+  async sendCaseUpdate(phone, caseId, updateMessage = "A new update is available.") {
+    const shortId = String(caseId || "").split("-").pop().substring(0, 6) || "case";
+    const body = String(updateMessage || "A new update is available.").trim();
+    const message = `Reunite update ${shortId}: ${body}`;
 
     return this.sendSMS(phone, message);
   }
