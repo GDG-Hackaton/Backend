@@ -70,11 +70,11 @@ class PostController {
 
   async browsePosts(req, res) {
     try {
-      const { city, country, year, category, search, page = 1, limit = 20 } = req.query;
+      const { city, country, year, category, search, page = 1, limit = 30 } = req.query;
       const result = await postService.browsePosts(
         { city, country, year, category, search },
         Number.parseInt(page, 10),
-        Number.parseInt(limit, 10),
+        Number.parseInt(limit, 30),
       );
 
       return res.json({
