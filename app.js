@@ -28,7 +28,7 @@ import emailService from "./services/emailService.js";
 import logger from "./utils/logger.js";
 import channelService from "./services/telegramChannelService.js";
 import socialScraperService from "./services/socialScraper.js";
-
+import { broadcastService } from "./services/broadcastService.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
