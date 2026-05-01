@@ -150,7 +150,7 @@ class ChatController {
         metadata,
       });
 
-      chatService.broadcastMessage(message);
+    //   chatService.broadcastMessage(message);
 
       res.json({
         success: true,
