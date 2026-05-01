@@ -93,46 +93,48 @@ class Application {
     // Basic security headers
     this.app.use((req, res, next) => {
       // Prevent clickjacking
-      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-      
+      res.setHeader("X-Frame-Options", "SAMEORIGIN");
+
       // Basic XSS protection
-      res.setHeader('X-XSS-Protection', '1; mode=block');
-      
+      res.setHeader("X-XSS-Protection", "1; mode=block");
+
       // Prevent MIME type sniffing
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      
+      res.setHeader("X-Content-Type-Options", "nosniff");
+
       // Referrer policy
-      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-      
+      res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+
       next();
     });
 
     // COOP/COEP headers to allow Google OAuth popups
     this.app.use((req, res, next) => {
-      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-      res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+      res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
       next();
     });
 
     // CORS Configuration
     const productionOrigins = [
-      'https://reunite-together.vercel.app',
-      'https://reunite-together-5fe5chjif-lelisa21s-projects.vercel.app',
-      'https://reunite-api-v1.onrender.com',
+      "https://reunite-together.vercel.app",
+      "https://reunite-together-5fe5chjif-lelisa21s-projects.vercel.app",
+      "https://reunite-api-v1.onrender.com",
     ];
 
     const developmentOrigins = [
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'http://127.0.0.1:5173',
-      'http://127.0.0.1:3000',
+      "http://localhost:5173",
+      "http://localhost:3000",
+      "http://127.0.0.1:5173",
+      "http://127.0.0.1:3000",
     ];
 
     // Get origins from environment
-    const envOrigins = env.CLIENT_URLS 
-      ? (Array.isArray(env.CLIENT_URLS) 
-          ? env.CLIENT_URLS 
-          : env.CLIENT_URLS.split(',').map(url => url.trim()).filter(Boolean))
+    const envOrigins = env.CLIENT_URLS
+      ? Array.isArray(env.CLIENT_URLS)
+        ? env.CLIENT_URLS
+        : env.CLIENT_URLS.split(",")
+            .map((url) => url.trim())
+            .filter(Boolean)
       : [];
 
     // Combine all origins
@@ -149,10 +151,10 @@ class Application {
       uniqueOrigins.push(/^https:\/\/.*\.vercel\.app$/);
     }
 
-    logger.info('CORS Configuration:', {
+    logger.info("CORS Configuration:", {
       environment: env.NODE_ENV,
-      origins: uniqueOrigins.filter(o => typeof o === 'string'),
-      hasRegexPatterns: uniqueOrigins.some(o => o instanceof RegExp),
+      origins: uniqueOrigins.filter((o) => typeof o === "string"),
+      hasRegexPatterns: uniqueOrigins.some((o) => o instanceof RegExp),
     });
 
     this.app.use(
@@ -165,15 +167,15 @@ class Application {
           }
 
           // Check if origin is allowed
-          const isAllowed = uniqueOrigins.some(allowed => {
+          const isAllowed = uniqueOrigins.some((allowed) => {
             // String comparison
-            if (typeof allowed === 'string') {
-              if (allowed === '*') return true;
-              if (allowed.includes('*')) {
+            if (typeof allowed === "string") {
+              if (allowed === "*") return true;
+              if (allowed.includes("*")) {
                 // Convert wildcard pattern to regex
                 const regexPattern = allowed
-                  .replace(/\./g, '\\.')
-                  .replace(/\*/g, '[^.]+');
+                  .replace(/\./g, "\\.")
+                  .replace(/\*/g, "[^.]+");
                 const regex = new RegExp(`^${regexPattern}$`);
                 return regex.test(origin);
               }
@@ -189,35 +191,31 @@ class Application {
           if (isAllowed) {
             callback(null, true);
           } else {
-            logger.warn('CORS blocked origin:', { 
-              origin, 
+            logger.warn("CORS blocked origin:", {
+              origin,
               env: env.NODE_ENV,
-              allowedCount: uniqueOrigins.length 
+              allowedCount: uniqueOrigins.length,
             });
-            callback(new Error('CORS origin not allowed'));
+            callback(new Error("CORS origin not allowed"));
           }
         },
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
         allowedHeaders: [
-          "Content-Type", 
-          "Authorization", 
-          "Accept-Language", 
+          "Content-Type",
+          "Authorization",
+          "Accept-Language",
           "x-device-id",
           "X-Requested-With",
           "X-Request-ID",
         ],
-        exposedHeaders: [
-          'Content-Range', 
-          'X-Content-Range', 
-          'X-Request-ID',
-        ],
+        exposedHeaders: ["Content-Range", "X-Content-Range", "X-Request-ID"],
         maxAge: 86400, // 24 hours
       }),
     );
 
     // Handle preflight requests
-    this.app.options('*', cors());
+    this.app.options("*", cors());
 
     this.app.use(compression());
     this.app.use(express.json({ limit: "10mb" }));
@@ -235,9 +233,10 @@ class Application {
 
     // Request ID middleware
     this.app.use((req, res, next) => {
-      req.requestId = req.headers['x-request-id'] || 
+      req.requestId =
+        req.headers["x-request-id"] ||
         `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      res.setHeader('X-Request-ID', req.requestId);
+      res.setHeader("X-Request-ID", req.requestId);
       next();
     });
 
@@ -263,7 +262,9 @@ class Application {
         TELEGRAM: env.TELEGRAM_BOT_TOKEN
           ? "✅ Configured"
           : "⚠️ Not configured",
-        GOOGLE_AUTH: env.GOOGLE_CLIENT_ID ? "✅ Configured" : "⚠️ Not configured",
+        GOOGLE_AUTH: env.GOOGLE_CLIENT_ID
+          ? "✅ Configured"
+          : "⚠️ Not configured",
       };
       res.status(statusCode).json({
         status: statusCode === 200 ? "healthy" : "degraded",
@@ -410,7 +411,9 @@ class Application {
   async initializeServices() {
     try {
       chatService.initializeSocket(this.server);
-      await emailService.initialize();
+      if (typeof emailService.initialize === "function") {
+        await emailService.initialize();
+      }
       await broadcastService.initialize();
       if (env.SCRAPER_ENABLED) {
         const scraperTask = socialScraperService.startScheduler({
@@ -423,10 +426,13 @@ class Application {
         logger.info("Social scraper disabled");
       }
       if (env.isProduction) {
-        const cronTask = (await import("node-cron")).default.schedule("0 9 * * *", async () => {
-          logger.info("Posting daily summary to telegram channel");
-          await channelService.postDailySummary();
-        });
+        const cronTask = (await import("node-cron")).default.schedule(
+          "0 9 * * *",
+          async () => {
+            logger.info("Posting daily summary to telegram channel");
+            await channelService.postDailySummary();
+          },
+        );
         this.cronTasks.push(cronTask);
       }
     } catch (error) {
@@ -446,7 +452,7 @@ class Application {
     logger.info("Attempting to start listener...");
     return new Promise((resolve, reject) => {
       this.server.once("error", (err) => {
-        logger.error("Server failed to start", err); 
+        logger.error("Server failed to start", err);
         reject(err);
       });
       this.server.listen(env.PORT, () => {
@@ -494,10 +500,7 @@ class Application {
       });
     });
 
-    await Promise.allSettled([
-      disconnectDB(),
-      disconnectRedis(),
-    ]);
+    await Promise.allSettled([disconnectDB(), disconnectRedis()]);
 
     this.isReady = false;
     this.isStopping = false;
