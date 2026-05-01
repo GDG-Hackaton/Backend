@@ -63,9 +63,12 @@ class ProfileController {
       }
 
       const identityPhotoUrl = `/uploads/wanted/profiles/${req.file.filename}`;
-      profile.identityPhotoUrl = identityPhotoUrl;
-      profile.identityPhotoStatus = 'submitted';
-      await profile.save();
+
+      if (profile) {
+        profile.identityPhotoUrl = identityPhotoUrl;
+        profile.identityPhotoStatus = 'submitted';
+        await profile.save();
+      }
 
       res.json({
         success: true,
@@ -75,7 +78,7 @@ class ProfileController {
             : 'Verification photo uploaded successfully',
         data: {
           identityPhotoUrl,
-          identityPhotoStatus: profile.identityPhotoStatus,
+          identityPhotoStatus: profile?.identityPhotoStatus || 'submitted',
         },
       });
     } catch (error) {
@@ -115,6 +118,7 @@ class ProfileController {
       const profile = await WantedProfile.create({
         userId,
         ...profileData,
+        identityPhotoStatus: profileData.identityPhotoUrl ? 'submitted' : profileData.identityPhotoStatus,
       });
 
       // Calculate initial trust score

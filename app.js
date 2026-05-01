@@ -12,6 +12,7 @@ import { env } from "./config/env.js";
 import { connectDB, disconnectDB } from "./config/db.js";
 import { connectRedis, disconnectRedis, redis } from "./config/redis.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import userRoutes from "./modules/users/userRoutes.js";
 import { wantedRoutes, chatService } from "./modules/wanted/index.js";
 import caseRoutes from "./modules/cases/caseRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
@@ -292,6 +293,7 @@ class Application {
     this.app.use("/api", generalRoutes);
     this.app.use("/api/wanted", wantedRoutes);
     this.app.use("/api/volunteers", volunteersRoutes);
+    this.app.use("/api/users", userRoutes);
     this.app.use("/api/auth", authRoutes);
     this.app.use("/api/*", (req, res) => {
       res.status(404).json({
@@ -411,6 +413,7 @@ class Application {
     try {
       chatService.initializeSocket(this.server);
       await emailService.initialize();
+      await broadcastService.initialize();
       if (env.SCRAPER_ENABLED) {
         const scraperTask = socialScraperService.startScheduler({
           runOnStartup: env.SCRAPER_RUN_ON_STARTUP,

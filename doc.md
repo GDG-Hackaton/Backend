@@ -1,235 +1,688 @@
-# Reunite API Documentation
+# ReUnite API Documentation
 
-## Introduction
-
-The **Reunite API** is a RESTful API for managing missing persons cases. It provides endpoints for user authentication and full lifecycle management of missing persons cases — from creation and search to resolution. This document serves as a comprehensive reference for developers integrating with the Reunite API.
-
----
-
-## Base URL
-
-```
-https://reunite-api-v1.onrender.com
-```
-
-All endpoints are relative to this base URL.
+> **Base URL:** `https://reunite-api-v1.onrender.com`  
+> **Collection:** ReUnite (Postman v2.1.0)  
+> **Authentication:** Bearer JWT token — pass as `Authorization: Bearer {{authToken}}` on protected endpoints.
 
 ---
 
-## Authentication
+## Table of Contents
 
-The Reunite API uses **JWT (JSON Web Token)** Bearer token authentication for protected endpoints.
-
-### How It Works
-
-1. **Register** or **Login** to receive an `accessToken` and a `refreshToken`.
-2. Include the `accessToken` in the `Authorization` header of every protected request:
-
-```
-Authorization: Bearer <your_access_token>
-```
-
-3. When the `accessToken` expires, use the **Refresh Token** endpoint to obtain a new one without re-authenticating.
-4. Use the **Logout** endpoint to invalidate your session tokens.
-
-> **Note:** Tokens are JWTs and should be stored securely. Never expose tokens in client-side code or version control.
+1. [Wanted](#wanted)
+   - [Browse Posts](#browse-posts)
+   - [Get Post By Id](#get-post-by-id)
+   - [Generate Share Link](#generate-share-link)
+   - [Get Success Stories](#get-success-stories)
+   - [Get Featured Stories](#get-featured-stories)
+   - [Like Story](#like-story)
+   - [Get Impact Stats](#get-impact-stats)
+   - [Get Public Profile](#get-public-profile)
+   - [Create Profile](#create-profile)
+   - [Upload Avatar](#upload-avatar)
+   - [Upload Identity Photo](#upload-identity-photo)
+   - [Get Profile](#get-profile)
+   - [Update Profile](#update-profile)
+2. [Auth](#auth)
+   - [Register](#register)
+   - [Login](#login)
+   - [Forgot Password](#forgot-password)
+   - [Logout](#logout)
+3. [Cases](#cases)
+   - [Create Case](#create-case)
+   - [Get All Cases](#get-all-cases)
+   - [Get Case By Id](#get-case-by-id)
+   - [Get Stats](#get-stats)
+   - [Search](#search)
+   - [Get High Priority](#get-high-priority)
+   - [Get Pending (Admin)](#get-pending-admin)
+   - [Update Case](#update-case)
+   - [Resolve Case](#resolve-case)
 
 ---
 
-## Auth Endpoints
+## Wanted
 
-### 1. Register
+The **Wanted** module powers the public-facing missing persons experience — browsing posts, sharing cases, celebrating reunions through success stories, surfacing platform impact statistics, and managing searcher profiles.
 
-**`POST`** `/api/auth/register`
+---
 
-Registers a new user account with the provided credentials. Returns a confirmation upon successful registration.
+### Browse Posts
 
-**Authentication:** None required
+`GET /api/wanted/posts`
 
-#### Request Headers
+Returns a paginated list of wanted/missing persons posts publicly available on the platform.
 
-| Header         | Value              |
-| -------------- | ------------------ |
-| `Content-Type` | `application/json` |
+**Authentication:** Not required — public endpoint.
 
-#### Request Body
+**Query Parameters:**
 
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `page` | integer | No | `1` | Page number (1-indexed). |
+| `limit` | integer | No | `10` | Number of posts per page. |
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
 ```json
 {
-  "email": "eyob@gmail.com",
-  "password": "123456",
-  "role": "user"
+  "success": true,
+  "data": {
+    "posts": [
+      {
+        "_id": "69eef351ce51be1e25e3cd09",
+        "title": "Missing person...",
+        "description": "...",
+        "images": ["..."],
+        "createdAt": "2024-..."
+      }
+    ],
+    "page": 1,
+    "limit": 10,
+    "total": 42
+  }
 }
 ```
 
-| Field      | Type   | Required | Description                              |
-| ---------- | ------ | -------- | ---------------------------------------- |
-| `email`    | string | Yes      | The user's email address                 |
-| `password` | string | Yes      | The user's chosen password               |
-| `role`     | string | Yes      | Role of the user (e.g., `user`, `admin`) |
-
-#### Response
-
-Returns a confirmation message and the created user object upon successful registration.
+**Errors:** `400` Invalid `page` or `limit` · `500` Server error.
 
 ---
 
-### 2. Login
+### Get Post By Id
 
-**`POST`** `/api/auth/login`
+`GET /api/wanted/posts/:id`
 
-Authenticates a user with their credentials and returns access and refresh tokens upon success.
+Fetches the full details of a single wanted post by its unique ID.
 
-**Authentication:** None required
+**Authentication:** Not required — publicly accessible.
 
-#### Request Headers
+**Path Parameters:**
 
-| Header         | Value              |
-| -------------- | ------------------ |
-| `Content-Type` | `application/json` |
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | Unique identifier of the wanted post. Example: `69eef351ce51be1e25e3cd09`. |
 
-#### Request Body
+**Request Body:** None
 
+**Example Response `200 OK`:**
 ```json
 {
-  "email": "lelisa@gmail.com",
-  "password": "123456",
-  "role": "admin"
+  "success": true,
+  "data": {
+    "_id": "69eef351ce51be1e25e3cd09",
+    "title": "...",
+    "description": "...",
+    "images": ["..."],
+    "lastSeenLocation": "...",
+    "createdBy": { "_id": "...", "realName": "..." },
+    "createdAt": "2024-..."
+  }
 }
 ```
 
-| Field      | Type   | Required | Description                              |
-| ---------- | ------ | -------- | ---------------------------------------- |
-| `email`    | string | Yes      | The user's registered email address      |
-| `password` | string | Yes      | The user's password                      |
-| `role`     | string | Yes      | Role of the user (e.g., `user`, `admin`) |
-
-#### Response
-
-Returns `accessToken` and `refreshToken` JWT strings.
-
-```json
-{
-  "accessToken": "<JWT access token>",
-  "refreshToken": "<JWT refresh token>"
-}
-```
+**Errors:** `400` Malformed or invalid `id` · `404` Post not found · `500` Server error.
 
 ---
 
-### 3. Refresh Token
+### Generate Share Link
 
-**`POST`** `/api/auth/refresh-token`
+`POST /api/wanted/posts/:id/share`
 
-Issues a new access token using a valid refresh token. Use this to maintain an authenticated session without re-login.
+Generates a shareable URL for a specific wanted post so it can be distributed across social channels.
 
-**Authentication:** None required (refresh token passed in body)
+**Authentication:** Bearer token required.
 
-#### Request Headers
+**Path Parameters:**
 
-| Header         | Value              |
-| -------------- | ------------------ |
-| `Content-Type` | `application/json` |
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the post to share. Example: `69eef351ce51be1e25e3cd09`. |
 
-#### Request Body
+**Request Body:** None
 
+**Example Response `200 OK`:**
 ```json
 {
-  "refreshToken": "<JWT refresh token>"
+  "success": true,
+  "data": {
+    "shareUrl": "https://reunite.app/wanted/69eef351ce51be1e25e3cd09?ref=...",
+    "postId": "69eef351ce51be1e25e3cd09"
+  }
 }
 ```
 
-| Field          | Type   | Required | Description               |
-| -------------- | ------ | -------- | ------------------------- |
-| `refreshToken` | string | Yes      | A valid JWT refresh token |
+**Errors:** `401` Missing or invalid token · `404` Post not found · `500` Failed to generate share link.
 
-#### Response
+---
 
-Returns a new `accessToken`.
+### Get Success Stories
 
+`GET /api/wanted/stories`
+
+Returns a paginated list of reunion and success stories contributed by the community.
+
+**Authentication:** Not required — public.
+
+**Query Parameters:**
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `page` | integer | No | `1` | Page number (1-indexed). |
+| `limit` | integer | No | `10` | Number of stories per page. |
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
 ```json
 {
-  "accessToken": "<new JWT access token>"
+  "success": true,
+  "data": {
+    "stories": [
+      {
+        "_id": "69ef10e4acf86e4ea0b0ae19",
+        "title": "Reunited after 3 years",
+        "body": "...",
+        "likes": 42,
+        "featured": false,
+        "createdAt": "2024-..."
+      }
+    ],
+    "page": 1,
+    "limit": 10,
+    "total": 18
+  }
 }
 ```
 
----
-
-### 4. Logout
-
-**`POST`** `/api/auth/logout`
-
-Logs out the current user and invalidates their active session tokens.
-
-**Authentication:** Bearer token required
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Request Body
-
-None
-
-#### Response
-
-Returns a success message confirming the session has been invalidated.
+**Errors:** `400` Invalid pagination parameters · `500` Server error.
 
 ---
 
-### 5. Forgot Password
+### Get Featured Stories
 
-**`POST`** `/api/auth/forgot-password`
+`GET /api/wanted/stories/featured`
 
-Initiates the password reset flow by sending a reset link to the user's registered email address.
+Returns the curated list of featured success stories highlighted by the platform.
 
-**Authentication:** Bearer token required
+**Authentication:** Not required — public.
 
-#### Request Headers
+**Request Body:** None
 
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-| `Content-Type`  | `application/json`           |
-
-#### Request Body
-
+**Example Response `200 OK`:**
 ```json
 {
-  "email": "eyobtilaye80@gmail.com"
+  "success": true,
+  "data": [
+    {
+      "_id": "69ef10e4acf86e4ea0b0ae19",
+      "title": "...",
+      "body": "...",
+      "likes": 120,
+      "featured": true
+    }
+  ]
 }
 ```
 
-| Field   | Type   | Required | Description                              |
-| ------- | ------ | -------- | ---------------------------------------- |
-| `email` | string | Yes      | The registered email address of the user |
-
-#### Response
-
-Returns a success message indicating the reset email has been sent.
+**Errors:** `500` Server error while fetching featured stories.
 
 ---
 
-## Cases Endpoints
+### Like Story
 
-### 1. Create Case
+`POST /api/wanted/stories/:id/like`
 
-**`POST`** `/api/cases`
+Adds a "like" to a specific success story, attributed and de-duplicated per authenticated user.
 
-Creates a new missing persons case in the Reunite system.
+**Authentication:** Bearer token required.
 
-**Authentication:** Bearer token required (authenticated user)
+**Path Parameters:**
 
-#### Request Headers
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the story to like. Example: `69ef10e4acf86e4ea0b0ae19`. |
 
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-| `Content-Type`  | `application/json`           |
+**Request Body:** None
 
-#### Request Body
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "storyId": "69ef10e4acf86e4ea0b0ae19",
+    "likes": 43,
+    "likedByUser": true
+  }
+}
+```
+
+**Errors:** `401` Missing or invalid token · `404` Story not found · `409` Already liked by this user · `500` Server error.
+
+---
+
+### Get Impact Stats
+
+`GET /api/wanted/impact-stats`
+
+Returns aggregate platform statistics summarising the Wanted module's impact (posts, reunions, active users).
+
+**Authentication:** Not required — public.
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "totalPosts": 1240,
+    "totalReunions": 312,
+    "activeUsers": 8700,
+    "storiesShared": 540
+  }
+}
+```
+
+**Errors:** `500` Server error while computing stats.
+
+---
+
+### Get Public Profile
+
+`GET /api/wanted/profile/:id`
+
+Fetches the publicly viewable profile of a user by their profile ID (sensitive contact fields may be redacted).
+
+**Authentication:** Not required — public view. (Bearer token accepted but optional.)
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the profile to retrieve. Example: `69ef6ce210e3bf411b43f07b`. |
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69ef6ce210e3bf411b43f07b",
+    "realName": "Joseph Hassen",
+    "relationship": "family_member",
+    "connectionCity": "Addis",
+    "avatar": "https://.../avatar.png"
+  }
+}
+```
+
+**Errors:** `400` Invalid `id` format · `404` Profile not found · `500` Server error.
+
+---
+
+### Create Profile
+
+`POST /api/wanted/profile`
+
+Creates the authenticated user's Wanted-module profile, used when interacting with wanted posts and stories.
+
+**Authentication:** Bearer token required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `realName` | string | Yes | User's real full name. |
+| `relationship` | string | Yes | Relationship to the people being searched for (e.g. `family_member`). |
+| `contactInfo` | object | Yes | Contact information object. |
+| `contactInfo.phone` | string | Yes | Phone number. |
+| `contactInfo.email` | string | Yes | Email address. |
+| `connectionCity` | string | Yes | City where the user is based / connected to the case. |
+
+```json
+{
+  "realName": "John Hassen",
+  "relationship": "family_member",
+  "contactInfo": {
+    "phone": "0947665151",
+    "email": "yosefchaka85@gmail.com"
+  },
+  "connectionCity": "Addis"
+}
+```
+
+**Example Response `201 Created`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69ef6ce210e3bf411b43f07b",
+    "realName": "Joseph Hassen",
+    "relationship": "family_member",
+    "contactInfo": { "phone": "0947665151", "email": "josephhassen41@gmail.com" },
+    "connectionCity": "Addis"
+  }
+}
+```
+
+**Errors:** `400` Missing or invalid fields · `401` Missing or invalid token · `409` Profile already exists for this user · `500` Server error.
+
+---
+
+### Upload Avatar
+
+`POST /api/wanted/profile/avatar`
+
+Uploads or replaces the authenticated user's profile avatar image.
+
+**Authentication:** Bearer token required.
+
+**Request Body:** `multipart/form-data`
+
+| Form Field | Type | Required | Description |
+|------------|------|----------|-------------|
+| `avatar` | file | Yes | Image file (JPG/PNG) to use as the avatar. |
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "avatar": "https://cdn.reunite.app/avatars/<user>.png"
+  }
+}
+```
+
+**Errors:** `400` Missing file or unsupported file type · `401` Missing or invalid token · `413` File too large · `500` Upload failed.
+
+---
+
+### Upload Identity Photo
+
+`POST /api/wanted/profile/identity-photo`
+
+Uploads an identity verification photo for the authenticated user's Wanted profile.
+
+**Authentication:** Bearer token required.
+
+**Request Body:** `multipart/form-data`
+
+| Form Field | Type | Required | Description |
+|------------|------|----------|-------------|
+| `identityPhoto` | file | Yes | Photo of an identity document used to verify the user. |
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "identityPhoto": "https://cdn.reunite.app/identity/<user>.png",
+    "verificationStatus": "pending"
+  }
+}
+```
+
+**Errors:** `400` Missing file or unsupported file type · `401` Missing or invalid token · `413` File too large · `500` Upload failed.
+
+---
+
+### Get Profile
+
+`GET /api/wanted/profile`
+
+Returns the authenticated user's own Wanted-module profile.
+
+**Authentication:** Bearer token required.
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69ef6ce210e3bf411b43f07b",
+    "realName": "Joseph Hassen",
+    "relationship": "family_member",
+    "contactInfo": {
+      "phone": "0947665151",
+      "email": "josephhassen41@gmail.com"
+    },
+    "connectionCity": "Addis",
+    "avatar": "https://.../avatar.png",
+    "identityPhoto": "https://.../identity.png"
+  }
+}
+```
+
+**Errors:** `401` Missing or invalid token · `404` No profile exists for this user yet (call `POST /profile` first) · `500` Server error.
+
+---
+
+### Update Profile
+
+`PUT /api/wanted/profile`
+
+Updates the authenticated user's Wanted-module profile fields (all fields are optional).
+
+**Authentication:** Bearer token required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `realName` | string | No | Updated real name. |
+| `relationship` | string | No | Relationship tag (e.g. `family_member`). |
+| `contactInfo` | object | No | Contact information object. |
+| `contactInfo.phone` | string | No | Phone number. |
+| `contactInfo.email` | string | No | Email address. |
+| `connectionCity` | string | No | City of connection. |
+
+```json
+{
+  "realName": "Joseph Hassen",
+  "relationship": "family_member",
+  "contactInfo": {
+    "phone": "0947665151",
+    "email": "josephhassen41@gmail.com"
+  },
+  "connectionCity": "Addis"
+}
+```
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69ef6ce210e3bf411b43f07b",
+    "realName": "Joseph Hassen",
+    "relationship": "family_member",
+    "contactInfo": { "phone": "0947665151", "email": "josephhassen41@gmail.com" },
+    "connectionCity": "Addis"
+  }
+}
+```
+
+**Errors:** `400` Invalid fields or values · `401` Missing or invalid token · `404` Profile not found · `500` Server error.
+
+---
+
+## Auth
+
+Handles user registration, authentication, session management, and password recovery.
+
+---
+
+### Register
+
+`POST /api/auth/register`
+
+Creates a new user account with name, email, phone, and password.
+
+**Authentication:** Not required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `name` | string | Yes | User's full name. |
+| `email` | string | Yes | User's email address. |
+| `phone` | string | Yes | User's phone number. |
+| `password` | string | Yes | Account password. |
+
+```json
+{
+  "name": "Joseph Hassen",
+  "email": "yosefchaka85@gmail.com",
+  "phone": "0704665151",
+  "password": "reunite12345"
+}
+```
+
+**Example Response `201 Created`:**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "_id": "69f3bb567c90d82420f3b3ae",
+      "name": "Joseph Hassen",
+      "email": "yosefchaka85@gmail.com",
+      "role": "user"
+    },
+    "token": "eyJhbGci..."
+  }
+}
+```
+
+**Errors:** `400` Missing or invalid fields · `409` Email already registered · `500` Server error.
+
+---
+
+### Login
+
+`POST /api/auth/login`
+
+Authenticates an existing user and returns a JWT access token.
+
+**Authentication:** Not required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `email` | string | Yes | Registered email address. |
+| `password` | string | Yes | Account password. |
+
+```json
+{
+  "email": "josephhassen41@gmail.com",
+  "password": "reunite1234"
+}
+```
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "_id": "69f3bb567c90d82420f3b3ae",
+      "name": "Joseph Hassen",
+      "email": "josephhassen41@gmail.com",
+      "role": "user"
+    }
+  }
+}
+```
+
+**Errors:** `400` Missing fields · `401` Invalid email or password · `500` Server error.
+
+---
+
+### Forgot Password
+
+`POST /api/auth/forgot-password`
+
+Sends a password reset link to the provided email address.
+
+**Authentication:** Not required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `email` | string | Yes | Email address associated with the account. |
+
+```json
+{
+  "email": "yosefchaka85@gmail.com"
+}
+```
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Password reset link sent to your email."
+}
+```
+
+**Errors:** `400` Missing or invalid email · `404` No account found with this email · `500` Server error.
+
+---
+
+### Logout
+
+`POST /api/auth/logout`
+
+Invalidates the authenticated user's current session / token.
+
+**Authentication:** Bearer token required.
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Logged out successfully."
+}
+```
+
+**Errors:** `401` Missing or invalid token · `500` Server error.
+
+---
+
+## Cases
+
+Manages internal missing person cases — creation, retrieval, searching, and status updates. All endpoints in this module require authentication.
+
+---
+
+### Create Case
+
+`POST /api/cases`
+
+Creates a new missing person case with person details, last known location, and priority level.
+
+**Authentication:** Bearer token required.
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `person.name` | string | Yes | Full name of the missing person. |
+| `person.age` | integer | Yes | Age of the missing person. |
+| `person.gender` | string | Yes | Gender (e.g. `male`, `female`). |
+| `person.description` | string | Yes | Physical description or clothing details. |
+| `lastSeen.address` | string | Yes | Last known address. |
+| `lastSeen.timestamp` | string (ISO 8601) | Yes | Date and time last seen. |
+| `lastSeen.coordinates` | array [lat, lng] | Yes | Geographic coordinates of last sighting. |
+| `priority` | string | Yes | Priority level: `low`, `medium`, or `high`. |
 
 ```json
 {
@@ -242,308 +695,309 @@ Creates a new missing persons case in the Reunite system.
   "lastSeen": {
     "address": "123 Main St, City",
     "timestamp": "2024-01-01T12:00:00Z",
-    "coordinates": [40.7128, -74.006]
+    "coordinates": [40.7128, -74.0060]
   },
   "priority": "high"
 }
 ```
 
-| Field                  | Type   | Required | Description                                          |
-| ---------------------- | ------ | -------- | ---------------------------------------------------- |
-| `person.name`          | string | Yes      | Full name of the missing person                      |
-| `person.age`           | number | Yes      | Age of the missing person                            |
-| `person.gender`        | string | Yes      | Gender of the missing person                         |
-| `person.description`   | string | No       | Physical description or notable characteristics      |
-| `lastSeen.address`     | string | Yes      | Last known address or location                       |
-| `lastSeen.timestamp`   | string | Yes      | ISO 8601 datetime of last sighting                   |
-| `lastSeen.coordinates` | array  | No       | `[latitude, longitude]` coordinates of last sighting |
-| `priority`             | string | Yes      | Priority level: `low`, `medium`, or `high`           |
-
-#### Response
-
-Returns the newly created case object with its assigned ID and initial status. The case may enter a `pending` state awaiting admin review.
-
-> **Note:** Newly created cases may require admin approval before becoming publicly visible.
-
----
-
-### 2. Get Cases
-
-**`GET`** `/api/cases`
-
-Retrieves a list of missing persons cases from the Reunite system.
-
-**Authentication:** Bearer token optional (required for protected/unpublished cases)
-
-#### Request Headers
-
-| Header          | Value                                     |
-| --------------- | ----------------------------------------- |
-| `Authorization` | `Bearer <your_access_token>` _(optional)_ |
-
-#### Query Parameters
-
-| Parameter | Type   | Required | Description                |
-| --------- | ------ | -------- | -------------------------- |
-| `page`    | number | No       | Page number for pagination |
-| `limit`   | number | No       | Number of results per page |
-| `status`  | string | No       | Filter by case status      |
-
-#### Response
-
-Returns an array of case objects with name, status, priority, and submission date.
-
----
-
-### 3. Get All Cases
-
-**`GET`** `/api/cases/`
-
-Retrieves all missing persons cases available in the Reunite system.
-
-**Authentication:** Bearer token required
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Query Parameters
-
-| Parameter  | Type   | Required | Description                |
-| ---------- | ------ | -------- | -------------------------- |
-| `page`     | number | No       | Page number for pagination |
-| `limit`    | number | No       | Number of results per page |
-| `status`   | string | No       | Filter by case status      |
-| `priority` | string | No       | Filter by priority level   |
-
-#### Response
-
-Returns a complete list of case objects including name, status, priority, and timestamps.
-
----
-
-### 4. Get Stats
-
-**`GET`** `/api/cases/stats/`
-
-Returns aggregate statistics about missing persons cases in the Reunite system.
-
-**Authentication:** Bearer token required (admin or authorized users)
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Response
-
-Returns a summary object with counts and breakdowns by:
-
-- **Status:** open, resolved, pending
-- **Priority level**
-- **Time-based metrics**
-
-> **Note:** This endpoint is intended for admin dashboards and authorized reporting tools.
-
----
-
-### 5. Search Cases
-
-**`GET`** `/api/cases/search`
-
-Searches for missing persons cases by a keyword or name query.
-
-**Authentication:** Bearer token required
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Query Parameters
-
-| Parameter | Type   | Required | Description                                                                                              |
-| --------- | ------ | -------- | -------------------------------------------------------------------------------------------------------- |
-| `q`       | string | Yes      | Search term to match against case records (e.g., person name, location, description). Example: `?q=john` |
-
-#### Response
-
-Returns an array of case objects matching the search query.
-
----
-
-### 6. Get High Priority Cases
-
-**`GET`** `/api/cases/high-priority`
-
-Retrieves all missing persons cases flagged as high priority.
-
-**Authentication:** Bearer token required
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Response
-
-Returns a list of case objects where `priority` is set to `high`.
-
----
-
-### 7. Get Case by ID
-
-**`GET`** `/api/cases/:id`
-
-Retrieves the full details of a specific missing persons case by its unique ID.
-
-**Authentication:** Bearer token required
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Path Parameters
-
-| Parameter | Type   | Required | Description                                                                  |
-| --------- | ------ | -------- | ---------------------------------------------------------------------------- |
-| `id`      | string | Yes      | The unique MongoDB ObjectId of the case. Example: `69f361a39613d2e0a8c60d66` |
-
-#### Response
-
-Returns a single case object with all details: missing person info, case status, priority, reporter details, and timestamps.
-
----
-
-### 8. Get Pending Cases (Admin)
-
-**`GET`** `/api/cases/?status=pending`
-
-Retrieves all missing persons cases with a `pending` status, intended for admin review.
-
-**Authentication:** Bearer token required (admin only)
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-
-#### Query Parameters
-
-| Parameter | Type   | Required | Description                              |
-| --------- | ------ | -------- | ---------------------------------------- |
-| `status`  | string | Yes      | Set to `pending` to filter pending cases |
-
-#### Response
-
-Returns a list of case objects awaiting admin approval or action.
-
-> **Note:** This endpoint is restricted to admin users. Non-admin requests will be rejected.
-
----
-
-### 9. Update Case
-
-**`PUT`** `/api/cases/:id`
-
-Updates the details of an existing missing persons case.
-
-**Authentication:** Bearer token required (case owner or admin)
-
-#### Request Headers
-
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-| `Content-Type`  | `application/json`           |
-
-#### Path Parameters
-
-| Parameter | Type   | Required | Description                                                                            |
-| --------- | ------ | -------- | -------------------------------------------------------------------------------------- |
-| `id`      | string | Yes      | The unique MongoDB ObjectId of the case to update. Example: `69f361a39613d2e0a8c60d66` |
-
-#### Request Body
-
+**Example Response `201 Created`:**
 ```json
 {
-  "status": "active"
+  "success": true,
+  "data": {
+    "_id": "69f3cc3f70bc7da0c4b4d10b",
+    "person": { "name": "John Doe", "age": 25, "gender": "male" },
+    "lastSeen": { "address": "123 Main St, City" },
+    "priority": "high",
+    "status": "open",
+    "createdAt": "2024-01-01T12:00:00Z"
+  }
 }
 ```
 
-| Field    | Type   | Required | Description                                            |
-| -------- | ------ | -------- | ------------------------------------------------------ |
-| `status` | string | No       | Updated status of the case (e.g., `active`, `pending`) |
-
-> Any updatable case fields can be included in the request body.
-
-#### Response
-
-Returns the updated case object.
+**Errors:** `400` Missing or invalid fields · `401` Missing or invalid token · `500` Server error.
 
 ---
 
-### 10. Resolve Case (Admin Only)
+### Get All Cases
 
-**`PATCH`** `/api/cases/:id/resolve`
+`GET /api/cases`
 
-Marks a missing persons case as resolved. Restricted to admin users only.
+Retrieves all cases accessible to the authenticated user.
 
-**Authentication:** Bearer token required (admin only)
+**Authentication:** Bearer token required.
 
-#### Request Headers
+**Request Body:** None
 
-| Header          | Value                        |
-| --------------- | ---------------------------- |
-| `Authorization` | `Bearer <your_access_token>` |
-| `Content-Type`  | `application/json`           |
-
-#### Path Parameters
-
-| Parameter | Type   | Required | Description                                                                             |
-| --------- | ------ | -------- | --------------------------------------------------------------------------------------- |
-| `id`      | string | Yes      | The unique MongoDB ObjectId of the case to resolve. Example: `69f361a39613d2e0a8c60d66` |
-
-#### Request Body
-
+**Example Response `200 OK`:**
 ```json
 {
-  "notes": "family found and reunited"
+  "success": true,
+  "data": [
+    {
+      "_id": "69f3cc3f70bc7da0c4b4d10b",
+      "person": { "name": "John Doe" },
+      "status": "open",
+      "priority": "high",
+      "createdAt": "2024-01-01T12:00:00Z"
+    }
+  ]
 }
 ```
 
-| Field   | Type   | Required | Description                                         |
-| ------- | ------ | -------- | --------------------------------------------------- |
-| `notes` | string | No       | Optional resolution notes or summary of the outcome |
-
-#### Response
-
-Returns the updated case object with `status` set to `resolved`.
-
-> **Note:** Only admin users can resolve cases. Attempting to resolve a case without admin privileges will result in a `403 Forbidden` error.
+**Errors:** `401` Missing or invalid token · `500` Server error.
 
 ---
 
-## Error Handling
+### Get Case By Id
 
-The Reunite API uses standard HTTP status codes to indicate the outcome of requests.
+`GET /api/cases/:id`
 
-| Status Code | Meaning                                                            |
-| ----------- | ------------------------------------------------------------------ |
-| `200`       | OK — Request succeeded                                             |
-| `201`       | Created — Resource successfully created                            |
-| `400`       | Bad Request — Invalid or missing request parameters                |
-| `401`       | Unauthorized — Missing or invalid Bearer token                     |
-| `403`       | Forbidden — Authenticated but insufficient permissions             |
-| `404`       | Not Found — The requested resource does not exist                  |
-| `500`       | Internal Server Error — An unexpected error occurred on the server |
+Retrieves the full details of a single case by its ID.
+
+**Authentication:** Bearer token required.
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the case. Example: `69f3cc3f70bc7da0c4b4d10b`. |
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69f3cc3f70bc7da0c4b4d10b",
+    "person": {
+      "name": "John Doe",
+      "age": 25,
+      "gender": "male",
+      "description": "Wearing blue shirt and jeans"
+    },
+    "lastSeen": {
+      "address": "123 Main St, City",
+      "timestamp": "2024-01-01T12:00:00Z",
+      "coordinates": [40.7128, -74.0060]
+    },
+    "priority": "high",
+    "status": "open"
+  }
+}
+```
+
+**Errors:** `400` Invalid `id` · `401` Missing or invalid token · `404` Case not found · `500` Server error.
 
 ---
+
+### Get Stats
+
+`GET /api/cases/stats`
+
+Returns aggregate statistics for all cases (totals by status, priority, etc.).
+
+**Authentication:** Bearer token required.
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "total": 134,
+    "open": 98,
+    "resolved": 30,
+    "closed": 6,
+    "highPriority": 22,
+    "mediumPriority": 55,
+    "lowPriority": 57
+  }
+}
+```
+
+**Errors:** `401` Missing or invalid token · `500` Server error.
+
+---
+
+### Search
+
+`GET /api/cases/search`
+
+Searches cases by a keyword query matched against person name or description.
+
+**Authentication:** Bearer token required.
+
+**Query Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | string | Yes | Search keyword. Example: `John`. |
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "69f3cc3f70bc7da0c4b4d10b",
+      "person": { "name": "John Doe" },
+      "status": "open",
+      "priority": "high"
+    }
+  ]
+}
+```
+
+**Errors:** `400` Missing `q` parameter · `401` Missing or invalid token · `500` Server error.
+
+---
+
+### Get High Priority
+
+`GET /api/cases/high-priority`
+
+Returns only cases flagged as high priority.
+
+**Authentication:** Bearer token required.
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "69f3cc3f70bc7da0c4b4d10b",
+      "person": { "name": "John Doe" },
+      "priority": "high",
+      "status": "open"
+    }
+  ]
+}
+```
+
+**Errors:** `401` Missing or invalid token · `500` Server error.
+
+---
+
+### Get Pending (Admin)
+
+`GET /api/cases`
+
+Retrieves cases pending review — intended for admin use to surface unverified or unactioned cases.
+
+**Authentication:** Bearer token required (admin role).
+
+**Request Body:** None
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "69f3cc3f70bc7da0c4b4d10b",
+      "person": { "name": "John Doe" },
+      "status": "pending",
+      "priority": "high"
+    }
+  ]
+}
+```
+
+**Errors:** `401` Missing or invalid token · `403` Insufficient permissions · `500` Server error.
+
+---
+
+### Update Case
+
+`PUT /api/cases/:id`
+
+Updates fields on an existing case (admin only).
+
+**Authentication:** Bearer token required (admin role).
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the case to update. Example: `69f3cc3f70bc7da0c4b4d10b`. |
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `status` | string | No | New status value (e.g. `resolved`, `open`, `closed`). |
+
+```json
+{
+  "status": "resolved"
+}
+```
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69f3cc3f70bc7da0c4b4d10b",
+    "status": "resolved",
+    "updatedAt": "2024-01-02T10:00:00Z"
+  }
+}
+```
+
+**Errors:** `400` Invalid fields · `401` Missing or invalid token · `403` Insufficient permissions · `404` Case not found · `500` Server error.
+
+---
+
+### Resolve Case
+
+`PATCH /api/cases/:id/resolve`
+
+Marks a specific case as resolved (admin only).
+
+**Authentication:** Bearer token required (admin role).
+
+**Path Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | string (MongoDB ObjectId) | Yes | ID of the case to resolve. Example: `69f3bf1b7c90d82420f3b73c`. |
+
+**Request Body (`application/json`):**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `status` | string | Yes | Must be `"resolved"`. |
+
+```json
+{
+  "status": "resolved"
+}
+```
+
+**Example Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "69f3bf1b7c90d82420f3b73c",
+    "status": "resolved",
+    "resolvedAt": "2024-01-02T10:00:00Z"
+  }
+}
+```
+
+**Errors:** `400` Invalid body · `401` Missing or invalid token · `403` Insufficient permissions · `404` Case not found · `500` Server error.
+
+---
+
+*Documentation generated from the ReUnite Postman Collection — `v2.1.0` · Postman ID `da7e6a34-7013-4ffe-beb4-fc2f497a7b36`*

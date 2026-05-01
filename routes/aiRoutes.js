@@ -221,8 +221,8 @@ router.post("/assistant", aiRateLimiter, async (req, res) => {
 
 router.post("/extract", aiRateLimiter, async (req, res) => {
   try {
-    const { text, imageData, language = "auto" } = req.body;
-    const data = await intelligentExtraction(text, imageData, language);
+    const { text, imageData, imageBase64, language = "auto" } = req.body;
+    const data = await intelligentExtraction(text, imageData || imageBase64, language);
     res.json({ success: true, data });
   } catch (error) {
     console.error("AI extract route error:", error);

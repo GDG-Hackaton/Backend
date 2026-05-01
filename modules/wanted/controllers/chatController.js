@@ -22,11 +22,12 @@ class ChatController {
       const userId = this.getUserIdOrReject(req, res);
       if (!userId) return;
 
-      await chatService.deleteMessage(messageId, userId);
+      const result = await chatService.deleteMessage(messageId, userId);
 
       res.json({
         success: true,
         message: "Message deleted successfully",
+        data: result,
       });
     } catch (error) {
       this.handleError(error, res, req.user?.preferredLanguage);
@@ -168,11 +169,12 @@ class ChatController {
       if (!userId) return;
       const preferredLanguage = req.user.preferredLanguage || "en";
 
-      await chatService.leaveChatRoom(roomId, userId);
+      const result = await chatService.leaveChatRoom(roomId, userId);
 
       res.json({
         success: true,
         message: "Left chat successfully",
+        data: result,
       });
     } catch (error) {
       this.handleError(error, res, req.user?.preferredLanguage);

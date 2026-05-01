@@ -268,7 +268,8 @@ export const createCase = async (req, res) => {
     let weatherAlert = null;
 
     // Check if reporter wants SMS notifications
-    const smsPhone = req.body.smsPhone || req.body.reporterPhone;
+    const requestedSmsPhone = req.body.smsPhone;
+    const smsPhone = requestedSmsPhone || req.body.reporterPhone;
     if (smsPhone) {
       const validation = SMSGatewayService.validatePhoneNumber(smsPhone);
       if (validation.valid) {
@@ -277,6 +278,11 @@ export const createCase = async (req, res) => {
           smsPhone: validation.number,
           smsProvider: "ethiotelecom",
         };
+      } else if (requestedSmsPhone) {
+        return res.status(400).json({
+          success: false,
+          error: validation.error,
+        });
       }
     }
     // Enrich face image data with AI analysis and embeddings when available
@@ -702,6 +708,8 @@ export const updateCaseNotifications = async (req, res) => {
       const validation = SMSGatewayService.validatePhoneNumber(smsPhone.trim());
       if (validation.valid) {
         caseData.notifications.smsPhone = validation.number;
+      } else {
+        return res.status(400).json({ success: false, error: validation.error });
       }
     }
 
@@ -1011,8 +1019,9 @@ export const sendSMSUpdate = async (req, res) => {
     );
 
     if (result.success) {
+      caseData.notifications = caseData.notifications || {};
       caseData.notifications.lastSMSAt = new Date();
-      caseData.notifications.smsCount += 1;
+      caseData.notifications.smsCount = (caseData.notifications.smsCount || 0) + 1;
       await caseData.save();
     }
 

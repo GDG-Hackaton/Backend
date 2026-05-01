@@ -75,10 +75,10 @@ class EmailService {
           this.available = true;
           logger.info('Development email transport ready', { account: testAccount.user });
         } catch (error) {
-          this.available = false;
-          this.transporter = null;
+          this.transporter = nodemailer.createTransport({ jsonTransport: true });
+          this.available = true;
           logger.warn(
-            'Unable to initialize development email transport. Email sending is disabled.',
+            'Unable to initialize Ethereal email transport. Using local JSON email transport.',
             { error: error.message },
           );
         }
@@ -180,10 +180,11 @@ class EmailService {
       });
 
       if (!env.isProduction) {
+        const previewUrl = nodemailer.getTestMessageUrl(info);
         logger.info('Email sent', {
           to,
           subject,
-          previewUrl: nodemailer.getTestMessageUrl(info),
+          previewUrl: previewUrl || null,
         });
       }
 
