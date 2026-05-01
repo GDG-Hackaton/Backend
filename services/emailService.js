@@ -14,7 +14,7 @@ class EmailService {
     this.resend = null;
     this.templates = {};
     this.available = false;
-    
+    this.sendEmail = this.send.bind(this);
     if (process.env.RESEND_API_KEY) {
       this.resend = new Resend(process.env.RESEND_API_KEY);
       this.available = true;
@@ -153,5 +153,4 @@ class EmailService {
     });
   }
 }
-
 export default new EmailService();
