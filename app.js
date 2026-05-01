@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import helmet from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
@@ -28,6 +27,7 @@ import emailService from "./services/emailService.js";
 import logger from "./utils/logger.js";
 import channelService from "./services/telegramChannelService.js";
 import socialScraperService from "./services/socialScraper.js";
+import testroutes from "./routes/test.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -90,58 +90,141 @@ class Application {
   }
 
   setupMiddleware() {
-    const allowedOrigins = Array.isArray(env.CLIENT_URLS) ? env.CLIENT_URLS : [];
-    this.app.use(
-      helmet({
-        contentSecurityPolicy: {
-          directives: {
-            defaultSrc: ["'self'"],
-            styleSrc: [
-              "'self'",
-              "'unsafe-inline'",
-              "https://fonts.googleapis.com",
-            ],
-            fontSrc: [
-              "'self'",
-              "https://fonts.gstatic.com",
-              "https://fonts.googleapis.com",
-            ],
-            scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
-            imgSrc: ["'self'", "data:", "https:", "blob:"],
-          },
-        },
-        // Google Identity Services uses postMessage/popup flows.
-        // strict same-origin COOP can block those cross-origin window messages.
-        crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
-        crossOriginEmbedderPolicy: false,
-        crossOriginResourcePolicy: { policy: "cross-origin" },
-      }),
-    );
+    // Basic security headers
+    this.app.use((req, res, next) => {
+      // Prevent clickjacking
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      
+      // Basic XSS protection
+      res.setHeader('X-XSS-Protection', '1; mode=block');
+      
+      // Prevent MIME type sniffing
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      
+      // Referrer policy
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+      
+      next();
+    });
+
+    // COOP/COEP headers to allow Google OAuth popups
+    this.app.use((req, res, next) => {
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+      res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+      next();
+    });
+
+    // CORS Configuration
+    const productionOrigins = [
+      'https://reunite-together.vercel.app',
+      'https://reunite-together-5fe5chjif-lelisa21s-projects.vercel.app',
+      'https://reunite-api-v1.onrender.com',
+    ];
+
+    const developmentOrigins = [
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:3000',
+    ];
+
+    // Get origins from environment
+    const envOrigins = env.CLIENT_URLS 
+      ? (Array.isArray(env.CLIENT_URLS) 
+          ? env.CLIENT_URLS 
+          : env.CLIENT_URLS.split(',').map(url => url.trim()).filter(Boolean))
+      : [];
+
+    // Combine all origins
+    const allowedOrigins = [
+      ...envOrigins,
+      ...(env.isProduction ? productionOrigins : developmentOrigins),
+    ];
+
+    // Remove duplicates
+    const uniqueOrigins = [...new Set(allowedOrigins)];
+
+    // Always allow all vercel.app subdomains in production
+    if (env.isProduction) {
+      uniqueOrigins.push(/^https:\/\/.*\.vercel\.app$/);
+    }
+
+    logger.info('CORS Configuration:', {
+      environment: env.NODE_ENV,
+      origins: uniqueOrigins.filter(o => typeof o === 'string'),
+      hasRegexPatterns: uniqueOrigins.some(o => o instanceof RegExp),
+    });
 
     this.app.use(
       cors({
         origin: (origin, callback) => {
+          // Allow requests with no origin (mobile apps, curl, Postman, server-to-server)
           if (!origin) {
             callback(null, true);
             return;
           }
-          if (allowedOrigins.includes(origin)) {
+
+          // Check if origin is allowed
+          const isAllowed = uniqueOrigins.some(allowed => {
+            // String comparison
+            if (typeof allowed === 'string') {
+              if (allowed === '*') return true;
+              if (allowed.includes('*')) {
+                // Convert wildcard pattern to regex
+                const regexPattern = allowed
+                  .replace(/\./g, '\\.')
+                  .replace(/\*/g, '[^.]+');
+                const regex = new RegExp(`^${regexPattern}$`);
+                return regex.test(origin);
+              }
+              return allowed === origin;
+            }
+            // Regex pattern (for Vercel preview URLs)
+            if (allowed instanceof RegExp) {
+              return allowed.test(origin);
+            }
+            return false;
+          });
+
+          if (isAllowed) {
             callback(null, true);
-            return;
+          } else {
+            logger.warn('CORS blocked origin:', { 
+              origin, 
+              env: env.NODE_ENV,
+              allowedCount: uniqueOrigins.length 
+            });
+            callback(new Error('CORS origin not allowed'));
           }
-          callback(new Error("CORS origin not allowed"));
         },
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization", "Accept-Language", "x-device-id"],
+        allowedHeaders: [
+          "Content-Type", 
+          "Authorization", 
+          "Accept-Language", 
+          "x-device-id",
+          "X-Requested-With",
+          "X-Request-ID",
+        ],
+        exposedHeaders: [
+          'Content-Range', 
+          'X-Content-Range', 
+          'X-Request-ID',
+        ],
+        maxAge: 86400, // 24 hours
       }),
     );
+
+    // Handle preflight requests
+    this.app.options('*', cors());
 
     this.app.use(compression());
     this.app.use(express.json({ limit: "10mb" }));
     this.app.use(express.urlencoded({ extended: true, limit: "10mb" }));
     this.app.use(cookieParser(env.COOKIE_SECRET));
 
+    // Language preference middleware
     this.app.use((req, res, next) => {
       req.preferredLanguage =
         req.preferredLanguage ||
@@ -150,6 +233,15 @@ class Application {
       next();
     });
 
+    // Request ID middleware
+    this.app.use((req, res, next) => {
+      req.requestId = req.headers['x-request-id'] || 
+        `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      res.setHeader('X-Request-ID', req.requestId);
+      next();
+    });
+
+    // Request logging
     this.app.use(
       morgan(env.isProduction ? "combined" : "dev", {
         stream: {
@@ -158,6 +250,7 @@ class Application {
       }),
     );
 
+    // Health check endpoint
     this.app.get("/health", (req, res) => {
       const mongoHealthy = mongoose.connection.readyState === 1;
       const redisHealthy = redis?.status === "ready";
@@ -170,6 +263,7 @@ class Application {
         TELEGRAM: env.TELEGRAM_BOT_TOKEN
           ? "✅ Configured"
           : "⚠️ Not configured",
+        GOOGLE_AUTH: env.GOOGLE_CLIENT_ID ? "✅ Configured" : "⚠️ Not configured",
       };
       res.status(statusCode).json({
         status: statusCode === 200 ? "healthy" : "degraded",
@@ -184,11 +278,11 @@ class Application {
         },
       });
     });
-
   }
 
   setupRoutes() {
     this.app.use("/api/cases", caseRoutes);
+    this.app.use("/api/test" ,testroutes)
     this.app.use("/api/ai", aiRoutes);
     this.app.use("/api/predictions", predictionsRoutes);
     this.app.use("/api/matching", matchingRoutes);
@@ -253,6 +347,7 @@ class Application {
   }
 
   setupErrorHandling() {
+    // 404 handler
     this.app.use((req, res) => {
       res.status(404).json({
         success: false,
@@ -260,12 +355,14 @@ class Application {
       });
     });
 
+    // Global error handler
     this.app.use((err, req, res, next) => {
       logger.error("Unhandled request error", {
         error: err.message,
         stack: err.stack,
         path: req.originalUrl,
         method: req.method,
+        requestId: req.requestId,
       });
 
       if (err.name === "ValidationError") {
