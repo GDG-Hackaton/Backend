@@ -28,7 +28,6 @@ import emailService from "./services/emailService.js";
 import logger from "./utils/logger.js";
 import channelService from "./services/telegramChannelService.js";
 import socialScraperService from "./services/socialScraper.js";
-import testroutes from "./routes/test.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -283,7 +282,6 @@ class Application {
 
   setupRoutes() {
     this.app.use("/api/cases", caseRoutes);
-    this.app.use("/api/test" ,testroutes)
     this.app.use("/api/ai", aiRoutes);
     this.app.use("/api/predictions", predictionsRoutes);
     this.app.use("/api/matching", matchingRoutes);

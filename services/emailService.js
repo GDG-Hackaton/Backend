@@ -1,4 +1,3 @@
-// server/services/emailService.js
 import { Resend } from 'resend';
 import fs from 'fs/promises';
 import path from 'path';
