@@ -16,7 +16,6 @@
   "dependencies": {
     "@google/genai": "^1.0.0",
     "@openrouter/sdk": "^0.3.0",
-    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@turf/turf": "^7.3.4",
     "axios": "^1.15.0",
     "bcrypt": "^6.0.0",
@@ -39,7 +38,6 @@
     "natural": "^6.10.5",
     "node-cron": "^4.2.1",
     "nodemailer": "^8.0.5",
-    "picomatch": "^4.0.4",
     "puppeteer-core": "^24.42.0",
     "resend": "^6.12.2",
     "sharp": "^0.34.5",

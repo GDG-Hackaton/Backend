@@ -1,4 +1,4 @@
-import WeatherRiskService from "../services/weatherRisk";
+import WeatherRiskService from "../services/weatherRisk.js";
 export async function calculatePriority(caseData) {
   let score = 50;
   const factors = [];
@@ -38,20 +38,19 @@ export async function calculatePriority(caseData) {
     const [lng, lat] = caseData.lastSeen.location.coordinates;
     
     const weatherRisk = await WeatherRiskService.assessRisk(lat, lng);
-    
+
+    caseData.weatherRisk = {
+      score: weatherRisk.riskScore,
+      level: weatherRisk.riskLevel,
+      factors: weatherRisk.riskFactors,
+      details: weatherRisk.details,
+      weather: weatherRisk.weather,
+      boost: weatherRisk.priorityBoost
+    };
+
     if (weatherRisk.priorityBoost > 0) {
       score += weatherRisk.priorityBoost;
       factors.push(...weatherRisk.riskFactors);
-      
-      // Store weather data in case for later use
-      caseData.weatherRisk = {
-        score: weatherRisk.riskScore,
-        level: weatherRisk.riskLevel,
-        factors: weatherRisk.riskFactors,
-        details: weatherRisk.details,
-        weather: weatherRisk.weather,
-        boost: weatherRisk.priorityBoost
-      };
     }
   }
   

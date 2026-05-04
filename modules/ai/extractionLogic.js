@@ -147,6 +147,10 @@ function basicExtraction(text) {
   return data;
 }
 
+function includesAny(text, keywords = []) {
+  return keywords.some((keyword) => text.includes(keyword));
+}
+
 function validateAndNormalize(data, originalText) {
   // Ensure all expected fields exist
   const normalized = {
@@ -176,6 +180,8 @@ function extractName(text) {
     /name(?: is|:)?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i,
     /called\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)/i,
     /([A-Z][a-z]+)\s+(?:is|was)\s+missing/i,
+    /(?:ስሙ|ስም)\s*[:፡]?\s*([\p{L}]+(?:\s+[\p{L}]+){0,3})/u,
+    /(?:maqaan|maqaa)\s*[:\-]?\s*([\p{L}]+(?:\s+[\p{L}]+){0,3})/iu,
   ];
 
   for (const pattern of namePatterns) {
@@ -191,6 +197,8 @@ function extractAge(text) {
     /(\d+)[\s-]*(?:year|yr|years)(?:\s*old)?/i,
     /age(?:d)?\s*(\d+)/i,
     /(\d+)[\s-]*y(?:ea)?r/i,
+    /(\d+)\s*ዓመት/u,
+    /umrii?\s*(\d+)/iu,
   ];
 
   for (const pattern of agePatterns) {
@@ -209,6 +217,8 @@ function extractGender(text) {
 
   if (/\b(?:boy|male|man|son|brother)\b/.test(lower)) return "male";
   if (/\b(?:girl|female|woman|daughter|sister)\b/.test(lower)) return "female";
+  if (includesAny(lower, ["ወንድ", "ወንድ ልጅ", "obboleessa", "dhiira"])) return "male";
+  if (includesAny(lower, ["ሴት", "ሴት ልጅ", "obboleettii", "dubartii"])) return "female";
 
   return "unknown";
 }
@@ -228,6 +238,13 @@ function extractClothing(text) {
     "hat",
     "cap",
     "scarf",
+    "shirtii",
+    "surree",
+    "ሸሚዝ",
+    "ሱሪ",
+    "ጃኬት",
+    "ቀሚስ",
+    "ጫማ",
   ];
 
   const lower = text.toLowerCase();
@@ -251,6 +268,8 @@ function extractLocation(text) {
     /(?:last seen|seen|found)\s+(?:at|near|in|by)\s+([^,.]+)/i,
     /location(?:\s*:|\s+is)?\s+([^,.]+)/i,
     /(?:at|near|in)\s+([^,.]+(?:street|road|ave|avenue|market|church|school|station))/i,
+    /(?:መጨረሻ የታየው|የታየው|በመጨረሻ የታየው)\s*(?:በ|አቅራቢያ)?\s*([^,.፣]+)/u,
+    /(?:bakka|iddoo)\s*(?:itti)?\s*(?:argame|dhumaa)?\s*[:\-]?\s*([^,.]+)/iu,
   ];
 
   for (const pattern of locationPatterns) {
@@ -278,6 +297,15 @@ function extractUrgency(text) {
     urgent: "urgent",
     emergency: "urgent",
     critical: "urgent",
+    ህፃን: "child",
+    ልጅ: "child",
+    አረጋዊ: "elderly",
+    ድንገተኛ: "urgent",
+    ታሟል: "medical",
+    daaima: "child",
+    maanguddoo: "elderly",
+    dhibee: "medical",
+    ariifachiisaa: "urgent",
   };
 
   for (const [keyword, category] of Object.entries(urgencyKeywords)) {

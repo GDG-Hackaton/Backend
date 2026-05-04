@@ -17,7 +17,7 @@ yarn.lock
 # Build outputs
 dist/
 build/
-
+tests/
 # Logs
 logs/
 *.log

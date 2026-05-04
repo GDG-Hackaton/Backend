@@ -97,11 +97,35 @@ class DataRetentionService {
    * Archive and anonymize cases based on lifecycle policy
    */
   async cleanupOldCases() {
+    const privacyShieldCutoff = new Date(Date.now() - 48 * 60 * 60 * 1000);
     const archivedCutoff = new Date();
     archivedCutoff.setDate(archivedCutoff.getDate() - this.retentionPeriod.cases);
 
     const legacyCutoff = new Date();
     legacyCutoff.setFullYear(legacyCutoff.getFullYear() - 1);
+
+    const privacyShieldResult = await Case.updateMany(
+      {
+        "resolution.outcome": "found_safe",
+        "resolution.resolvedAt": { $lt: privacyShieldCutoff },
+        "privacyShield.isRedacted": { $ne: true },
+      },
+      {
+        $set: {
+          "person.name": "Identity protected",
+          "person.description": "Case resolved. Personal details have been redacted for privacy.",
+          "person.imageUrl": null,
+          "person.imageData": null,
+          "person.embedding": [],
+          "person.distinguishingFeatures": [],
+          "notifications.smsPhone": null,
+          "notifications.emailTo": null,
+          "privacyShield.isRedacted": true,
+          "privacyShield.appliedAt": new Date(),
+          "privacyShield.reason": "Automatic privacy shield after 48 hours",
+        },
+      },
+    );
 
     const archiveResult = await Case.updateMany(
       {
@@ -135,6 +159,7 @@ class DataRetentionService {
 
     if (archiveResult.modifiedCount > 0 || legacyResult.modifiedCount > 0) {
       logger.info("Case lifecycle retention applied", {
+        privacyShielded: privacyShieldResult.modifiedCount,
         archived: archiveResult.modifiedCount,
         legacy: legacyResult.modifiedCount,
       });
@@ -143,7 +168,7 @@ class DataRetentionService {
     return {
       archived: archiveResult.modifiedCount,
       legacy: legacyResult.modifiedCount,
-      anonymized: anonymizedCount,
+      anonymized: anonymizedCount + privacyShieldResult.modifiedCount,
     };
   }
 

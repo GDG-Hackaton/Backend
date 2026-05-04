@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { calculatePriority as calculateSharedPriority } from "../../utils/priorityEngine.js";
 
 const sightingSchema = new mongoose.Schema({
   location: {
@@ -172,8 +173,27 @@ const caseSchema = new mongoose.Schema({
       ],
     },
     verificationMethod: String,
+    verificationStatus: {
+      type: String,
+      enum: ["pending", "confirmed", "rejected"],
+      default: "pending",
+    },
+    verifications: [
+      {
+        byUser: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        role: String,
+        decision: { type: String, enum: ["confirmed", "rejected"] },
+        notes: String,
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
     locationFound: String,
     notes: String,
+  },
+  privacyShield: {
+    appliedAt: Date,
+    isRedacted: { type: Boolean, default: false },
+    reason: String,
   },
 
   mergedFrom: [{ type: String }],
@@ -183,62 +203,30 @@ const caseSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-caseSchema.pre("save", function () {
+caseSchema.pre("save", async function () {
   this.updatedAt = new Date();
 
   if (!this.caseId) {
     this.caseId = `CASE-${new Date().getDay()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
   }
 
-  if (!this.priority.score) {
-    this.priority = calculatePriority(this);
+  const shouldRecalculatePriority =
+    this.isNew ||
+    this.isModified("person") ||
+    this.isModified("lastSeen") ||
+    this.isModified("aiData") ||
+    !this.priority?.score;
+
+  if (shouldRecalculatePriority) {
+    const priorityResult = await calculateSharedPriority(this);
+    this.priority = {
+      level: priorityResult.level,
+      score: priorityResult.score,
+      factors: priorityResult.factors,
+    };
+    this.weatherRisk = priorityResult.weatherRisk || this.weatherRisk || null;
   }
 });
-
-// Helper function to calculate priority
-function calculatePriority(caseData) {
-  let score = 50;
-  const factors = [];
-
-  // Age factors
-  if (caseData.person.age) {
-    if (caseData.person.age < 12) {
-      score += 30;
-      factors.push("child");
-    } else if (caseData.person.age > 65) {
-      score += 25;
-      factors.push("elderly");
-    }
-  }
-
-  // Time sensitivity
-  if (caseData.lastSeen?.timestamp) {
-    const hoursMissing =
-      (Date.now() - new Date(caseData.lastSeen.timestamp)) / (1000 * 60 * 60);
-    if (hoursMissing < 3) {
-      score += 20;
-      factors.push("recent");
-    } else if (hoursMissing > 24) {
-      score += 15;
-      factors.push("extended");
-    }
-  }
-
-  // AI urgency indicators
-  if (caseData.aiData?.priorityFactors) {
-    if (caseData.aiData.priorityFactors.includes("medical")) {
-      score += 40;
-      factors.push("medical");
-    }
-  }
-
-  const finalScore = Math.min(score, 100);
-  let level = "MEDIUM";
-  if (finalScore >= 80) level = "HIGH";
-  else if (finalScore < 50) level = "LOW";
-
-  return { level, score: finalScore, factors };
-}
 
 // Instance methods
 caseSchema.methods.addSighting = async function (sightingData) {

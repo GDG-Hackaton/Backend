@@ -1,16 +1,26 @@
 import { Router } from 'express';
 import SearchStrategyEngine from '../services/searchStrategyEngine.js';
 import Case from '../modules/cases/Case.js';
+import { authenticate, optionalWantedAuth } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/rbacMiddleware.js';
 
 const router = Router();
 
 // Generate search strategy for a case
-router.post('/generate/:caseId', async (req, res) => {
+router.post('/generate/:caseId', authenticate, requireAdmin, async (req, res) => {
   try {
     const { caseId } = req.params;
     const options = req.body;
+    const caseData = await Case.findOne({ caseId });
+
+    if (!caseData) {
+      return res.status(404).json({
+        success: false,
+        error: 'Case not found'
+      });
+    }
     
-    const strategy = await SearchStrategyEngine.generateStrategy(caseId, options);
+    const strategy = await SearchStrategyEngine.generateStrategy(caseData, options);
     
     // Save strategy to case
     await Case.findOneAndUpdate(
@@ -32,7 +42,7 @@ router.post('/generate/:caseId', async (req, res) => {
 });
 
 // Get strategy for a case
-router.get('/:caseId', async (req, res) => {
+router.get('/:caseId', optionalWantedAuth, async (req, res) => {
   try {
     const { caseId } = req.params;
     
@@ -53,7 +63,7 @@ router.get('/:caseId', async (req, res) => {
 });
 
 // Update zone search status
-router.patch('/:caseId/zones/:zoneId', async (req, res) => {
+router.patch('/:caseId/zones/:zoneId', authenticate, async (req, res) => {
   try {
     const { caseId, zoneId } = req.params;
     const { status, searchedBy, notes } = req.body;

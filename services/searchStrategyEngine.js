@@ -22,8 +22,12 @@ class SearchStrategyEngine {
   /**
    * Generate complete search strategy for a case
    */
-  async generateStrategy(caseId, options = {}) {
-    const caseData = await Case.findOne({ caseId });
+  async generateStrategy(caseOrId, options = {}) {
+    const caseData =
+      typeof caseOrId === 'string'
+        ? await Case.findOne({ caseId: caseOrId })
+        : caseOrId;
+
     if (!caseData) throw new Error('Case not found');
     
     const areaType = await this.detectAreaType(caseData.lastSeen?.location?.coordinates);
@@ -284,6 +288,7 @@ class SearchStrategyEngine {
       zones.push({
         id: `zone-${i + 1}`,
         type: 'circle',
+        label: `Search ring ${i + 1}`,
         center,
         radius,
         priority,
@@ -292,7 +297,11 @@ class SearchStrategyEngine {
         geometry: circle.geometry,
         pois,
         recommendedSearchers: priority === 1 ? 5 : priority === 2 ? 3 : 2,
-        searchMethod: i === 0 ? 'intensive' : i === 1 ? 'thorough' : 'sweep'
+        searchMethod: i === 0 ? 'intensive' : i === 1 ? 'thorough' : 'sweep',
+        searchStatus: 'pending',
+        searchedBy: '',
+        searchedAt: null,
+        notes: ''
       });
     }
     
@@ -325,13 +334,20 @@ class SearchStrategyEngine {
       zones.push({
         id: `directional-${hours}h`,
         type: 'directional',
+        label: `Projected movement ${hours}h`,
         center: projected,
         radius: distance * 0.3,
         priority: hours <= 1 ? 1 : 2,
         color: '#8B5CF6',
         geometry: turf.circle(projected, distance * 0.3, { units: 'kilometers' }).geometry,
         probability: Math.max(0.3, 1 - hours * 0.15),
-        timeWindow: `${hours} hour${hours > 1 ? 's' : ''}`
+        timeWindow: `${hours} hour${hours > 1 ? 's' : ''}`,
+        recommendedSearchers: hours <= 1 ? 4 : 2,
+        searchMethod: 'directional_sweep',
+        searchStatus: 'pending',
+        searchedBy: '',
+        searchedAt: null,
+        notes: ''
       });
     }
     

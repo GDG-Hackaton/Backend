@@ -11,10 +11,11 @@ import { metricsService } from "../../services/metricsService.js";
 import { logger } from "../../utils/logger.js";
 import { broadcastService } from "../../services/broadcastService.js";
 import emailService from "../../services/emailService.js";
+import { WantedPost } from "../wanted/models/WantedPost.js";
 
 async function resolveRequestUser(req) {
-  if (req.user?.id) {
-    return User.findById(req.user.id);
+  if (req.user?.id || req.user?.userId) {
+    return User.findById(req.user.id || req.user.userId);
   }
 
   if (req.auth?.id) {
@@ -31,6 +32,24 @@ async function resolveRequestUser(req) {
   }
 
   return null;
+}
+
+function getRequesterId(req) {
+  return req.user?.id || req.user?.userId || req.auth?.id || null;
+}
+
+function normalizeRole(role) {
+  return String(role || "").trim().toUpperCase();
+}
+
+function isAdminLikeRole(role) {
+  return ["ADMIN", "COORDINATOR"].includes(normalizeRole(role));
+}
+
+function isVerifiedVolunteerRole(role) {
+  return ["ADMIN", "COORDINATOR", "VERIFIED_VOLUNTEER"].includes(
+    normalizeRole(role),
+  );
 }
 
 async function requireFieldResponder(req, res) {
@@ -91,6 +110,296 @@ async function notifyReporter(caseData, { subject, html, smsText }) {
   }
 
   return results;
+}
+
+function isPrivacyShieldDue(caseData) {
+  if (!caseData?.resolution?.resolvedAt) return false;
+  if (caseData?.resolution?.outcome !== "found_safe") return false;
+  const cutoffMs = 48 * 60 * 60 * 1000;
+  return (
+    Date.now() - new Date(caseData.resolution.resolvedAt).getTime() >= cutoffMs
+  );
+}
+
+async function applyPrivacyShield(caseData) {
+  if (!caseData || caseData.privacyShield?.isRedacted || !isPrivacyShieldDue(caseData)) {
+    return caseData;
+  }
+
+  caseData.person = caseData.person || {};
+  caseData.person.name = "Identity protected";
+  caseData.person.description =
+    "Case resolved. Personal details have been redacted for privacy.";
+  caseData.person.imageUrl = null;
+  caseData.person.imageData = null;
+  caseData.person.embedding = [];
+  caseData.person.distinguishingFeatures = [];
+  caseData.notifications = caseData.notifications || {};
+  caseData.notifications.smsPhone = null;
+  caseData.notifications.emailTo = null;
+  caseData.privacyShield = {
+    isRedacted: true,
+    appliedAt: new Date(),
+    reason: "Automatic privacy shield after 48 hours",
+  };
+
+  await caseData.save();
+  return caseData;
+}
+
+function summarizeAddress(address = "") {
+  const value = String(address || "").trim();
+  if (!value) return "Location shared with trusted volunteers only";
+  const parts = value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return parts.length >= 2 ? parts.slice(0, 2).join(", ") : parts[0];
+}
+
+async function getCaseAccess(req, caseData) {
+  const requesterId = getRequesterId(req);
+  const requester = requesterId ? await User.findById(requesterId).lean() : null;
+  const isReporter =
+    requesterId &&
+    caseData?.reportedBy?.user &&
+    String(caseData.reportedBy.user) === String(requesterId);
+
+  return {
+    requester,
+    isReporter,
+    isAdmin: isAdminLikeRole(requester?.role || req.user?.role),
+    isVerifiedVolunteer: isVerifiedVolunteerRole(
+      requester?.role || req.user?.role,
+    ),
+  };
+}
+
+function sanitizeSightingsForViewer(caseObject, access) {
+  const canViewExact = access.isAdmin || access.isReporter || access.isVerifiedVolunteer;
+  caseObject.sightings = (caseObject.sightings || []).map((sighting) => {
+    if (canViewExact) return sighting;
+    return {
+      ...sighting,
+      location: {
+        ...(sighting.location || {}),
+        coordinates: [],
+        address: summarizeAddress(sighting.location?.address),
+      },
+    };
+  });
+  return caseObject;
+}
+
+function sanitizeResolvedCaseForViewer(caseObject, access) {
+  if (access.isAdmin || access.isReporter) return caseObject;
+  if (!caseObject.privacyShield?.isRedacted && !isPrivacyShieldDue(caseObject)) {
+    return caseObject;
+  }
+
+  caseObject.person = {
+    ...(caseObject.person || {}),
+    name: "Identity protected",
+    description: "Case resolved. Personal details are no longer public.",
+    imageUrl: null,
+    imageData: null,
+    embedding: [],
+    distinguishingFeatures: [],
+  };
+
+  return caseObject;
+}
+
+async function serializeCaseForResponse(req, caseData) {
+  await applyPrivacyShield(caseData);
+  const access = await getCaseAccess(req, caseData);
+  let serialized = caseData.toObject ? caseData.toObject() : caseData;
+  serialized = sanitizeSightingsForViewer(serialized, access);
+  serialized = sanitizeResolvedCaseForViewer(serialized, access);
+  return serialized;
+}
+
+function finalizeVerificationStatus(caseData) {
+  const verifications = caseData.resolution?.verifications || [];
+  const hasAdminConfirmation = verifications.some(
+    (item) =>
+      item.decision === "confirmed" && isAdminLikeRole(item.role),
+  );
+  const hasReporterConfirmation = verifications.some(
+    (item) =>
+      item.decision === "confirmed" && normalizeRole(item.role) === "REPORTER",
+  );
+
+  if (hasAdminConfirmation && hasReporterConfirmation) {
+    caseData.status = "resolved";
+    caseData.resolution.verificationStatus = "confirmed";
+  } else {
+    caseData.status = "pending_verification";
+    caseData.resolution.verificationStatus = "pending";
+  }
+}
+
+function buildCaseExportHtml(caseData) {
+  const sightingsRows = (caseData.sightings || [])
+    .map(
+      (sighting, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${sighting.location?.address || "Unknown"}</td>
+          <td>${sighting.description || "No details"}</td>
+          <td>${sighting.confidence ?? "-"}</td>
+          <td>${sighting.timestamp ? new Date(sighting.timestamp).toLocaleString() : "-"}</td>
+        </tr>`,
+    )
+    .join("");
+
+  return `<!doctype html>
+  <html>
+    <head>
+      <meta charset="utf-8" />
+      <title>Reunite Case Export - ${caseData.caseId}</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 32px; color: #111827; }
+        h1, h2 { margin-bottom: 8px; }
+        .meta { margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .card { border: 1px solid #d1d5db; border-radius: 12px; padding: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #f3f4f6; }
+      </style>
+    </head>
+    <body>
+      <h1>Reunite Police Export</h1>
+      <div class="meta">
+        <div><strong>Case ID:</strong> ${caseData.caseId}</div>
+        <div><strong>Status:</strong> ${caseData.status}</div>
+        <div><strong>Priority:</strong> ${caseData.priority?.level || "UNKNOWN"} (${caseData.priority?.score ?? "-"})</div>
+        <div><strong>Generated:</strong> ${new Date().toLocaleString()}</div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>Missing Person</h2>
+          <div><strong>Name:</strong> ${caseData.person?.name || "Unknown"}</div>
+          <div><strong>Age:</strong> ${caseData.person?.age ?? "Unknown"}</div>
+          <div><strong>Gender:</strong> ${caseData.person?.gender || "Unknown"}</div>
+          <div><strong>Clothing:</strong> ${(caseData.person?.clothing || []).join(", ") || "None recorded"}</div>
+          <div><strong>Description:</strong> ${caseData.person?.description || "None recorded"}</div>
+        </div>
+        <div class="card">
+          <h2>Last Seen</h2>
+          <div><strong>Address:</strong> ${caseData.lastSeen?.location?.address || "Unknown"}</div>
+          <div><strong>Coordinates:</strong> ${(caseData.lastSeen?.location?.coordinates || []).join(", ") || "Unavailable"}</div>
+          <div><strong>Timestamp:</strong> ${caseData.lastSeen?.timestamp ? new Date(caseData.lastSeen.timestamp).toLocaleString() : "Unknown"}</div>
+          <div><strong>Weather Risk:</strong> ${caseData.weatherRisk?.level || "Unknown"}</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Sightings</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Location</th>
+              <th>Description</th>
+              <th>Confidence</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>${sightingsRows || '<tr><td colspan="5">No sightings submitted.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </body>
+  </html>`;
+}
+
+function getMonthRange(offset = 0) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 1);
+  return { start, end };
+}
+
+async function buildPlatformImpactStats() {
+  const [
+    totalCases,
+    activeCases,
+    reunitedCases,
+    totalWantedPosts,
+    activeWantedPosts,
+    reconnectedWantedPosts,
+    wantedCountries,
+    currentMonthCases,
+    previousMonthCases,
+    currentMonthWantedPosts,
+    previousMonthWantedPosts,
+  ] = await Promise.all([
+    Case.countDocuments(),
+    Case.countDocuments({ status: "active" }),
+    Case.countDocuments({
+      status: "resolved",
+      "resolution.outcome": "found_safe",
+    }),
+    WantedPost.countDocuments(),
+    WantedPost.countDocuments({ status: "active" }),
+    WantedPost.countDocuments({ status: "reconnected" }),
+    WantedPost.distinct("country", { country: { $exists: true, $nin: ["", null] } }),
+    Case.countDocuments({
+      createdAt: {
+        $gte: getMonthRange(0).start,
+        $lt: getMonthRange(0).end,
+      },
+    }),
+    Case.countDocuments({
+      createdAt: {
+        $gte: getMonthRange(-1).start,
+        $lt: getMonthRange(-1).end,
+      },
+    }),
+    WantedPost.countDocuments({
+      createdAt: {
+        $gte: getMonthRange(0).start,
+        $lt: getMonthRange(0).end,
+      },
+    }),
+    WantedPost.countDocuments({
+      createdAt: {
+        $gte: getMonthRange(-1).start,
+        $lt: getMonthRange(-1).end,
+      },
+    }),
+  ]);
+
+  const reunited = reunitedCases + reconnectedWantedPosts;
+  const activeSearches = activeCases + activeWantedPosts;
+  const totalReports = totalCases + totalWantedPosts;
+  const countries = new Set(
+    wantedCountries
+      .map((country) => String(country || "").trim())
+      .filter(Boolean),
+  );
+
+  if (totalCases > 0) {
+    countries.add("Ethiopia");
+  }
+
+  const currentMonthTotal = currentMonthCases + currentMonthWantedPosts;
+  const previousMonthTotal = previousMonthCases + previousMonthWantedPosts;
+  const monthlyGrowth =
+    previousMonthTotal > 0
+      ? Math.round(((currentMonthTotal - previousMonthTotal) / previousMonthTotal) * 100)
+      : currentMonthTotal > 0
+        ? 100
+        : 0;
+
+  return {
+    reunited,
+    activeSearches,
+    activePosts: activeSearches,
+    countries: countries.size,
+    successRate: totalReports > 0 ? Math.round((reunited / totalReports) * 100) : 0,
+    monthlyGrowth,
+  };
 }
 
 function generateBroadcastMessage(caseData, weatherAlert, language = "en") {
@@ -344,7 +653,7 @@ export const createCase = async (req, res) => {
     }
 
     // Format weather alert if risk is elevated
-    const weatherRisk = newCase.priority?.weatherRisk;
+    const weatherRisk = newCase.weatherRisk || newCase.priority?.weatherRisk;
     if (
       weatherRisk &&
       weatherRisk.riskLevel &&
@@ -433,7 +742,9 @@ export const getAllCases = async (req, res) => {
 
     res.json({
       success: true,
-      data: cases,
+      data: await Promise.all(
+        cases.map((caseData) => serializeCaseForResponse(req, caseData)),
+      ),
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
@@ -494,11 +805,7 @@ export const updateCase = async (req, res) => {
       ? { $or: [{ caseId: id }, { _id: id }] }
       : { caseId: id };
 
-    const caseData = await Case.findOneAndUpdate(
-      query,
-      { $set: updates },
-      { new: true, runValidators: true },
-    );
+    const caseData = await Case.findOne(query);
 
     if (!caseData) {
       return res.status(404).json({
@@ -507,9 +814,12 @@ export const updateCase = async (req, res) => {
       });
     }
 
+    caseData.set(updates);
+    await caseData.save();
+
     res.json({
       success: true,
-      data: caseData,
+      data: await serializeCaseForResponse(req, caseData),
     });
   } catch (error) {
     res.status(500).json({
@@ -607,14 +917,32 @@ export const addSighting = async (req, res) => {
 export const resolveCase = async (req, res) => {
   try {
     const { outcome, notes } = req.body;
+    const actor = await resolveRequestUser(req);
 
     const caseData = await Case.findOne({ caseId: req.params.id });
     if (!caseData) {
       return res.status(404).json({ success: false, error: "Case not found" });
     }
 
-    caseData.status = "resolved";
-    caseData.resolution = { outcome, notes, resolvedAt: new Date() };
+    caseData.status = "pending_verification";
+    caseData.resolution = {
+      ...(caseData.resolution || {}),
+      outcome,
+      notes,
+      resolvedAt: new Date(),
+      resolvedBy: actor?._id ? String(actor._id) : "system",
+      verificationStatus: "pending",
+      verifications: [
+        {
+          byUser: actor?._id,
+          role: normalizeRole(actor?.role) || "ADMIN",
+          decision: "confirmed",
+          notes: notes || "Initial case resolution recorded",
+          timestamp: new Date(),
+        },
+      ],
+    };
+    finalizeVerificationStatus(caseData);
     await caseData.save();
     metricsService.recordCaseResolved();
 
@@ -659,9 +987,68 @@ export const resolveCase = async (req, res) => {
       });
     }
 
-    res.json({ success: true, data: caseData });
+    res.json({
+      success: true,
+      data: await serializeCaseForResponse(req, caseData),
+    });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const verifyCaseResolution = async (req, res) => {
+  try {
+    const { decision = "confirmed", notes = "" } = req.body || {};
+    const actor = await resolveRequestUser(req);
+    if (!actor) {
+      return res.status(403).json({ success: false, error: "Sign in required" });
+    }
+
+    const caseData = await Case.findOne({ caseId: req.params.id });
+    if (!caseData) {
+      return res.status(404).json({ success: false, error: "Case not found" });
+    }
+
+    const access = await getCaseAccess(req, caseData);
+    if (!access.isAdmin && !access.isReporter) {
+      return res.status(403).json({ success: false, error: "Forbidden" });
+    }
+
+    caseData.resolution = caseData.resolution || {};
+    caseData.resolution.verifications = caseData.resolution.verifications || [];
+
+    const verificationEntry = {
+      byUser: actor._id,
+      role: access.isReporter ? "REPORTER" : normalizeRole(actor.role),
+      decision,
+      notes,
+      timestamp: new Date(),
+    };
+
+    const existingIndex = caseData.resolution.verifications.findIndex(
+      (item) => String(item.byUser) === String(actor._id),
+    );
+    if (existingIndex >= 0) {
+      caseData.resolution.verifications[existingIndex] = verificationEntry;
+    } else {
+      caseData.resolution.verifications.push(verificationEntry);
+    }
+
+    if (decision === "rejected") {
+      caseData.resolution.verificationStatus = "rejected";
+      caseData.status = "active";
+    } else {
+      finalizeVerificationStatus(caseData);
+    }
+
+    await caseData.save();
+
+    return res.json({
+      success: true,
+      data: await serializeCaseForResponse(req, caseData),
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
@@ -679,7 +1066,7 @@ export const updateCaseNotifications = async (req, res) => {
       return res.status(404).json({ success: false, error: "Case not found" });
     }
 
-    const requesterId = req.user?.id;
+    const requesterId = getRequesterId(req);
     const isOwner =
       requesterId &&
       caseData.reportedBy?.user &&
@@ -757,7 +1144,9 @@ export const getNearbyCases = async (req, res) => {
 
     res.json({
       success: true,
-      data: cases,
+      data: await Promise.all(
+        cases.map((caseData) => serializeCaseForResponse(req, caseData)),
+      ),
       count: cases.length,
     });
   } catch (error) {
@@ -898,7 +1287,9 @@ export const getHighPriorityCases = async (req, res) => {
 
     res.json({
       success: true,
-      data: cases,
+      data: await Promise.all(
+        cases.map((caseData) => serializeCaseForResponse(req, caseData)),
+      ),
       count: cases.length,
     });
   } catch (error) {
@@ -944,7 +1335,9 @@ export const searchCases = async (req, res) => {
 
     res.json({
       success: true,
-      data: cases,
+      data: await Promise.all(
+        cases.map((caseData) => serializeCaseForResponse(req, caseData)),
+      ),
       count: cases.length,
     });
   } catch (error) {
@@ -992,6 +1385,45 @@ export const getCaseStats = async (req, res) => {
       success: false,
       error: error.message,
     });
+  }
+};
+
+export const getPlatformImpactStats = async (req, res) => {
+  try {
+    const stats = await buildPlatformImpactStats();
+    res.json({
+      success: true,
+      data: stats,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+};
+
+export const exportCase = async (req, res) => {
+  try {
+    const caseData = await Case.findOne({ caseId: req.params.id });
+    if (!caseData) {
+      return res.status(404).json({ success: false, error: "Case not found" });
+    }
+
+    const access = await getCaseAccess(req, caseData);
+    if (!access.isAdmin && !access.isReporter) {
+      return res.status(403).json({ success: false, error: "Forbidden" });
+    }
+
+    const html = buildCaseExportHtml(caseData.toObject());
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${caseData.caseId}-police-export.html"`,
+    );
+    return res.send(html);
+  } catch (error) {
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 

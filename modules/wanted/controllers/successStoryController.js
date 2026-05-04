@@ -5,6 +5,13 @@ import { redis } from '../../../config/redis.js';
 import logger from '../../../utils/logger.js';
 import successStoryService from '../services/successStoryService.js';
 
+function getMonthRange(offset = 0) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 1);
+  return { start, end };
+}
+
 class SuccessStoryController {
   constructor() {
     this.getStories = this.getStories.bind(this);
@@ -125,14 +132,45 @@ class SuccessStoryController {
 
   async getImpactStats(req, res) {
     try {
+      const currentMonth = getMonthRange(0);
+      const previousMonth = getMonthRange(-1);
+
+      const [
+        reunited,
+        activeSearches,
+        totalPosts,
+        countries,
+        currentMonthPosts,
+        previousMonthPosts,
+      ] = await Promise.all([
+        WantedPost.countDocuments({ status: 'reconnected' }),
+        WantedPost.countDocuments({ status: 'active' }),
+        WantedPost.countDocuments(),
+        WantedPost.distinct('country', { country: { $exists: true, $nin: ['', null] } }),
+        WantedPost.countDocuments({
+          createdAt: { $gte: currentMonth.start, $lt: currentMonth.end },
+        }),
+        WantedPost.countDocuments({
+          createdAt: { $gte: previousMonth.start, $lt: previousMonth.end },
+        }),
+      ]);
+
+      const monthlyGrowth =
+        previousMonthPosts > 0
+          ? Math.round(((currentMonthPosts - previousMonthPosts) / previousMonthPosts) * 100)
+          : currentMonthPosts > 0
+            ? 100
+            : 0;
+
       res.json({
         success: true,
         data: {
-          reunited: 147,
-          activeSearches: 450,
-          countries: 9,
-          successRate: 74,
-          monthlyGrowth: 15,
+          reunited,
+          activeSearches,
+          activePosts: activeSearches,
+          countries: countries.length,
+          successRate: totalPosts > 0 ? Math.round((reunited / totalPosts) * 100) : 0,
+          monthlyGrowth,
         },
       });
     } catch (error) {

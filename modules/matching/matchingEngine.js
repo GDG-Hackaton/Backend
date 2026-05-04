@@ -10,11 +10,12 @@ const { JaroWinklerDistance, LevenshteinDistance } = natural;
 export class MatchingEngine {
   constructor() {
     this.weights = {
-      location: 0.3,
-      clothing: 0.25,
-      temporal: 0.2,
+      location: 0.25,
+      clothing: 0.2,
+      temporal: 0.15,
       demographics: 0.15,
       description: 0.1,
+      visual: 0.15,
     };
   }
 
@@ -109,7 +110,40 @@ export class MatchingEngine {
       temporal: this.temporalScore(newCase, existing),
       demographics: this.demographicsScore(newCase, existing),
       description: this.descriptionScore(newCase, existing),
+      visual: this.visualScore(newCase, existing),
     };
+  }
+
+  visualScore(newCase, existing) {
+    const left = newCase.person?.embedding;
+    const right = existing.person?.embedding;
+
+    if (
+      !Array.isArray(left) ||
+      !Array.isArray(right) ||
+      left.length === 0 ||
+      right.length === 0 ||
+      left.length !== right.length
+    ) {
+      return 0.35;
+    }
+
+    let dot = 0;
+    let magLeft = 0;
+    let magRight = 0;
+
+    for (let i = 0; i < left.length; i += 1) {
+      dot += left[i] * right[i];
+      magLeft += left[i] * left[i];
+      magRight += right[i] * right[i];
+    }
+
+    if (magLeft === 0 || magRight === 0) {
+      return 0.35;
+    }
+
+    const cosine = dot / Math.sqrt(magLeft * magRight);
+    return Math.max(0, Math.min(1, cosine));
   }
 
   async locationScore(newCase, existing) {

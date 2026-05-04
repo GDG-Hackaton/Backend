@@ -1,6 +1,7 @@
 import User from "./User.js";
 import jwt from "jsonwebtoken";
 import broadcastRecipientController from "../broadcast/broadcastRecipientController.js";
+import Case from "../cases/Case.js";
 
 export const register = async (req, res) => {
   try {
@@ -110,12 +111,54 @@ export const getProfile = async (req, res) => {
 export const getVolunteerStats = async (req, res) => {
   try {
     const { deviceId } = req.params;
-    // Mocking stats for the robust feel; in production, query aggregations
+    const requester =
+      req.auth?.user ||
+      (deviceId ? await User.findOne({ deviceId }) : null);
+
+    if (!requester) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found",
+      });
+    }
+
+    const userId = requester._id;
+
+    const [assignedCases, sightingCases] = await Promise.all([
+      Case.distinct("caseId", { "assignedVolunteers.user": userId }),
+      Case.distinct("caseId", { "sightings.reportedBy": userId }),
+    ]);
+
+    const uniqueCasesAssisted = new Set([
+      ...assignedCases,
+      ...sightingCases,
+    ]);
+
+    const verifiedSightings = await Case.aggregate([
+      { $unwind: "$sightings" },
+      {
+        $match: {
+          "sightings.reportedBy": userId,
+          "sightings.confidence": { $gte: 70 },
+        },
+      },
+      { $count: "total" },
+    ]);
+
+    const currentZoneCoordinates =
+      requester.volunteerStatus?.currentZone?.coordinates || [];
+    const currentZone =
+      Array.isArray(currentZoneCoordinates) && currentZoneCoordinates.length === 2
+        ? `${currentZoneCoordinates[1]}, ${currentZoneCoordinates[0]}`
+        : "Not assigned";
+
     const stats = {
-      casesAssisted: 12,
-      totalSearches: 48,
-      trustScore: 94,
-      currentZone: "Bole District",
+      casesAssisted: uniqueCasesAssisted.size,
+      totalSearches: requester.volunteerStatus?.totalSearches || 0,
+      volunteerHours: requester.trustScore?.volunteerHours || 0,
+      verifiedSightings: verifiedSightings[0]?.total || 0,
+      trustScore: requester.trustScore?.value || 0,
+      currentZone,
     };
 
     res.json({

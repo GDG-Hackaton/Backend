@@ -1,7 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import rateLimit from "express-rate-limit";
-import { authenticate } from "../../middleware/auth.middleware.js";
+import { authenticate, optionalWantedAuth } from "../../middleware/auth.middleware.js";
 import { requireAdmin } from "../../middleware/rbacMiddleware.js";
 import {
   createCase,
@@ -14,11 +14,14 @@ import {
   getHighPriorityCases,
   searchCases,
   getCaseStats,
+  getPlatformImpactStats,
+  exportCase,
   sendSMSUpdate,
   quickSight,
   getPendingVerificationCases,
   reviewPendingCase,
   updateCaseNotifications,
+  verifyCaseResolution,
 } from "./caseController.js";
 
 const router = Router();
@@ -39,20 +42,23 @@ const sightingLimiter = rateLimit({
 // CRUD operations
 router.post("/", reportLimiter, authenticate, createCase);
 router.post("/report", reportLimiter, authenticate, upload.any(), createCase);
-router.get("/", getAllCases);
-router.get("/stats", getCaseStats);
-router.get("/search", searchCases);
-router.get("/nearby", getNearbyCases);
-router.get("/high-priority", getHighPriorityCases);
+router.get("/", optionalWantedAuth, getAllCases);
+router.get("/stats", optionalWantedAuth, getCaseStats);
+router.get("/impact-stats", optionalWantedAuth, getPlatformImpactStats);
+router.get("/search", optionalWantedAuth, searchCases);
+router.get("/nearby", optionalWantedAuth, getNearbyCases);
+router.get("/high-priority", optionalWantedAuth, getHighPriorityCases);
 router.get(
   "/pending-verification",
   authenticate,
   requireAdmin,
   getPendingVerificationCases,
 );
-router.get("/:id", getCaseById);
+router.get("/:id/export", authenticate, exportCase);
+router.get("/:id", optionalWantedAuth, getCaseById);
 router.put("/:id", authenticate, requireAdmin, updateCase);
 router.patch("/:id/resolve", authenticate, requireAdmin, resolveCase);
+router.patch("/:id/verify-resolution", authenticate, verifyCaseResolution);
 router.patch("/:id/review", authenticate, requireAdmin, reviewPendingCase);
 router.patch("/:id/notifications", authenticate, updateCaseNotifications);
 
