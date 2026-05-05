@@ -452,15 +452,35 @@ class TelegramAIAssistant {
       // Import Case model
       const { default: Case } = await import("../cases/Case.js");
 
-      const newCase = new Case({
+      // Normalize data for schema
+      const normalizedCaseData = {
         ...caseData,
+        person: {
+          ...caseData.person,
+          gender: (caseData.person?.gender || "unknown").toLowerCase(),
+          clothing: Array.isArray(caseData.person?.clothing) 
+            ? caseData.person.clothing 
+            : (caseData.person?.clothing ? [caseData.person.clothing] : [])
+        },
         source: {
-          type: "telegram_ai",
-          userId: ctx.from.id,
+          type: "telegram",
+          channel: "telegram_ai",
+          from: ctx.from.first_name,
           platform: "telegram_bot_ai",
         },
-      });
+        reportedBy: {
+          user: (await (await import("./telegramBot.js")).default.saveTelegramUser(ctx.from, ctx.chat.id))._id,
+          deviceId: `telegram_ai_${ctx.from.id}`,
+        }
+      };
 
+      // Ensure priority level is valid string enum
+      if (normalizedCaseData.priority) {
+        const score = normalizedCaseData.priority.score || 50;
+        normalizedCaseData.priority.level = score >= 80 ? "HIGH" : (score >= 50 ? "MEDIUM" : "LOW");
+      }
+
+      const newCase = new Case(normalizedCaseData);
       await newCase.save();
 
       // Broadcast the case

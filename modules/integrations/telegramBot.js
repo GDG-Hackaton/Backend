@@ -1656,32 +1656,46 @@ Reunite AI helps locate missing persons through:
       // Create the case
       const caseData = {
         person: {
-          name: data.name,
+          name: data.name || "Unknown",
           age: data.age,
-          gender: data.gender,
-          clothing: data.clothing || [],
-          description: data.description,
+          gender: (data.gender || "unknown").toLowerCase(),
+          clothing: Array.isArray(data.clothing) ? data.clothing : (data.clothing ? [data.clothing] : []),
+          description: data.description || "Reported via Telegram",
           distinguishingFeatures: data.distinguishingFeatures || [],
         },
         lastSeen: {
           location: {
             type: "Point",
-            coordinates: [data.longitude || 38.7469, data.latitude || 9.032],
-            address: data.lastSeenLocation,
+            coordinates: [
+              parseFloat(data.longitude) || 38.7469,
+              parseFloat(data.latitude) || 9.032
+            ],
+            address: data.lastSeenLocation || "Unknown",
           },
-          timestamp: data.timestamp || new Date().toISOString(),
+          timestamp: data.timestamp || new Date(),
         },
         source: {
           type: "telegram",
-          userId: data.userId,
-          platform: "telegram_bot",
+          channel: "telegram_bot",
+          from: ctx.from.first_name,
+          originalText: data.description || data.messages?.join("\n"),
         },
         photos: data.photos || [],
-        reporter: {
-          telegramId: ctx.from.id,
-          name: ctx.from.first_name,
-          contact: data.phone,
+        reportedBy: {
+          user: data.userId, 
+          deviceId: `telegram_${ctx.from.id}`,
         },
+        aiData: {
+          summary: data.description || "Reported via Telegram",
+          confidenceScore: data.confidenceScore || 70,
+        }
+      };
+
+      // Set priority level correctly for the schema
+      const priorityScore = data.priorityScore || 50;
+      caseData.priority = {
+        level: priorityScore >= 80 ? "HIGH" : (priorityScore >= 50 ? "MEDIUM" : "LOW"),
+        score: priorityScore
       };
 
       const newCase = new Case(caseData);
@@ -1701,11 +1715,16 @@ Reunite AI helps locate missing persons through:
       return ctx.scene.leave();
     } catch (error) {
       logger.error("Case creation error:", error);
-      await ctx.reply("❌ Failed to create case. Please try again.");
+      await ctx.reply(" Failed to create case. Please try again.");
     }
   }
 
-  async processReport(ctx, text) {
+  processReport(ctx, text) {
+    // This is the simplified report handler for quick text reports
+    this.processQuickReport(ctx, text);
+  }
+
+  async processQuickReport(ctx, text) {
     const loadingMsg = await ctx.replyWithHTML(`
 🤖 <b>AI Analysis in Progress</b>
 
@@ -1724,7 +1743,7 @@ Reunite AI helps locate missing persons through:
         person: {
           name: extracted.name || "Unknown",
           age: extracted.age,
-          gender: extracted.gender,
+          gender: (extracted.gender || "unknown").toLowerCase(),
           clothing: extracted.clothing,
           description: extracted.description || text,
           distinguishingFeatures: extracted.distinguishingFeatures,
@@ -1738,8 +1757,14 @@ Reunite AI helps locate missing persons through:
           timestamp: new Date(),
         },
         reportedBy: {
-          telegramId: ctx.from.id.toString(),
-          name: ctx.from.first_name,
+          user: (await this.saveTelegramUser(ctx.from, ctx.chat.id))._id,
+          deviceId: `telegram_${ctx.from.id}`,
+        },
+        source: {
+          type: "telegram",
+          channel: "quick_report",
+          from: ctx.from.first_name,
+          originalText: text
         },
         aiData: {
           summary: extracted.description,
@@ -1797,7 +1822,7 @@ ${priorityColor} <b>Priority:</b> ${newCase.priority.level}
       await this.alertNearbyVolunteers(newCase);
     } catch (error) {
       console.error("Report processing error:", error);
-      await ctx.telegram.deleteMessage(ctx.chat.id, loadingMsg.message_id);
+      await ctx.telegram.deleteMessage(ctx.chat.id, loadingMsg.message_id).catch(() => {});
       await ctx.reply(
         "❌ Failed to process report. Please try again or contact support.",
       );
@@ -1805,21 +1830,22 @@ ${priorityColor} <b>Priority:</b> ${newCase.priority.level}
   }
 
   formatCaseMessage(caseItem) {
+    const priorityLevel = caseItem.priority?.level || "MEDIUM";
     const priorityEmoji =
-      caseItem.priority?.level >= 8
+      priorityLevel === "HIGH"
         ? "🔴"
-        : caseItem.priority?.level >= 6
+        : priorityLevel === "MEDIUM"
           ? "🟠"
           : "🟡";
 
     return `
-${priorityEmoji} <b>${caseItem.person.name || "Unknown Person"}</b>
+${priorityEmoji} <b>${caseItem.person?.name || "Unknown Person"}</b>
 
-👤 Age: ${caseItem.person.age || "Unknown"}
+👤 Age: ${caseItem.person?.age || "Unknown"}
 📍 Last Seen: ${caseItem.lastSeen?.location?.address || caseItem.lastSeen?.address || "Unknown location"}
 🕐 ${new Date(caseItem.createdAt).toLocaleDateString()}
 
-<i>${caseItem.person.description?.substring(0, 100) || "No description available"}...</i>
+<i>${caseItem.person?.description?.substring(0, 100) || "No description available"}...</i>
     `;
   }
 
@@ -1852,17 +1878,17 @@ ${priorityEmoji} <b>${caseItem.person.name || "Unknown Person"}</b>
     return `
 📋 <b>CASE DETAILS</b>
 
-👤 <b>Name:</b> ${caseItem.person.name || "Unknown"}
-🎂 <b>Age:</b> ${caseItem.person.age || "Unknown"}
-👕 <b>Clothing:</b> ${caseItem.person.clothing?.join(", ") || "Not specified"}
-📝 <b>Description:</b> ${caseItem.person.description || "Not provided"}
+👤 <b>Name:</b> ${caseItem.person?.name || "Unknown"}
+🎂 <b>Age:</b> ${caseItem.person?.age || "Unknown"}
+👕 <b>Clothing:</b> ${caseItem.person?.clothing?.join(", ") || "Not specified"}
+📝 <b>Description:</b> ${caseItem.person?.description || "Not provided"}
 
 📍 <b>Last Seen:</b>
-${caseItem.lastSeen?.address || "Unknown location"}
+${caseItem.lastSeen?.address || caseItem.lastSeen?.location?.address || "Unknown location"}
 🕐 ${new Date(caseItem.lastSeen?.timestamp || caseItem.createdAt).toLocaleString()}
 
-🚨 <b>Priority:</b> ${caseItem.priority?.level || 5}/10
-📊 <b>Status:</b> ${caseItem.status.toUpperCase()}
+🚨 <b>Priority:</b> ${caseItem.priority?.level || "MEDIUM"}
+📊 <b>Status:</b> ${status}
 ⏱️ <b>Hours Since Last Known Event:</b> ${hoursOpen}
 
 🧭 <b>Recommended Next Step:</b>
@@ -1944,7 +1970,7 @@ ${guidance}
     try {
       const volunteers = await User.find({
         "volunteerStatus.isAvailable": true,
-        "volunteerStatus.currentZone.coordinates": {
+        "location": {
           $near: {
             $geometry: caseData.lastSeen.location,
             $maxDistance: 10000,
@@ -1953,7 +1979,7 @@ ${guidance}
       }).limit(20);
 
       for (const volunteer of volunteers) {
-        const targetChatId = volunteer.telegramChatId || volunteer.chatId;
+        const targetChatId = volunteer.telegramChatId;
         if (targetChatId) {
           const alertMessage = `
     🚨 URGENT: NEW CASE NEARBY            
@@ -1961,7 +1987,7 @@ ${guidance}
 ${caseData.aiData?.summary || "Missing person reported in your area."}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📍 <b>Location:</b> ${caseData.lastSeen?.address || "Unknown"}
+📍 <b>Location:</b> ${caseData.lastSeen?.address || caseData.lastSeen?.location?.address || "Unknown"}
 🆔 <b>Case ID:</b> <code>${caseData.caseId}</code>
 ⚠️ <b>Priority:</b> ${caseData.priority?.level || "MEDIUM"}
 
@@ -1997,10 +2023,11 @@ ${caseData.aiData?.summary || "Missing person reported in your area."}
   }
 
   formatBroadcastMessage(caseData, weatherAlert = null) {
+    const priorityLevel = caseData.priority?.level || "MEDIUM";
     const priorityEmoji =
-      caseData.priority?.level >= 8
+      priorityLevel === "HIGH"
         ? "🚨"
-        : caseData.priority?.level >= 6
+        : priorityLevel === "MEDIUM"
           ? "⚠️"
           : "ℹ️";
 
