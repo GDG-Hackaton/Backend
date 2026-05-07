@@ -3,6 +3,8 @@ import { authenticate } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/rbacMiddleware.js';
 import Case from '../modules/cases/Case.js';
 import User from '../modules/users/User.js';
+import TelegramInteraction from '../models/TelegramInteraction.js';
+import webChannelAutomationService from '../services/webChannelAutomation.js';
 
 const router = Router();
 
@@ -45,6 +47,26 @@ router.get('/stats', async (req, res) => {
     const volunteerStats = await User.aggregate([
       { $group: { _id: null, totalHours: { $sum: '$trustScore.volunteerHours' } } }
     ]);
+    const telegramHealth = await TelegramInteraction.aggregate([
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          pending: {
+            $sum: { $cond: [{ $eq: ["$caseCreationStatus", "pending_confirmation"] }, 1, 0] },
+          },
+          created: {
+            $sum: { $cond: [{ $eq: ["$caseCreationStatus", "created"] }, 1, 0] },
+          },
+          failed: {
+            $sum: { $cond: [{ $eq: ["$caseCreationStatus", "failed"] }, 1, 0] },
+          },
+          cancelled: {
+            $sum: { $cond: [{ $eq: ["$caseCreationStatus", "cancelled"] }, 1, 0] },
+          },
+        },
+      },
+    ]);
     
     // Calculate changes
     const activeCasesChange = previousActiveCases > 0 
@@ -66,7 +88,14 @@ router.get('/stats', async (req, res) => {
         volunteerHours: volunteerStats[0]?.totalHours || 0,
         aiConfidence: 78,
         coverageArea: 156,
-        priorityDistribution
+        priorityDistribution,
+        telegramIntake: telegramHealth[0] || {
+          total: 0,
+          pending: 0,
+          created: 0,
+          failed: 0,
+          cancelled: 0,
+        },
       }
     });
     
@@ -148,16 +177,46 @@ router.get('/analytics', async (req, res) => {
       time: new Date(c.createdAt).toLocaleTimeString()
     }));
     
+    const telegramFailures = await TelegramInteraction.find({
+      caseCreationStatus: "failed",
+    })
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .select("failureReason aiConfidence detectedLanguage createdAt interactionType");
+
     res.json({
       success: true,
       data: {
         trend,
-        activities
+        activities,
+        telegramFailures,
       }
     });
     
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/telegram/retry/:interactionId', async (req, res) => {
+  try {
+    const { interactionId } = req.params;
+    const actorId = req.user?.id || req.user?.userId || "admin";
+    const result = await webChannelAutomationService.retryFailedInteraction(
+      interactionId,
+      actorId,
+    );
+    return res.json({
+      success: true,
+      data: {
+        status: result.status,
+        caseId: result.caseData?.caseId || result.interaction?.caseId || null,
+      },
+    });
+  } catch (error) {
+    return res
+      .status(error.statusCode || 500)
+      .json({ success: false, error: error.message });
   }
 });
 

@@ -28,6 +28,7 @@ const telegramInteractionSchema = new mongoose.Schema(
         "document",
         "location",
         "voice",
+        "case_creation",
       ],
       required: true,
     },
@@ -79,6 +80,12 @@ const telegramInteractionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    caseCreationStatus: {
+      type: String,
+      enum: ["not_attempted", "pending_confirmation", "created", "failed", "cancelled"],
+      default: "not_attempted",
+    },
+    failureReason: String,
 
     // Language detection
     detectedLanguage: {

@@ -158,6 +158,12 @@ export const env = {
 
   SCRAPER_ENABLED: parseBoolean(process.env.SCRAPER_ENABLED, isProduction),
   SCRAPER_RUN_ON_STARTUP: parseBoolean(process.env.SCRAPER_RUN_ON_STARTUP, false),
+
+  CHAPA_SECRET_KEY: process.env.CHAPA_SECRET_KEY || "",
+  CHAPA_WEBHOOK_SECRET: process.env.CHAPA_WEBHOOK_SECRET || "",
+  TELEBIRR_APP_ID: process.env.TELEBIRR_APP_ID || "",
+  TELEBIRR_APP_KEY: process.env.TELEBIRR_APP_KEY || "",
+  TELEBIRR_WEBHOOK_SECRET: process.env.TELEBIRR_WEBHOOK_SECRET || "",
 };
 
 const validationErrors = [];

@@ -2,21 +2,49 @@
 import schoolNetworkController from "../modules/broadcast/schoolNetworkController.js";
 import { monitoringService } from "../services/monitoringService.js";
 import WebChannelAutomationService from "../services/webChannelAutomation.js";
+import Case from "../modules/cases/Case.js";
+import { WantedPost } from "../modules/wanted/models/WantedPost.js";
+import SchoolNetwork from "../modules/broadcast/SchoolNetwork.js";
 
 const router = Router();
 
-router.get("/stats/landing", (req, res) => {
-  // Return system-wide impact stats for the landing page
-  res.json({
-    success: true,
-    data: {
-      reunited: 147,
-      volunteers: 91,
-      activeCases: 4,
-      successRate: 60,
-      activeNetworks: 7,
-    },
-  });
+router.get("/stats/landing", async (req, res) => {
+  try {
+    const [
+      resolvedCases,
+      reconnectedPosts,
+      activeCases,
+      activeWantedPosts,
+      totalCases,
+      totalWantedPosts,
+      activeNetworks,
+    ] = await Promise.all([
+      Case.countDocuments({ status: "resolved", "resolution.outcome": "found_safe" }),
+      WantedPost.countDocuments({ status: "reconnected" }),
+      Case.countDocuments({ status: "active" }),
+      WantedPost.countDocuments({ status: "active" }),
+      Case.countDocuments(),
+      WantedPost.countDocuments(),
+      SchoolNetwork.countDocuments({ isActive: true }),
+    ]);
+
+    const reunited = resolvedCases + reconnectedPosts;
+    const total = totalCases + totalWantedPosts;
+    const successRate = total > 0 ? Math.round((reunited / total) * 100) : 0;
+
+    res.json({
+      success: true,
+      data: {
+        reunited,
+        volunteers: 0,
+        activeCases: activeCases + activeWantedPosts,
+        successRate,
+        activeNetworks,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
 });
 
 // Monitoring health check

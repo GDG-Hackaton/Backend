@@ -32,6 +32,14 @@ class SocialScraperService {
       casesCreated: 0,
       sources: {},
       errors: [],
+      decisions: [],
+    };
+    this.maxDecisionLogs = 150;
+    this.currentRun = {
+      phase: "idle",
+      startedAt: null,
+      activeSource: null,
+      processedPosts: 0,
     };
     this.keywords = [
       "missing",
@@ -127,6 +135,12 @@ class SocialScraperService {
     }
 
     this.isRunning = true;
+    this.currentRun = {
+      phase: "collecting_posts",
+      startedAt: new Date().toISOString(),
+      activeSource: null,
+      processedPosts: 0,
+    };
     const newCases = [];
     const runStart = Date.now();
     const runSummary = {
@@ -136,6 +150,7 @@ class SocialScraperService {
       casesCreated: 0,
       sources: {},
       errors: [],
+      decisions: [],
     };
 
     try {
@@ -154,9 +169,12 @@ class SocialScraperService {
       ]);
 
       const allPosts = [...telegramPosts, ...twitterPosts];
+      this.currentRun.phase = "processing_posts";
 
       for (const post of allPosts) {
-        const caseData = await this.processPost(post);
+        this.currentRun.activeSource = post.source;
+        const caseData = await this.processPost(post, runSummary);
+        this.currentRun.processedPosts += 1;
         if (caseData) {
           newCases.push(caseData);
         }
@@ -180,6 +198,12 @@ class SocialScraperService {
       runSummary.durationMs = Date.now() - runStart;
       this.lastRunSummary = runSummary;
       this.isRunning = false;
+      this.currentRun = {
+        phase: "idle",
+        startedAt: null,
+        activeSource: null,
+        processedPosts: 0,
+      };
     }
 
     return newCases;
@@ -187,6 +211,7 @@ class SocialScraperService {
 
   async runSourceSafe(sourceName, runner, runSummary) {
     try {
+      this.currentRun.activeSource = sourceName;
       const posts = await runner();
       runSummary.sources[sourceName] = { status: "ok", posts: posts.length };
       return posts;
@@ -450,15 +475,53 @@ class SocialScraperService {
     return true;
   }
 
-  async processPost(post) {
+  async processPost(post, runSummary = null) {
     try {
       logger.info(`  🤖 AI Analysis for ${post.source} post...`);
       const extracted = await intelligentExtraction(post.text);
 
       const confidence = extracted.extractionMetadata?.confidenceScore || 0;
-      if (confidence < 60) return null;
+      const qualityScore = extracted.extractionMetadata?.qualityScore || 0;
+      const qualityIssues = extracted.extractionMetadata?.qualityIssues || [];
+      const languageHints = extracted.extractionMetadata?.languageHints || [];
+      if (confidence < 60) {
+        this.recordDecision(runSummary, {
+          source: post.source,
+          url: post.url || null,
+          decision: "skipped",
+          reasonCode: "low_confidence",
+          confidence,
+          qualityScore,
+          qualityIssues,
+          languageHints,
+        });
+        return null;
+      }
+      if (!extracted?.name && !extracted?.lastSeenLocation) {
+        this.recordDecision(runSummary, {
+          source: post.source,
+          url: post.url || null,
+          decision: "skipped",
+          reasonCode: "insufficient_fields",
+          confidence,
+          qualityScore,
+          qualityIssues,
+          languageHints,
+        });
+        return null;
+      }
 
       if (await this.findDuplicateCase(extracted)) {
+        this.recordDecision(runSummary, {
+          source: post.source,
+          url: post.url || null,
+          decision: "skipped",
+          reasonCode: "duplicate_recent_case",
+          confidence,
+          qualityScore,
+          qualityIssues,
+          languageHints,
+        });
         return null;
       }
 
@@ -499,11 +562,43 @@ class SocialScraperService {
 
       const newCase = await Case.create(caseData);
       logger.info(`Auto-created Case: ${newCase.caseId}`);
+      this.recordDecision(runSummary, {
+        source: post.source,
+        url: post.url || null,
+        decision: "created",
+        reasonCode: "passed",
+        confidence,
+        qualityScore,
+        qualityIssues,
+        languageHints,
+        caseId: newCase.caseId,
+      });
 
       return newCase;
     } catch (error) {
       logger.error("Post processing error:", error.message);
+      this.recordDecision(runSummary, {
+        source: post.source,
+        url: post.url || null,
+        decision: "error",
+        reasonCode: "processing_exception",
+        error: error.message,
+      });
       return null;
+    }
+  }
+
+  recordDecision(runSummary, decision) {
+    const entry = {
+      timestamp: new Date().toISOString(),
+      ...decision,
+    };
+    if (runSummary) {
+      runSummary.decisions = runSummary.decisions || [];
+      runSummary.decisions.push(entry);
+      if (runSummary.decisions.length > this.maxDecisionLogs) {
+        runSummary.decisions = runSummary.decisions.slice(-this.maxDecisionLogs);
+      }
     }
   }
 
@@ -546,6 +641,7 @@ class SocialScraperService {
       schedule: "0 * * * *",
       sources: this.sources,
       lastRun: this.lastRunSummary,
+      currentRun: this.currentRun,
     };
   }
 }

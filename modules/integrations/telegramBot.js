@@ -9,6 +9,7 @@ import { logger } from "../../utils/logger.js";
 import LocalizationService from "../../utils/localization.js";
 import TelegramAIAssistant from "./telegramAIAssistant.js";
 import WebChannelAutomationService from "../../services/webChannelAutomation.js";
+import TelegramInteraction from "../../models/TelegramInteraction.js";
 
 class TelegramIntegration {
   constructor() {
@@ -390,7 +391,7 @@ ${casePreview}
     ]);
 
     await ctx.replyWithHTML(message, keyboard);
-    return ctx.wizard.next();
+    return;
   }
 
   // ===== VOLUNTEER SCENE =====
@@ -662,12 +663,18 @@ ${casePreview}
 
   async processPhotoWithAI(photoUrl, caption) {
     try {
-      // This would integrate with your AI vision service
-      // For now, return basic structure
+      const response = await fetch(photoUrl);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch Telegram photo: ${response.status}`);
+      }
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const contentType = response.headers.get("content-type") || "image/jpeg";
+      const imageBase64 = `data:${contentType};base64,${buffer.toString("base64")}`;
+      const extracted = await intelligentExtraction(caption || "", imageBase64);
       return {
+        ...extracted,
         photoUrl,
         caption,
-        // AI would extract: face features, clothing, etc.
       };
     } catch (error) {
       logger.error("Photo AI processing error:", error);
@@ -1057,6 +1064,12 @@ setupActions() {
   this.bot.action("confirm_create_case", async (ctx) => {
     await ctx.answerCbQuery("Creating case...");
     await this.createCaseFromWizard(ctx);
+  });
+
+  this.bot.action("cancel", async (ctx) => {
+    await ctx.answerCbQuery();
+    await ctx.reply("❌ Operation cancelled.", this.getMainKeyboard());
+    return ctx.scene.leave();
   });
 
   this.bot.action("show_privacy", async (ctx) => {
@@ -1652,6 +1665,11 @@ Reunite AI helps locate missing persons through:
   async createCaseFromWizard(ctx) {
     try {
       const data = ctx.wizard.state.reportData;
+      const savedUser = await this.saveTelegramUser(ctx.from, ctx.chat.id);
+      if (!savedUser?._id) {
+        await ctx.reply("❌ Unable to identify reporter. Please try /start then /report again.");
+        return;
+      }
 
       // Create the case
       const caseData = {
@@ -1682,7 +1700,7 @@ Reunite AI helps locate missing persons through:
         },
         photos: data.photos || [],
         reportedBy: {
-          user: data.userId, 
+          user: data.userId || savedUser._id,
           deviceId: `telegram_${ctx.from.id}`,
         },
         aiData: {
@@ -1701,6 +1719,23 @@ Reunite AI helps locate missing persons through:
       const newCase = new Case(caseData);
       await newCase.save();
 
+      // Track successful wizard-based Telegram case creation for operations metrics
+      await TelegramInteraction.create({
+        telegramId: String(ctx.from.id),
+        chatId: String(ctx.chat.id),
+        username: ctx.from.username,
+        firstName: ctx.from.first_name,
+        lastName: ctx.from.last_name,
+        interactionType: "callback",
+        callbackData: "confirm_create_case",
+        messageText: data.description || data.messages?.join("\n") || "Wizard case creation",
+        aiProcessed: Boolean(data.confidenceScore),
+        aiConfidence: data.confidenceScore || null,
+        caseCreated: true,
+        caseId: newCase._id,
+        caseCreationStatus: "created",
+      });
+
       // Broadcast the case
       await this.broadcastCase(newCase);
 
@@ -1715,7 +1750,20 @@ Reunite AI helps locate missing persons through:
       return ctx.scene.leave();
     } catch (error) {
       logger.error("Case creation error:", error);
-      await ctx.reply(" Failed to create case. Please try again.");
+      await TelegramInteraction.create({
+        telegramId: String(ctx.from?.id || ""),
+        chatId: String(ctx.chat?.id || ""),
+        username: ctx.from?.username,
+        firstName: ctx.from?.first_name,
+        lastName: ctx.from?.last_name,
+        interactionType: "callback",
+        callbackData: "confirm_create_case",
+        messageText: "Wizard case creation failed",
+        caseCreated: false,
+        caseCreationStatus: "failed",
+        failureReason: error.message || "wizard_case_creation_failed",
+      }).catch(() => {});
+      await ctx.reply("❌ Failed to create case. Please try again.");
     }
   }
 
@@ -2091,6 +2139,8 @@ ${priorityEmoji} <b>MISSING PERSON ALERT</b> ${priorityEmoji}
       // Update interaction
       interaction.caseCreated = true;
       interaction.caseId = newCase._id;
+      interaction.caseCreationStatus = "created";
+      interaction.failureReason = undefined;
       await interaction.save();
 
       // Send success message
@@ -2107,7 +2157,14 @@ The case has been broadcasted to all platforms and volunteers.
       await ctx.replyWithHTML(successMessage);
     } catch (error) {
       logger.error("Case confirmation error:", error);
-      await ctx.reply(" Failed to create case. Please try again.");
+      const TelegramInteractionModel = (
+        await import("../../models/TelegramInteraction.js")
+      ).default;
+      await TelegramInteractionModel.findByIdAndUpdate(interactionId, {
+        caseCreationStatus: "failed",
+        failureReason: error.message || "confirm_case_creation_failed",
+      }).catch(() => {});
+      await ctx.reply("❌ Failed to create case. Please try again.");
     }
   }
 
@@ -2130,6 +2187,8 @@ The case has been broadcasted to all platforms and volunteers.
       await TelegramInteraction.findByIdAndUpdate(interactionId, {
         caseCreated: false,
         cancelled: true,
+        caseCreationStatus: "cancelled",
+        failureReason: "user_cancelled",
       });
 
       await ctx.reply("❌ Case creation cancelled.");

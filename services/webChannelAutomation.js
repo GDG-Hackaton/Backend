@@ -116,11 +116,86 @@ class WebChannelAutomationService {
       }
 
       if (caseData) {
+        interaction.caseCreationStatus = "pending_confirmation";
+        await interaction.save();
         // Ask user for confirmation before creating case
         await this.requestCaseConfirmation(ctx, caseData, interaction);
+      } else {
+        interaction.caseCreationStatus = "failed";
+        interaction.failureReason = "insufficient_extraction_quality";
+        await interaction.save();
       }
     } catch (error) {
       logger.error("Case processing from interaction error:", error);
+      interaction.caseCreationStatus = "failed";
+      interaction.failureReason = "interaction_processing_error";
+      await interaction.save().catch(() => {});
+    }
+  }
+
+  async retryFailedInteraction(interactionId, actorId = "admin") {
+    const interaction = await TelegramInteraction.findById(interactionId);
+    if (!interaction) {
+      const error = new Error("Telegram interaction not found");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (interaction.caseCreated && interaction.caseId) {
+      return {
+        status: "already_created",
+        interaction,
+      };
+    }
+
+    if (!interaction.messageText && !interaction.media?.caption) {
+      interaction.caseCreationStatus = "failed";
+      interaction.failureReason = "retry_missing_content";
+      await interaction.save();
+      const error = new Error("No message content available for retry");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    try {
+      const extracted = await intelligentExtraction(
+        interaction.messageText || interaction.media?.caption || "",
+      );
+      const confidence = extracted?.extractionMetadata?.confidenceScore || 0;
+      if (confidence < 60) {
+        interaction.aiProcessed = true;
+        interaction.aiConfidence = confidence;
+        interaction.caseCreationStatus = "failed";
+        interaction.failureReason = "retry_low_confidence";
+        await interaction.save();
+        const error = new Error("Retry extraction confidence too low");
+        error.statusCode = 409;
+        throw error;
+      }
+
+      const caseData = this.buildCaseDataFromExtraction(extracted, interaction);
+      const createdCase = await this.handleCaseCreation(caseData, "telegram_retry_admin");
+      interaction.caseCreated = true;
+      interaction.caseId = createdCase._id;
+      interaction.aiProcessed = true;
+      interaction.aiConfidence = confidence;
+      interaction.caseCreationStatus = "created";
+      interaction.failureReason = undefined;
+      interaction.tags = Array.isArray(interaction.tags) ? interaction.tags : [];
+      interaction.tags.push(`retried_by:${actorId}`);
+      await interaction.save();
+      return {
+        status: "created",
+        interaction,
+        caseData: createdCase,
+      };
+    } catch (error) {
+      if (!interaction.failureReason) {
+        interaction.caseCreationStatus = "failed";
+        interaction.failureReason = "retry_processing_error";
+        await interaction.save().catch(() => {});
+      }
+      throw error;
     }
   }
 

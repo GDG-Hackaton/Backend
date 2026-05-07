@@ -23,6 +23,23 @@ const schoolNetworkSchema = new mongoose.Schema({
     phone: String,
     email: String,
   },
+  organizationType: {
+    type: String,
+    enum: ["school", "ngo", "humanitarian", "government", "community", "other"],
+    default: "school",
+  },
+  security: {
+    kycVerified: { type: Boolean, default: false },
+    safeguardingPolicyAccepted: { type: Boolean, default: false },
+    dataProtectionOfficer: String,
+    emergencyPhone: String,
+  },
+  operations: {
+    incidentResponseLead: String,
+    availableResources: [String],
+    activeCoverageZones: [String],
+    maxConcurrentCases: { type: Number, default: 0 },
+  },
   location: {
     type: { type: String, default: "Point" },
     coordinates: [Number], // [longitude, latitude]

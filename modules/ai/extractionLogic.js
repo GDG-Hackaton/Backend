@@ -92,6 +92,10 @@ export async function intelligentExtraction(
 
   // Ensure we have valid data structure
   extractedData = validateAndNormalize(extractedData, text);
+  const quality = evaluateExtractionQuality(extractedData, {
+    sourceText: text,
+    language,
+  });
 
   // Calculate priority
   const priorityScore = calculatePriority(extractedData);
@@ -114,10 +118,43 @@ export async function intelligentExtraction(
       priorityScore >= 80 ? "HIGH" : priorityScore >= 50 ? "MEDIUM" : "LOW",
     hasImage: !!imageBase64,
     textLength: text?.length || 0,
+    languageHints: quality.languageHints,
+    qualityScore: quality.score,
+    qualityIssues: quality.issues,
     errors: errors.length > 0 ? errors : undefined,
   };
 
   return extractedData;
+}
+
+function detectLanguageHints(text = "") {
+  const sample = String(text || "");
+  const hints = [];
+  if (/[\u1200-\u137F]/u.test(sample)) hints.push("amharic-script");
+  if (/\b(maqaa|umrii|bakka|dhiira|dubartii|daaima)\b/iu.test(sample)) {
+    hints.push("oromo-latin");
+  }
+  if (/[a-z]{3,}/i.test(sample)) hints.push("latin-script");
+  return hints;
+}
+
+function evaluateExtractionQuality(data, context = {}) {
+  let score = 0;
+  const issues = [];
+  if (data.name) score += 25;
+  else issues.push("missing_name");
+  if (data.lastSeenLocation) score += 25;
+  else issues.push("missing_location");
+  if (typeof data.age === "number") score += 15;
+  if (data.description && data.description.length > 40) score += 15;
+  else issues.push("short_description");
+  if (Array.isArray(data.clothing) && data.clothing.length > 0) score += 10;
+  if (Array.isArray(data.urgencyIndicators) && data.urgencyIndicators.length > 0) {
+    score += 10;
+  }
+  const languageHints = detectLanguageHints(context.sourceText || "");
+  if (languageHints.length === 0) issues.push("unknown_language_pattern");
+  return { score: Math.min(score, 100), issues, languageHints };
 }
 
 function basicExtraction(text) {
