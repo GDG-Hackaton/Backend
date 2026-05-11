@@ -36,11 +36,11 @@ export async function extractWithOpenRouter(
           content:
             options.mode === "text"
               ? "You are a helpful AI assistant. Respond naturally in plain text."
-              : "You are an AI assistant specialized in extracting structured information from missing person reports. Always return valid JSON.",
+              : "You are an AI assistant specialized in extracting structured information from missing person reports. Always return valid JSON. Do not translate user-provided content.",
         },
         {
           role: "user",
-          content: buildExtractionPrompt(text, imageBase64, options.mode),
+          content: buildExtractionPrompt(text, imageBase64, options.mode, options.language),
         },
       ];
 
@@ -116,12 +116,25 @@ export async function extractWithOpenAICompatible(text) {
   }
 }
 
-function buildExtractionPrompt(text, imageBase64 = null, mode = "json") {
+function buildLanguageRule(language = "auto") {
+  const lang = String(language || "auto").toLowerCase();
+  if (lang === "am" || lang.startsWith("am")) {
+    return "The input is Amharic. Do NOT translate. Keep description and place names in Amharic.";
+  }
+  if (lang === "om" || lang.startsWith("om")) {
+    return "The input is Oromo. Do NOT translate. Keep description and place names in Oromo.";
+  }
+  return "Do NOT translate user-provided content. Keep description and place names in the original language whenever possible.";
+}
+
+function buildExtractionPrompt(text, imageBase64 = null, mode = "json", language = "auto") {
   if (mode === "text") {
     return `Please respond naturally to this message: ${text || "No message provided"}`;
   }
 
-  const prompt = `Extract missing person information from this report. Return ONLY valid JSON:
+  const prompt = `Extract missing person information from this report. Return ONLY valid JSON.
+
+LANGUAGE RULE: ${buildLanguageRule(language)}
 
 {
   "name": "string or null",

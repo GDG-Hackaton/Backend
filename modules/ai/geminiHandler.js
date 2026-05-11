@@ -3,7 +3,13 @@ import "dotenv/config";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-const EXTRACTION_PROMPT = `You are an AI assistant specialized in extracting missing person information from text and images.
+const buildExtractionPrompt = (language = "auto") => `You are an AI assistant specialized in extracting missing person information from text and images.
+
+IMPORTANT LANGUAGE RULES:
+- The input language is: ${language}.
+- Do NOT translate user-provided content.
+- Keep place names, personal names, and the "description" field in the SAME language/script as the input whenever possible.
+- If the input is Amharic (am), the "description" MUST be in Amharic (not English).
 
 Extract the following information from the input. Return ONLY a valid JSON object with this exact structure:
 {
@@ -33,7 +39,8 @@ export async function extractWithGemini(
       mode: options.mode,
     });
 
-    const systemPrompt = options.systemPrompt || EXTRACTION_PROMPT;
+    const systemPrompt =
+      options.systemPrompt || buildExtractionPrompt(options.language || "auto");
 
     let contents;
 

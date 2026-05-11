@@ -37,7 +37,10 @@ export async function intelligentExtraction(
   // Try Gemini first (primary)
   try {
     console.log("Attempting extraction with Gemini 3 Flash...");
-    extractedData = await extractWithGemini(text, imageBase64);
+    extractedData = await extractWithGemini(text, imageBase64, {
+      language,
+      mode: "json",
+    });
     usedService = "gemini-3-flash-preview";
   } catch (geminiError) {
     console.warn("Gemini extraction failed:", geminiError.message);
@@ -56,7 +59,10 @@ export async function intelligentExtraction(
       // Fallback 1: OpenRouter with Claude/GPT
       try {
         console.log("Falling back to OpenRouter...");
-        extractedData = await extractWithOpenRouter(text);
+        extractedData = await extractWithOpenRouter(text, imageBase64, {
+          language,
+          mode: "json",
+        });
         usedService = "openrouter-claude";
       } catch (openRouterError) {
         console.warn("OpenRouter fallback failed:", openRouterError.message);

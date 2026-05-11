@@ -176,11 +176,17 @@ wantedPostSchema.index({ category: 1 });
 wantedPostSchema.index({ 
   'memoryText.en': 'text', 
   'memoryText.am': 'text',
+  'personDetails.personName': 'text',
+  'personDetails.nickname': 'text',
+  'personDetails.knownAs': 'text',
   city: 'text',
 }, {
   weights: {
     'memoryText.en': 10,
     'memoryText.am': 10,
+    'personDetails.personName': 12,
+    'personDetails.nickname': 12,
+    'personDetails.knownAs': 8,
     city: 5,
   },
   name: 'post_text_index',
