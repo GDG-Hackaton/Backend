@@ -7,6 +7,8 @@ import { generateCaseSummary } from "../modules/ai/geminiHandler.js";
 import { processAssistantMessage } from "../modules/ai/assistant.js";
 import { transcribeAudioBuffer } from "../modules/ai/transcription.service.js";
 import Case from "../modules/cases/Case.js";
+import crypto from "crypto";
+import { redis } from "../config/redis.js";
 
 const router = Router();
 const aiRateLimiter = rateLimit({
@@ -222,7 +224,39 @@ router.post("/assistant", aiRateLimiter, async (req, res) => {
 router.post("/extract", aiRateLimiter, async (req, res) => {
   try {
     const { text, imageData, imageBase64, language = "auto" } = req.body;
-    const data = await intelligentExtraction(text, imageData || imageBase64, language);
+    const image = imageData || imageBase64 || null;
+    // Guard extremely large payloads (avoid OCR/AI overload during spikes)
+    if (typeof image === "string" && image.length > 7_000_000) {
+      return res.status(413).json({ success: false, error: "Image payload too large" });
+    }
+    if (typeof text === "string" && text.length > 20_000) {
+      return res.status(413).json({ success: false, error: "Text payload too large" });
+    }
+
+    // Short-lived dedupe cache to reduce repeat submissions under load
+    const cacheKey = (() => {
+      const hash = crypto
+        .createHash("sha256")
+        .update(String(language || "auto"))
+        .update("|")
+        .update(String(text || ""))
+        .update("|")
+        .update(typeof image === "string" ? image.slice(0, 2000) : "")
+        .digest("hex");
+      return `ai:extract:${hash}`;
+    })();
+
+    const cached = await redis?.get?.(cacheKey).catch(() => null);
+    if (cached) {
+      try {
+        return res.json({ success: true, data: JSON.parse(cached), cached: true });
+      } catch {
+        // ignore parse errors
+      }
+    }
+
+    const data = await intelligentExtraction(text, image, language);
+    await redis?.setex?.(cacheKey, 600, JSON.stringify(data)).catch(() => undefined);
     res.json({ success: true, data });
   } catch (error) {
     console.error("AI extract route error:", error);

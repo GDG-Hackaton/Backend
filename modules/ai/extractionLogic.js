@@ -18,9 +18,13 @@ export async function intelligentExtraction(
     throw new Error("No input provided for extraction");
   }
 
-  // If image provided but no text, do OCR first
+  // If image provided but no text, do OCR first (bounded to avoid overload)
   if (imageBase64 && !text) {
     try {
+      // Avoid very large OCR runs during spikes
+      if (typeof imageBase64 === "string" && imageBase64.length > 7_000_000) {
+        throw new Error("Image too large for OCR");
+      }
       const { extractTextFromImage } = await import("./ocrService.js");
       const ocrResult = await extractTextFromImage(imageBase64, language);
       text = ocrResult.text;
@@ -34,13 +38,21 @@ export async function intelligentExtraction(
     }
   }
 
+  const withTimeout = (promise, ms, label) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms),
+      ),
+    ]);
+
   // Try Gemini first (primary)
   try {
     console.log("Attempting extraction with Gemini 3 Flash...");
-    extractedData = await extractWithGemini(text, imageBase64, {
+    extractedData = await withTimeout(extractWithGemini(text, imageBase64, {
       language,
       mode: "json",
-    });
+    }), 12000, "Gemini extraction");
     usedService = "gemini-3-flash-preview";
   } catch (geminiError) {
     console.warn("Gemini extraction failed:", geminiError.message);
@@ -59,10 +71,10 @@ export async function intelligentExtraction(
       // Fallback 1: OpenRouter with Claude/GPT
       try {
         console.log("Falling back to OpenRouter...");
-        extractedData = await extractWithOpenRouter(text, imageBase64, {
+        extractedData = await withTimeout(extractWithOpenRouter(text, imageBase64, {
           language,
           mode: "json",
-        });
+        }), 12000, "OpenRouter extraction");
         usedService = "openrouter-claude";
       } catch (openRouterError) {
         console.warn("OpenRouter fallback failed:", openRouterError.message);

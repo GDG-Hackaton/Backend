@@ -5,8 +5,27 @@ import WebChannelAutomationService from "../services/webChannelAutomation.js";
 import Case from "../modules/cases/Case.js";
 import { WantedPost } from "../modules/wanted/models/WantedPost.js";
 import SchoolNetwork from "../modules/broadcast/SchoolNetwork.js";
+import MonitoringEvent from "../models/MonitoringEvent.js";
+import { metricsService } from "../services/metricsService.js";
+import { env } from "../config/env.js";
 
 const router = Router();
+
+const requireMonitoringAccess = (req, res, next) => {
+  // In production we require an admin token to avoid exposing operational data publicly.
+  if (!env.isProduction) return next();
+
+  const expected = process.env.ADMIN_API_TOKEN;
+  if (!expected) {
+    // If no token configured, keep these endpoints effectively disabled.
+    return res.status(404).json({ success: false, error: "Not found" });
+  }
+
+  const provided = req.headers["x-admin-token"];
+  if (provided && provided === expected) return next();
+
+  return res.status(403).json({ success: false, error: "Admin access required" });
+};
 
 router.get("/stats/landing", async (req, res) => {
   try {
@@ -55,6 +74,64 @@ router.get("/monitoring/health", async (req, res) => {
   } catch (error) {
     console.error("Monitoring health route error:", error);
     res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get("/monitoring/dashboard", requireMonitoringAccess, (req, res) => {
+  try {
+    const dashboard = monitoringService.getDashboardData();
+    res.json({ success: true, data: dashboard });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get("/metrics", requireMonitoringAccess, (req, res) => {
+  try {
+    res.json({ success: true, data: metricsService.getMetrics() });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Client-side monitoring beacon (errors + perf), best-effort storage.
+router.post("/monitoring/client-event", async (req, res) => {
+  try {
+    const payload = req.body || {};
+
+    // Basic shape + size guards
+    const type = String(payload.type || "client_event").slice(0, 64);
+    const details = payload.details && typeof payload.details === "object" ? payload.details : {};
+    const endpoint = String(payload.path || payload.url || "").slice(0, 256);
+    const method = String(payload.method || "CLIENT").slice(0, 16);
+
+    // Avoid storing any huge blobs
+    const safeDetails = JSON.parse(
+      JSON.stringify(details, (key, value) => {
+        if (typeof value === "string" && value.length > 1000) return value.slice(0, 1000);
+        return value;
+      }),
+    );
+
+    // Store in Mongo if connected; otherwise just accept.
+    if (env.isProduction) {
+      MonitoringEvent.create({
+        type: "alert",
+        endpoint,
+        method,
+        details: {
+          type,
+          language: payload.language,
+          userAgent: payload.userAgent,
+          referrer: payload.referrer,
+          ...safeDetails,
+        },
+      }).catch(() => undefined);
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    res.status(200).json({ success: true }); // never break the client
   }
 });
 

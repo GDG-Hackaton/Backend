@@ -74,7 +74,7 @@ class PostController {
       const result = await postService.browsePosts(
         { city, country, year, category, search },
         Number.parseInt(page, 10),
-        Number.parseInt(limit, 30),
+        Number.parseInt(limit, 10),
       );
 
       return res.json({

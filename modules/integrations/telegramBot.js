@@ -10,6 +10,7 @@ import LocalizationService from "../../utils/localization.js";
 import TelegramAIAssistant from "./telegramAIAssistant.js";
 import WebChannelAutomationService from "../../services/webChannelAutomation.js";
 import TelegramInteraction from "../../models/TelegramInteraction.js";
+import { transcribeAudioUrl } from "../ai/transcription.service.js";
 
 class TelegramIntegration {
   constructor() {
@@ -25,7 +26,10 @@ class TelegramIntegration {
 
   getLanguage(ctx) {
     const preferred = ctx.session?.language || ctx.from?.language_code || "en";
-    return String(preferred).toLowerCase().startsWith("am") ? "am" : "en";
+    const normalized = String(preferred).toLowerCase();
+    if (normalized.startsWith("am")) return "am";
+    if (normalized.startsWith("om")) return "om";
+    return "en";
   }
 
   t(ctx, english, amharic) {
@@ -61,6 +65,37 @@ class TelegramIntegration {
 
     ctx.session.awaitingSettingField = null;
     await ctx.reply("⚙️ Use /settings to continue.", this.getMainKeyboard());
+    return true;
+  }
+
+  applyReportFieldFromText(ctx, text) {
+    const field = ctx.session?.awaitingReportField;
+    if (!field) return false;
+    const value = String(text || "").trim();
+    if (!value) return true;
+    ctx.wizard.state.reportData = ctx.wizard.state.reportData || {};
+    ctx.wizard.state.reportData[field] = value;
+    ctx.session.awaitingReportField = null;
+    return true;
+  }
+
+  async applyReportFieldFromVoice(ctx, voice) {
+    const field = ctx.session?.awaitingReportField;
+    if (!field) return false;
+    try {
+      const fileLink = await ctx.telegram.getFileLink(voice.file_id);
+      const lang = this.getLanguage(ctx);
+      const transcription = await transcribeAudioUrl(fileLink.href, "audio/ogg", lang);
+      const transcript = String(transcription?.transcript || "").trim();
+      if (transcript) {
+        ctx.wizard.state.reportData = ctx.wizard.state.reportData || {};
+        ctx.wizard.state.reportData[field] = transcript;
+      }
+    } catch {
+      // keep field missing; user can retry
+    } finally {
+      ctx.session.awaitingReportField = null;
+    }
     return true;
   }
 
@@ -195,12 +230,21 @@ class TelegramIntegration {
     `;
 
     const keyboard = Markup.inlineKeyboard([
+      [Markup.button.callback("🎤 Send Voice Note", "voice_report")],
       [Markup.button.callback("📸 Send Photo", "upload_photo")],
       [Markup.button.callback("📝 Text Only", "text_report")],
       [Markup.button.callback("❌ Cancel", "cancel")],
     ]);
 
     await ctx.replyWithHTML(message, keyboard);
+    await ctx.replyWithHTML(
+      this.t(
+        ctx,
+        "⚠️ <b>Safety:</b> If someone is in immediate danger or you suspect a serious crime, contact local emergency services first. This bot is not an emergency hotline.",
+        "⚠️ <b>ደህንነት:</b> አስቸኳይ አደጋ ካለ ወይም ከባድ ወንጀል እንዳለ ተጠርጣሪ ከሆነ መጀመሪያ የአካባቢዎን አስቸኳይ አገልግሎት/ፖሊስ ያነጋግሩ። ይህ ቦት የአስቸኳይ ጥሪ ምትክ አይደለም።",
+      ),
+      { parse_mode: "HTML" },
+    );
     ctx.wizard.state.reportData = {
       userId: user._id,
       photos: [],
@@ -282,6 +326,11 @@ class TelegramIntegration {
     }
   } 
   else if (ctx.message?.text && !ctx.message.text.startsWith("/")) {
+    // If we are collecting a specific missing field, store it and return to validation
+    if (this.applyReportFieldFromText(ctx, ctx.message.text)) {
+      await ctx.reply("✅ Saved. Continue.");
+      return;
+    }
     ctx.wizard.state.reportData.messages.push(ctx.message.text);
 
     await ctx.reply("🤖 Analyzing your report with AI...");
@@ -297,6 +346,54 @@ class TelegramIntegration {
       await ctx.reply(
         "⚠️ AI processing failed, but you can continue manually.",
       );
+    }
+  }
+  // Process voice note upload (Telegram voice messages are OGG/OPUS)
+  else if (ctx.message?.voice) {
+    // If we are collecting a specific missing field, store it and return to validation
+    const wasField = await this.applyReportFieldFromVoice(ctx, ctx.message.voice);
+    if (wasField) {
+      await ctx.reply("✅ Saved. Continue.");
+      return;
+    }
+    const voice = ctx.message.voice;
+    const fileId = voice.file_id;
+    const startedAt = Date.now();
+    await ctx.reply("🎤 Voice note received! Transcribing...");
+    try {
+      const fileLink = await ctx.telegram.getFileLink(fileId);
+      const lang = this.getLanguage(ctx);
+      const transcription = await transcribeAudioUrl(fileLink.href, "audio/ogg", lang);
+      const transcript = transcription?.transcript || "";
+
+      if (transcript) {
+        ctx.wizard.state.reportData.messages.push(transcript);
+        await ctx.reply("🤖 Analyzing your voice report with AI...");
+        const extracted = await intelligentExtraction(transcript, null, lang);
+        if (extracted) {
+          Object.assign(ctx.wizard.state.reportData, extracted);
+        }
+        logger.info("Telegram voice report processed", {
+          telegramId: String(ctx.from?.id || ""),
+          chatId: String(ctx.chat?.id || ""),
+          language: lang,
+          transcriptLength: transcript.length,
+          confidence: transcription?.confidence,
+          elapsedMs: Date.now() - startedAt,
+        });
+        await ctx.reply("✅ Voice processed successfully!");
+      } else {
+        logger.warn("Telegram voice transcription empty", {
+          telegramId: String(ctx.from?.id || ""),
+          chatId: String(ctx.chat?.id || ""),
+          language: lang,
+          elapsedMs: Date.now() - startedAt,
+        });
+        await ctx.reply("⚠️ Could not transcribe that voice note. Please try again or type the details.");
+      }
+    } catch (error) {
+      logger.error("Voice transcription error:", { error: error.message, stack: error.stack });
+      await ctx.reply("⚠️ Voice processing failed. You can continue with text or photo.");
     }
   }
 
@@ -657,7 +754,9 @@ ${casePreview}
     };
 
     if (questions[field]) {
+      ctx.session.awaitingReportField = field;
       await ctx.reply(questions[field]);
+      await ctx.reply("You can reply by text or send a voice note.");
     }
   }
 
@@ -1059,6 +1158,11 @@ setupActions() {
   this.bot.action("text_report", async (ctx) => {
     await ctx.answerCbQuery();
     await ctx.reply("📝 Please describe the missing person and circumstances.");
+  });
+
+  this.bot.action("voice_report", async (ctx) => {
+    await ctx.answerCbQuery();
+    await ctx.reply("🎤 Please send a Telegram voice note describing the missing person and last seen location.");
   });
 
   this.bot.action("confirm_create_case", async (ctx) => {

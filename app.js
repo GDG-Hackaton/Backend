@@ -30,6 +30,8 @@ import logger from "./utils/logger.js";
 import channelService from "./services/telegramChannelService.js";
 import socialScraperService from "./services/socialScraper.js";
 import { broadcastService } from "./services/broadcastService.js";
+import { monitoringService } from "./services/monitoringService.js";
+import { metricsService } from "./services/metricsService.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -241,6 +243,32 @@ class Application {
       next();
     });
 
+    // Lightweight production observability (response time + error rate)
+    this.app.use((req, res, next) => {
+      const start = Date.now();
+      res.on("finish", () => {
+        const duration = Date.now() - start;
+        // API call counters (system-wide metrics)
+        metricsService.recordAPICall();
+        if (res.statusCode >= 500) {
+          metricsService.recordError();
+          monitoringService.recordError(
+            req.route?.path || req.originalUrl,
+            req.method,
+            new Error(`HTTP_${res.statusCode}`),
+            res.statusCode,
+          );
+        }
+        monitoringService.recordResponseTime(
+          req.route?.path || req.originalUrl,
+          req.method,
+          duration,
+          res.statusCode,
+        );
+      });
+      next();
+    });
+
     // Request logging
     this.app.use(
       morgan(env.isProduction ? "combined" : "dev", {
@@ -368,6 +396,19 @@ class Application {
         requestId: req.requestId,
       });
 
+      // Best-effort operational metrics
+      try {
+        monitoringService.recordError(
+          req.route?.path || req.originalUrl,
+          req.method,
+          err,
+          err.status || err.statusCode || 500,
+        );
+        metricsService.recordError();
+      } catch {
+        // never block error responses
+      }
+
       if (err.name === "ValidationError") {
         return res.status(400).json({
           success: false,
@@ -412,11 +453,31 @@ class Application {
 
   async initializeServices() {
     try {
+      await Promise.allSettled([
+        monitoringService.initialize(),
+        metricsService.initialize(),
+      ]);
       chatService.initializeSocket(this.server);
       if (typeof emailService.initialize === "function") {
         await emailService.initialize();
       }
       await broadcastService.initialize();
+
+      // Track active connections + db connectivity periodically (best-effort)
+      const connectionsInterval = setInterval(() => {
+        this.server.getConnections?.((err, count) => {
+          if (!err && typeof count === "number") {
+            monitoringService.recordActiveConnections(count);
+          }
+        });
+
+        const connectedDbs = Array.isArray(mongoose.connections)
+          ? mongoose.connections.filter((conn) => conn.readyState === 1).length
+          : 0;
+        monitoringService.recordDatabaseConnections(connectedDbs);
+      }, 30000);
+      this.cronTasks.push({ stop: () => clearInterval(connectionsInterval) });
+
       if (env.SCRAPER_ENABLED) {
         const scraperTask = socialScraperService.startScheduler({
           runOnStartup: env.SCRAPER_RUN_ON_STARTUP,

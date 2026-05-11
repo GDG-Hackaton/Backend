@@ -5,6 +5,19 @@ import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
 
 class PostService {
+  buildBrowseCacheKey(filters = {}, page = 1, limit = 20) {
+    const normalizedFilters = Object.keys(filters || {})
+      .sort()
+      .reduce((acc, key) => {
+        const value = filters[key];
+        if (value === undefined || value === null || value === "") return acc;
+        acc[key] = value;
+        return acc;
+      }, {});
+
+    return `wanted:posts:browse:${page}:${limit}:${JSON.stringify(normalizedFilters)}`;
+  }
+
   async createPost(userId, postData) {
     const profile = await WantedProfile.findOne({ userId });
 
@@ -51,6 +64,16 @@ class PostService {
   async browsePosts(filters = {}, page = 1, limit = 20) {
     const query = { status: 'active' };
 
+    const cacheKey = this.buildBrowseCacheKey(filters, page, limit);
+    const cached = await redis.get(cacheKey).catch(() => null);
+    if (cached) {
+      try {
+        return JSON.parse(cached);
+      } catch {
+        // ignore cache parse errors
+      }
+    }
+
     if (filters.city) {
       query.city = { $regex: filters.city, $options: 'i' };
     }
@@ -83,7 +106,7 @@ class PostService {
       WantedPost.countDocuments(query),
     ]);
 
-    return {
+    const result = {
       posts,
       pagination: {
         page,
@@ -92,6 +115,11 @@ class PostService {
         pages: Math.ceil(total / limit),
       },
     };
+
+    // Short TTL: protects DB during spikes but stays fresh.
+    await redis.setex(cacheKey, 30, JSON.stringify(result)).catch(() => undefined);
+
+    return result;
   }
 
   async getUserPosts(userId, status = null) {

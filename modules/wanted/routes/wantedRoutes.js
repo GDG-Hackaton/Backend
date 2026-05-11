@@ -40,7 +40,7 @@ const router = Router();
 
 router.get(
   '/posts',
-//   rateLimiters.browse,
+  rateLimiters.browse,
   optionalWantedAuth,
   validateQuery(browsePostsSchema),
   postController.browsePosts
@@ -48,7 +48,7 @@ router.get(
 
 router.get(
   '/posts/:id',
-//   rateLimiters.api,
+  rateLimiters.api,
   optionalWantedAuth,
   validateParams(z.object({ id: z.string() })),
   postController.getPost
@@ -56,7 +56,7 @@ router.get(
 
 router.post(
   '/posts/:id/share',
-//   rateLimiters.api,
+  rateLimiters.api,
   optionalWantedAuth,
   validateParams(z.object({ id: z.string() })),
   postController.generateShareLink
@@ -104,7 +104,7 @@ router.get(
 
 router.post(
   '/profile',
-//   rateLimiters.api,
+  rateLimiters.api,
   requireBaseAuth,
   validate(createProfileSchema),
   profileController.createProfile
@@ -157,7 +157,7 @@ router.get(
 
 router.post(
   '/verify/phone',
-//   rateLimiters.verification,
+  rateLimiters.verification,
   requireWantedAuth,
   validate(z.object({ phoneNumber: z.string() })),
   verificationController.sendPhoneCode
@@ -194,7 +194,7 @@ router.post(
 
 router.post(
   '/posts',
-//   rateLimiters.createPost,
+  rateLimiters.createPost,
   requireWantedAuth,
   validate(createPostSchema),
   postController.createPost
@@ -243,7 +243,7 @@ router.post(
 
 router.post(
   '/posts/:id/claim',
-//   rateLimiters.claim,
+  rateLimiters.claim,
   requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
   validate(createClaimSchema),submitClaim
