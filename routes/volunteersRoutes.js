@@ -39,15 +39,6 @@ router.post("/register", authenticate, async (req, res) => {
       });
     }
 
-    // Avoid assigning the same deviceId to multiple accounts.
-    const existing = await User.findOne({ deviceId: deviceId.trim() });
-    if (existing && String(existing._id) !== String(currentUser._id)) {
-      return res.status(400).json({
-        success: false,
-        error: "This deviceId is already registered",
-      });
-    }
-
     currentUser.deviceId = deviceId.trim();
     if (typeof name === "string" && name.trim()) currentUser.name = name.trim();
     if (typeof phone === "string") {
