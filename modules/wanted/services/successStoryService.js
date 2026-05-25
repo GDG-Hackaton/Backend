@@ -6,8 +6,26 @@ import { env } from '../../../config/env.js';
 import fs from 'fs/promises';
 import path from 'path';
 import sharp from 'sharp';
+import { buildPublicAssetUrl } from '../../../utils/publicAssetUrl.js';
 
 class SuccessStoryService {
+  normalizePhoto(photo) {
+    if (!photo || typeof photo !== 'object') return photo;
+    return {
+      ...photo,
+      url: buildPublicAssetUrl(photo.url),
+      thumbnailUrl: buildPublicAssetUrl(photo.thumbnailUrl),
+    };
+  }
+
+  normalizePosterProfile(profile = {}) {
+    if (!profile || typeof profile !== 'object') return profile;
+    return {
+      ...profile,
+      avatarUrl: buildPublicAssetUrl(profile.avatarUrl),
+    };
+  }
+
   normalizeStoryText(input, fallback = '') {
     if (typeof input === 'string') {
       return input.trim();
@@ -105,8 +123,8 @@ class SuccessStoryService {
       await fs.unlink(file.path).catch(() => {});
 
       photos.push({
-        url: `/uploads/stories/${postId}/${filename}`,
-        thumbnailUrl: `/uploads/stories/${postId}/thumb-${filename}`,
+        url: buildPublicAssetUrl(`/uploads/stories/${postId}/${filename}`),
+        thumbnailUrl: buildPublicAssetUrl(`/uploads/stories/${postId}/thumb-${filename}`),
         caption: '',
       });
 
@@ -152,42 +170,48 @@ class SuccessStoryService {
       WantedPost.countDocuments(query),
     ]);
 
-    const formattedStories = stories.map(story => ({
-      _id: story._id,
-      postId: story._id,
-      title: this.getLocalizedText(story.successStory?.title, language),
-      story: this.getLocalizedText(story.successStory?.story, language),
-      successStory: {
-        title: story.successStory?.title,
-        story: story.successStory?.story,
-        photos: story.successStory?.photos || [],
+    const formattedStories = stories.map((story) => {
+      const normalizedPosterProfile = this.normalizePosterProfile(story.posterProfile);
+      const normalizedPhotos = (story.successStory?.photos || []).map((photo) =>
+        this.normalizePhoto(photo),
+      );
+      return {
+        _id: story._id,
+        postId: story._id,
+        title: this.getLocalizedText(story.successStory?.title, language),
+        story: this.getLocalizedText(story.successStory?.story, language),
+        successStory: {
+          title: story.successStory?.title,
+          story: story.successStory?.story,
+          photos: normalizedPhotos,
+          likes: story.successStory?.likes || 0,
+          comments: story.successStory?.comments || [],
+          createdAt: story.successStory?.createdAt,
+        },
+        memoryText: story.memoryText,
+        excerpt: `${this.getLocalizedText(story.successStory?.story, language).substring(0, 200)}...`,
+        photos: normalizedPhotos,
         likes: story.successStory?.likes || 0,
-        comments: story.successStory?.comments || [],
-        createdAt: story.successStory?.createdAt
-      },
-      memoryText: story.memoryText,
-      excerpt: `${this.getLocalizedText(story.successStory?.story, language).substring(0, 200)}...`,
-      photos: story.successStory?.photos || [],
-      likes: story.successStory?.likes || 0,
-      commentsCount: (story.successStory?.comments || []).length,
-      city: story.city,
-      year: story.year,
-      category: story.category,
-      poster: {
-        name: story.posterProfile?.realName || 'Anonymous',
-        trustScore: story.posterProfile?.trustScore || 0,
-        city: story.posterProfile?.connectionCity || '',
-        avatar: story.posterProfile?.realName?.[0]?.toUpperCase() || '?',
-        avatarUrl: story.posterProfile?.avatarUrl,
-      },
-      posterProfile: {
-        realName: story.posterProfile?.realName || 'Anonymous',
-        trustScore: story.posterProfile?.trustScore || 0,
-        avatarUrl: story.posterProfile?.avatarUrl,
-      },
-      createdAt: story.successStory?.createdAt || story.createdAt,
-      updatedAt: story.successStory?.updatedAt,
-    }));
+        commentsCount: (story.successStory?.comments || []).length,
+        city: story.city,
+        year: story.year,
+        category: story.category,
+        poster: {
+          name: normalizedPosterProfile?.realName || 'Anonymous',
+          trustScore: normalizedPosterProfile?.trustScore || 0,
+          city: normalizedPosterProfile?.connectionCity || '',
+          avatar: normalizedPosterProfile?.realName?.[0]?.toUpperCase() || '?',
+          avatarUrl: normalizedPosterProfile?.avatarUrl,
+        },
+        posterProfile: {
+          realName: normalizedPosterProfile?.realName || 'Anonymous',
+          trustScore: normalizedPosterProfile?.trustScore || 0,
+          avatarUrl: normalizedPosterProfile?.avatarUrl,
+        },
+        createdAt: story.successStory?.createdAt || story.createdAt,
+        updatedAt: story.successStory?.updatedAt,
+      };
+    });
 
     const result = {
       stories: formattedStories,
@@ -227,21 +251,24 @@ class SuccessStoryService {
       .limit(limit)
       .lean();
 
-    const formatted = stories.map(story => ({
-      _id: story._id,
-      title: this.getLocalizedText(story.successStory?.title, language),
-      story: this.getLocalizedText(story.successStory?.story, language),
-      photos: story.successStory?.photos || [],
-      likes: story.successStory?.likes || 0,
-      city: story.city,
-      year: story.year,
-      poster: {
-        name: story.posterProfile?.realName,
-        avatar: story.posterProfile?.realName?.[0]?.toUpperCase() || '?',
-        city: story.posterProfile?.connectionCity,
-      },
-      createdAt: story.successStory?.createdAt,
-    }));
+    const formatted = stories.map(story => {
+      const normalizedPosterProfile = this.normalizePosterProfile(story.posterProfile);
+      return {
+        _id: story._id,
+        title: this.getLocalizedText(story.successStory?.title, language),
+        story: this.getLocalizedText(story.successStory?.story, language),
+        photos: (story.successStory?.photos || []).map((photo) => this.normalizePhoto(photo)),
+        likes: story.successStory?.likes || 0,
+        city: story.city,
+        year: story.year,
+        poster: {
+          name: normalizedPosterProfile?.realName,
+          avatar: normalizedPosterProfile?.realName?.[0]?.toUpperCase() || '?',
+          city: normalizedPosterProfile?.connectionCity,
+        },
+        createdAt: story.successStory?.createdAt,
+      };
+    });
 
     await redis.setex(cacheKey, 3600, JSON.stringify(formatted));
     return formatted;
@@ -259,22 +286,26 @@ class SuccessStoryService {
       throw new Error('STORY_NOT_FOUND');
     }
 
+    const normalizedPosterProfile = this.normalizePosterProfile(
+      post.posterProfile?.toObject ? post.posterProfile.toObject() : post.posterProfile,
+    );
+
     return {
       _id: post._id,
       title: this.getLocalizedText(post.successStory.title, language),
       story: this.getLocalizedText(post.successStory.story, language),
-      photos: post.successStory.photos || [],
+      photos: (post.successStory.photos || []).map((photo) => this.normalizePhoto(photo)),
       likes: post.successStory.likes || 0,
       comments: post.successStory.comments || [],
       city: post.city,
       year: post.year,
       category: post.category,
       poster: {
-        name: post.posterProfile?.realName,
-        trustScore: post.posterProfile?.trustScore,
-        city: post.posterProfile?.connectionCity,
-        reconnections: post.posterProfile?.successfulReconnections || 0,
-        avatarUrl: post.posterProfile?.avatarUrl,
+        name: normalizedPosterProfile?.realName,
+        trustScore: normalizedPosterProfile?.trustScore,
+        city: normalizedPosterProfile?.connectionCity,
+        reconnections: normalizedPosterProfile?.successfulReconnections || 0,
+        avatarUrl: normalizedPosterProfile?.avatarUrl,
       },
       createdAt: post.successStory.createdAt,
     };
@@ -342,25 +373,28 @@ class SuccessStoryService {
       .sort({ 'successStory.createdAt': -1 })
       .lean();
 
-    return posts.map((post) => ({
-      _id: post._id,
-      postId: post._id,
-      title: post.successStory?.title || {},
-      story: post.successStory?.story || {},
-      city: post.city,
-      year: post.year,
-      category: post.category,
-      likes: post.successStory?.likes || 0,
-      comments: post.successStory?.comments || [],
-      photos: post.successStory?.photos || [],
-      createdAt: post.successStory?.createdAt || post.createdAt,
-      poster: {
-        name: post.posterProfile?.realName || 'Anonymous',
-        trustScore: post.posterProfile?.trustScore || 0,
-        city: post.posterProfile?.connectionCity || '',
-        avatarUrl: post.posterProfile?.avatarUrl,
-      },
-    }));
+    return posts.map((post) => {
+      const normalizedPosterProfile = this.normalizePosterProfile(post.posterProfile);
+      return {
+        _id: post._id,
+        postId: post._id,
+        title: post.successStory?.title || {},
+        story: post.successStory?.story || {},
+        city: post.city,
+        year: post.year,
+        category: post.category,
+        likes: post.successStory?.likes || 0,
+        comments: post.successStory?.comments || [],
+        photos: (post.successStory?.photos || []).map((photo) => this.normalizePhoto(photo)),
+        createdAt: post.successStory?.createdAt || post.createdAt,
+        poster: {
+          name: normalizedPosterProfile?.realName || 'Anonymous',
+          trustScore: normalizedPosterProfile?.trustScore || 0,
+          city: normalizedPosterProfile?.connectionCity || '',
+          avatarUrl: normalizedPosterProfile?.avatarUrl,
+        },
+      };
+    });
   }
 
   async updatePosterTrust(posterProfileId) {

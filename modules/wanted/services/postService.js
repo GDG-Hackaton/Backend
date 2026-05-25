@@ -190,8 +190,9 @@ class PostService {
       throw new Error('POST_NOT_FOUND');
     }
 
-    const isAdmin = options.userRole && String(options.userRole).toLowerCase() === 'admin';
-    if (!isAdmin && post.poster.toString() !== userId.toString()) {
+    const normalizedRole = String(options.userRole || '').trim().toLowerCase();
+    const canManageReconnect = ['admin', 'coordinator'].includes(normalizedRole);
+    if (!canManageReconnect && post.poster.toString() !== userId.toString()) {
       throw new Error('UNAUTHORIZED');
     }
 

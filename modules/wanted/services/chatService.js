@@ -11,6 +11,7 @@ import { fileURLToPath } from "url";
 import emailService from "../../../services/emailService.js";
 import { getMessage } from "../utils/messages.js";
 import logger from "../../../utils/logger.js";
+import { buildPublicAssetUrl } from "../../../utils/publicAssetUrl.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -466,7 +467,7 @@ class ChatService {
     const metadata = await sharp(file.path).metadata();
 
     return {
-      url: relativePath,
+      url: buildPublicAssetUrl(relativePath),
       width: metadata.width,
       height: metadata.height,
     };
@@ -479,7 +480,7 @@ class ChatService {
     const relativePath =
       markerIndex >= 0 ? normalizedPath.slice(markerIndex) : `/uploads/wanted/chat/${file.filename}`;
     return {
-      url: relativePath,
+      url: buildPublicAssetUrl(relativePath),
       size: file.size,
       mimeType: file.mimetype,
     };
@@ -667,7 +668,11 @@ class ChatService {
   async deleteMessage(messageId, userId) {
     const message = await Message.findById(messageId);
     if (!message) {
-      throw new Error("MESSAGE_NOT_FOUND");
+      return {
+        deleted: false,
+        alreadyDeleted: true,
+        messageId,
+      };
     }
 
     // Verify ownership
@@ -699,7 +704,11 @@ class ChatService {
       });
     }
 
-    return true;
+    return {
+      deleted: true,
+      messageId,
+      roomId: message.chatRoom.toString(),
+    };
   }
 }
 

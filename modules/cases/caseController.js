@@ -1321,7 +1321,7 @@ export const searchCases = async (req, res) => {
             { "person.name": { $regex: escapedQ, $options: "i" } },
             { "person.description": { $regex: escapedQ, $options: "i" } },
             { caseId: { $regex: escapedQ, $options: "i" } },
-            { "lastSeen.address": { $regex: escapedQ, $options: "i" } },
+            { "lastSeen.location.address": { $regex: escapedQ, $options: "i" } },
           ],
         },
       ],

@@ -4,6 +4,7 @@ import { Claim } from '../models/Claim.js';
 import trustService from '../services/trustService.js';
 import { getMessage } from '../utils/messages.js';
 import logger from '../../../utils/logger.js';
+import { buildPublicAssetUrl } from '../../../utils/publicAssetUrl.js';
 
 class ProfileController {
   constructor() {
@@ -32,7 +33,10 @@ class ProfileController {
 
       // Generate public URL for the avatar
       const filename = req.file.filename;
-      const avatarUrl = `/uploads/wanted/profiles/${filename}`;
+      const avatarUrl = buildPublicAssetUrl(
+        `/uploads/wanted/profiles/${filename}`,
+        req,
+      );
 
       // Update profile if it exists (for existing profiles updating their avatar)
       if (profile) {
@@ -62,7 +66,10 @@ class ProfileController {
         });
       }
 
-      const identityPhotoUrl = `/uploads/wanted/profiles/${req.file.filename}`;
+      const identityPhotoUrl = buildPublicAssetUrl(
+        `/uploads/wanted/profiles/${req.file.filename}`,
+        req,
+      );
 
       if (profile) {
         profile.identityPhotoUrl = identityPhotoUrl;
@@ -162,11 +169,17 @@ class ProfileController {
       ]);
 
       const trustLevel = trustService.getTrustLevel(profile.trustScore);
+      const profileObject = profile.toObject();
 
       res.json({
         success: true,
         data: {
-          ...profile.toObject(),
+          ...profileObject,
+          avatarUrl: buildPublicAssetUrl(profileObject.avatarUrl, req),
+          identityPhotoUrl: buildPublicAssetUrl(
+            profileObject.identityPhotoUrl,
+            req,
+          ),
           stats: {
             activePosts,
             reconnectedPosts,
@@ -253,10 +266,17 @@ class ProfileController {
         WantedPost.countDocuments({ poster: userId, status: 'reconnected' }),
       ]);
 
+      const profileObject = profile.toObject();
+
       res.json({
         success: true,
         data: {
-          ...profile.toObject(),
+          ...profileObject,
+          avatarUrl: buildPublicAssetUrl(profileObject.avatarUrl, req),
+          identityPhotoUrl: buildPublicAssetUrl(
+            profileObject.identityPhotoUrl,
+            req,
+          ),
           stats: { activePosts, reconnectedPosts },
         },
       });

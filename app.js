@@ -22,6 +22,7 @@ import scraperRoutes from "./routes/scrapperRoutes.js";
 import fundingRoutes from "./routes/fundingRoutes.js";
 import generalRoutes from "./routes/generalRoutes.js";
 import predictionsRoutes from "./routes/predictionsRoutes.js";
+import searchStrategyRoutes from "./routes/searchStrategyRoutes.js";
 import broadcastRoutes from "./modules/broadcast/broadcastRoutes.js";
 import volunteersRoutes from "./routes/volunteersRoutes.js";
 import { cleanupOldUploads } from "./modules/wanted/middleware/upload.js";
@@ -318,6 +319,7 @@ class Application {
     this.app.use("/api/dashboard", dashboardRoutes);
     this.app.use("/api/scrape", scraperRoutes);
     this.app.use("/api/funding", fundingRoutes);
+    this.app.use("/api/search-strategy", searchStrategyRoutes);
     this.app.use("/api/broadcast", broadcastRoutes);
     this.app.use("/api", generalRoutes);
     this.app.use("/api/wanted", wantedRoutes);

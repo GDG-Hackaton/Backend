@@ -296,28 +296,24 @@ export class MatchingEngine {
 
     // Merge volunteer assignments
     if (
-      duplicateCase.volunteerAssignments &&
-      duplicateCase.volunteerAssignments.length > 0
+      duplicateCase.assignedVolunteers &&
+      duplicateCase.assignedVolunteers.length > 0
     ) {
-      primaryCase.volunteerAssignments = [
-        ...(primaryCase.volunteerAssignments || []),
-        ...duplicateCase.volunteerAssignments,
+      primaryCase.assignedVolunteers = [
+        ...(primaryCase.assignedVolunteers || []),
+        ...duplicateCase.assignedVolunteers,
       ];
     }
 
     // Update metadata
-    primaryCase.mergedCases = [
-      ...(primaryCase.mergedCases || []),
-      {
-        caseId: duplicateCase.caseId,
-        mergedAt: new Date(),
-        mergedBy: adminUserId,
-      },
+    primaryCase.mergedFrom = [
+      ...(primaryCase.mergedFrom || []),
+      duplicateCase.caseId,
     ];
 
     // Mark duplicate as merged
     duplicateCase.status = "merged";
-    duplicateCase.mergedInto = primaryCase.caseId;
+    duplicateCase.mergedTo = primaryCase.caseId;
 
     await primaryCase.save();
     await duplicateCase.save();

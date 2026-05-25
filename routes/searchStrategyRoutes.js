@@ -25,7 +25,7 @@ router.post('/generate/:caseId', authenticate, requireAdmin, async (req, res) =>
     // Save strategy to case
     await Case.findOneAndUpdate(
       { caseId },
-      { 'searchStrategy': strategy }
+      { 'aiData.searchStrategy': strategy }
     );
     
     res.json({
@@ -46,7 +46,7 @@ router.get('/:caseId', optionalWantedAuth, async (req, res) => {
   try {
     const { caseId } = req.params;
     
-    const caseData = await Case.findOne({ caseId }).select('searchStrategy');
+    const caseData = await Case.findOne({ caseId }).select('aiData.searchStrategy');
     
     if (!caseData) {
       return res.status(404).json({ success: false, error: 'Case not found' });
@@ -54,7 +54,7 @@ router.get('/:caseId', optionalWantedAuth, async (req, res) => {
     
     res.json({
       success: true,
-      data: caseData.searchStrategy || null
+      data: caseData.aiData?.searchStrategy || null
     });
     
   } catch (error) {
@@ -70,11 +70,14 @@ router.patch('/:caseId/zones/:zoneId', authenticate, async (req, res) => {
     
     const caseData = await Case.findOne({ caseId });
     
-    if (!caseData?.searchStrategy) {
+    if (!caseData?.aiData?.searchStrategy) {
       return res.status(404).json({ success: false, error: 'Strategy not found' });
     }
     
-    const zone = caseData.searchStrategy.zones.find(z => z.id === zoneId);
+    const zones = Array.isArray(caseData.aiData.searchStrategy.zones)
+      ? caseData.aiData.searchStrategy.zones
+      : [];
+    const zone = zones.find(z => z.id === zoneId);
     if (zone) {
       zone.searchStatus = status;
       zone.searchedBy = searchedBy;
