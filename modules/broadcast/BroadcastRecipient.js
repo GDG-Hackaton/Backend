@@ -1,0 +1,57 @@
+import mongoose from "mongoose";
+
+const broadcastRecipientSchema = new mongoose.Schema({
+  platform: {
+    type: String,
+    enum: ["telegram", "sms"],
+    required: true,
+  },
+  identifier: {
+    type: String,
+    required: true,
+    // For telegram: chat_id, sms: phone number
+  },
+  name: {
+    type: String,
+    default: "",
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  priority: {
+    type: String,
+    enum: ["HIGH", "MEDIUM", "LOW"],
+    default: "MEDIUM",
+  },
+  language: {
+    type: String,
+    default: "en",
+  },
+  tags: [String], // For filtering/categorization
+  lastUsed: Date,
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+// Compound index for efficient queries
+broadcastRecipientSchema.index({ platform: 1, isActive: 1 });
+broadcastRecipientSchema.index({ platform: 1, priority: 1 });
+
+// Update the updatedAt field on save
+broadcastRecipientSchema.pre("save", function () {
+  this.updatedAt = new Date();
+});
+
+const BroadcastRecipient = mongoose.model(
+  "BroadcastRecipient",
+  broadcastRecipientSchema,
+);
+
+export default BroadcastRecipient;

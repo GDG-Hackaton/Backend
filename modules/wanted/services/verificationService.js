@@ -1,20 +1,23 @@
 import crypto from 'crypto';
-import twilio from 'twilio';
-import { WantedProfile } from '../index.js';
+import { WantedProfile } from '../models/WantedProfile.js';
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
 import logger from '../../../utils/logger.js';
+import SMSGatewayService from '../../../services/smsGateway.js';
 
 class VerificationService {
-  constructor() {
-    this.twilioClient = env.TWILIO_ENABLED
-      ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
-      : null;
+  validatePhoneNumber(phoneNumber) {
+    return SMSGatewayService.validatePhoneNumber(phoneNumber);
   }
 
   async sendPhoneVerificationCode(phoneNumber, userId) {
     try {
-      const formattedPhone = this.formatPhoneNumber(phoneNumber);
+      const validation = this.validatePhoneNumber(phoneNumber);
+      if (!validation.valid) {
+        throw new Error('INVALID_PHONE');
+      }
+
+      const formattedPhone = validation.e164;
       const attemptsKey = `wanted:verify:attempts:${formattedPhone}`;
       const attempts = await redis.incr(attemptsKey);
       await redis.expire(attemptsKey, 3600);
@@ -26,19 +29,31 @@ class VerificationService {
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       await redis.setex(`wanted:verify:phone:${userId}:${formattedPhone}`, 600, code);
 
-      if (this.twilioClient) {
-        await this.twilioClient.messages.create({
-          body: this.getVerificationMessage(code, 'en'),
-          to: formattedPhone,
-          from: env.TWILIO_PHONE_NUMBER,
-        });
+      if (SMSGatewayService.hasConfiguredProvider()) {
+        const smsResult = await SMSGatewayService.sendSMS(
+          validation.number,
+          this.getVerificationMessage(code, 'en'),
+        );
+
+        if (!smsResult.success) {
+          throw new Error('SMS_SEND_FAILED');
+        }
       } else {
-        logger.info('Verification code generated without Twilio delivery', {
+        logger.info('Verification code generated without SMS delivery', {
           userId,
           phoneNumber: formattedPhone,
           code,
         });
+
+        if (env.isProduction) {
+          throw new Error('SMS_SEND_FAILED');
+        }
       }
+
+      await WantedProfile.findOneAndUpdate(
+        { userId },
+        { phoneNumber: formattedPhone, phoneVerified: false },
+      );
 
       return {
         success: true,
@@ -47,6 +62,10 @@ class VerificationService {
       };
     } catch (error) {
       if (error.message === 'TOO_MANY_ATTEMPTS') {
+        throw error;
+      }
+
+      if (error.message === 'INVALID_PHONE' || error.message === 'SMS_SEND_FAILED') {
         throw error;
       }
 
@@ -85,7 +104,6 @@ class VerificationService {
         phoneNumber: formattedPhone,
         phoneVerified: true,
       },
-      { upsert: true },
     );
 
     const trustService = (await import('./trustService.js')).default;
@@ -153,8 +171,12 @@ async verifyTelegram(code, telegramId) {
 }
 
   formatPhoneNumber(phoneNumber) {
-    const cleaned = phoneNumber.replace(/\D/g, '');
-    return `+${cleaned}`;
+    const validation = this.validatePhoneNumber(phoneNumber);
+    if (!validation.valid) {
+      throw new Error('INVALID_PHONE');
+    }
+
+    return validation.e164;
   }
 
   async isPhoneVerified(userId) {

@@ -4,7 +4,6 @@ import { submitClaim, getPendingClaims, getMyClaims, reviewClaim, withdrawClaim 
 import chatController from '../controllers/chatController.js';
 import profileController from '../controllers/profileController.js';
 import verificationController from '../controllers/verificationController.js';
-import videoCallController from '../controllers/videoCallController.js';
 import successStoryController from '../controllers/successStoryController.js';
 import { 
   requireBaseAuth, 
@@ -14,7 +13,13 @@ import {
 } from '../middleware/auth.js';
 import { validate, validateQuery, validateParams } from '../middleware/validate.js';
 import { rateLimiters } from '../middleware/rateLimit.js';
-import { chatUpload, handleUploadError } from '../middleware/upload.js';
+import {
+  avatarUpload,
+  chatUpload,
+  chatVoiceUpload,
+  handleUploadError,
+  identityPhotoUpload,
+} from '../middleware/upload.js';
 import { 
   createPostSchema, 
   updatePostSchema, 
@@ -33,12 +38,9 @@ import { z } from 'zod';
 const router = Router();
 
 
-// PUBLIC ROUTES (No authentication required)
-
-
 router.get(
   '/posts',
-//   rateLimiters.browse,
+  rateLimiters.browse,
   optionalWantedAuth,
   validateQuery(browsePostsSchema),
   postController.browsePosts
@@ -46,7 +48,7 @@ router.get(
 
 router.get(
   '/posts/:id',
-//   rateLimiters.api,
+  rateLimiters.api,
   optionalWantedAuth,
   validateParams(z.object({ id: z.string() })),
   postController.getPost
@@ -54,7 +56,7 @@ router.get(
 
 router.post(
   '/posts/:id/share',
-//   rateLimiters.api,
+  rateLimiters.api,
   optionalWantedAuth,
   validateParams(z.object({ id: z.string() })),
   postController.generateShareLink
@@ -102,10 +104,26 @@ router.get(
 
 router.post(
   '/profile',
-//   rateLimiters.api,
+  rateLimiters.api,
   requireBaseAuth,
   validate(createProfileSchema),
   profileController.createProfile
+);
+
+router.post(
+  '/profile/avatar',
+  requireBaseAuthWithProfile,
+  avatarUpload.single('avatar'),
+  handleUploadError,
+  profileController.uploadAvatar
+);
+
+router.post(
+  '/profile/identity-photo',
+  requireBaseAuthWithProfile,
+  identityPhotoUpload.single('identityPhoto'),
+  handleUploadError,
+  profileController.uploadIdentityPhoto
 );
 
 router.get(
@@ -139,7 +157,7 @@ router.get(
 
 router.post(
   '/verify/phone',
-//   rateLimiters.verification,
+  rateLimiters.verification,
   requireWantedAuth,
   validate(z.object({ phoneNumber: z.string() })),
   verificationController.sendPhoneCode
@@ -176,7 +194,7 @@ router.post(
 
 router.post(
   '/posts',
-//   rateLimiters.createPost,
+  rateLimiters.createPost,
   requireWantedAuth,
   validate(createPostSchema),
   postController.createPost
@@ -208,7 +226,7 @@ router.delete(
 
 router.post(
   '/posts/:id/reconnected',
-  requireWantedAuth,
+  requireBaseAuth,
   validateParams(z.object({ id: z.string() })),
   validate(z.object({
     successStory: z.object({
@@ -225,7 +243,7 @@ router.post(
 
 router.post(
   '/posts/:id/claim',
-//   rateLimiters.claim,
+  rateLimiters.claim,
   requireWantedAuth,
   validateParams(z.object({ id: z.string() })),
   validate(createClaimSchema),submitClaim
@@ -298,6 +316,13 @@ router.post(
   chatController.sendMessage
 );
 
+router.delete(
+  '/chat/messages/:messageId',
+  requireWantedAuth,
+  validateParams(z.object({ messageId: z.string() })),
+  chatController.deleteMessage
+);
+
 router.post(
   '/chat/upload',
   requireWantedAuth,
@@ -307,41 +332,19 @@ router.post(
 );
 
 router.post(
+  '/chat/upload/voice',
+  requireWantedAuth,
+  chatVoiceUpload.single('voice'),
+  handleUploadError,
+  chatController.uploadVoice
+);
+
+router.post(
   '/chat/:roomId/leave',
   requireWantedAuth,
   validateParams(z.object({ roomId: z.string() })),
   chatController.leaveChatRoom
 );
-
-
-// VIDEO CALL ROUTES
-router.post(
-  '/chat/:roomId/video',
-  rateLimiters.api,
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  videoCallController.generateToken
-);
-
-router.post(
-  '/chat/:roomId/video/end',
-  rateLimiters.api,
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  validate(z.object({
-    callId: z.string(),
-    duration: z.number().optional(),
-  })),
-  videoCallController.endCall
-);
-
-router.get(
-  '/chat/:roomId/calls',
-  requireWantedAuth,
-  validateParams(z.object({ roomId: z.string() })),
-  videoCallController.getCallHistory
-);
-
 
 // SUCCESS STORIES ROUTES
 router.post(
@@ -356,12 +359,5 @@ router.post(
 );
 
 
-// WEBHOOK ROUTES
-
-
-router.post(
-  '/webhooks/zegocloud',
-  videoCallController.webhookHandler
-);
 
 export default router;

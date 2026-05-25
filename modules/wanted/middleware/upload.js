@@ -1,29 +1,43 @@
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs/promises';
+import fs, { promises as fsPromises } from 'fs';
+import { fileURLToPath } from 'url';
 import { getMessage } from '../utils/messages.js';
 import { env } from '../../../config/env.js';
 import crypto from 'crypto';
 import logger from '../../../utils/logger.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const resolveUploadRoot = () =>
+  path.resolve(__dirname, '../../../..', env.UPLOAD_PATH || './uploads');
+
 /**
  * Configure multer for file uploads
  */
 const storage = multer.diskStorage({
-  destination: async (req, file, cb) => {
+  destination: (req, file, cb) => {
     try {
-      const dateDir = new Date().toISOString().split('T')[0];
-      const uploadDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat', dateDir);
-      await fs.mkdir(uploadDir, { recursive: true });
+      const isProfilePhoto = ['avatar', 'identityPhoto'].includes(file.fieldname);
+      const subDir = isProfilePhoto ? 'profiles' : path.join('chat', new Date().toISOString().split('T')[0]);
+      
+      const uploadDir = path.join(resolveUploadRoot(), 'wanted', subDir);
+      
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
       cb(null, uploadDir);
     } catch (error) {
       cb(error);
     }
   },
   filename: (req, file, cb) => {
+    const isAvatar = file.fieldname === 'avatar';
+    const isIdentityPhoto = file.fieldname === 'identityPhoto';
     const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
     const ext = path.extname(file.originalname);
-    cb(null, `chat-${uniqueSuffix}${ext}`);
+    const prefix = isAvatar ? 'avatar' : isIdentityPhoto ? 'identity' : 'chat';
+    cb(null, `${prefix}-${uniqueSuffix}${ext}`);
   },
 });
 
@@ -49,6 +63,21 @@ const imageFilter = (req, file, cb) => {
   }
 };
 
+const audioFilter = (req, file, cb) => {
+  const allowedTypes = [
+    'audio/webm',
+    'audio/ogg',
+    'audio/mp4',
+    'audio/mpeg',
+    'audio/wav',
+  ];
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+    return;
+  }
+  cb(new Error('Invalid audio type'), false);
+};
+
 /**
  * Multer instance for chat photos
  */
@@ -57,6 +86,35 @@ export const chatUpload = multer({
   fileFilter: imageFilter,
   limits: {
     fileSize: env.MAX_FILE_SIZE || 5 * 1024 * 1024, // 5MB default
+    files: 1,
+  },
+});
+
+export const avatarUpload = multer({
+  storage,
+  fileFilter: imageFilter,
+  limits: {
+    fileSize: 2 * 1024 * 1024, // 2MB for avatars
+    files: 1,
+  },
+});
+
+export const identityPhotoUpload = multer({
+  storage,
+  fileFilter: imageFilter,
+  limits: {
+    fileSize: 4 * 1024 * 1024, // 4MB for identity photos
+    files: 1,
+  },
+});
+
+export const profileUpload = avatarUpload;
+
+export const chatVoiceUpload = multer({
+  storage,
+  fileFilter: audioFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
     files: 1,
   },
 });
@@ -70,7 +128,14 @@ export const handleUploadError = (err, req, res, next) => {
 
     let message;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      const maxSizeMB = (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024);
+      const fieldSizeLimits = {
+        avatar: 2,
+        identityPhoto: 4,
+        photo: (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024),
+        voice: 10,
+      };
+      const maxSizeMB =
+        fieldSizeLimits[err.field] || (env.MAX_FILE_SIZE || 5 * 1024 * 1024) / (1024 * 1024);
       message = lang === 'am'
         ? `ፋይሉ ከ${maxSizeMB}MB መብለጥ የለበትም።`
         : `File size cannot exceed ${maxSizeMB}MB.`;
@@ -104,17 +169,17 @@ export const handleUploadError = (err, req, res, next) => {
  */
 export const cleanupOldUploads = async (daysOld = 30) => {
   try {
-    const uploadBaseDir = path.join(env.UPLOAD_PATH, 'wanted', 'chat');
+    const uploadBaseDir = path.join(resolveUploadRoot(), 'wanted', 'chat');
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-    const dateDirs = await fs.readdir(uploadBaseDir);
+    const dateDirs = await fsPromises.readdir(uploadBaseDir);
     
     for (const dateDir of dateDirs) {
       const dirDate = new Date(dateDir);
       if (dirDate < cutoffDate) {
         const fullPath = path.join(uploadBaseDir, dateDir);
-        await fs.rm(fullPath, { recursive: true, force: true });
+        await fsPromises.rm(fullPath, { recursive: true, force: true });
         logger.info('Cleaned up old uploads', { dateDir });
       }
     }

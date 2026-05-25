@@ -3,6 +3,7 @@ import * as authService from './auth.service.js';
 import {
   loginSchema,
   registerSchema,
+  googleLoginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
 } from './auth.schema.js';
@@ -67,6 +68,39 @@ export const login = async (req, res) => {
     return errorResponse(
       res,
       error.message || 'Login failed',
+      error.statusCode || 401,
+      error.errors || null,
+    );
+  }
+};
+
+export const googleLogin = async (req, res) => {
+  try {
+    const payload = googleLoginSchema.parse(req.body);
+    const { user, token, refreshToken, isNewUser } =
+      await authService.loginWithGoogle(payload);
+
+    return successResponse(
+      res,
+      {
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          role: user.role,
+        },
+        token,
+        refreshToken,
+        isNewUser,
+      },
+      isNewUser ? 'Google account registered successfully' : 'Google login successful',
+    );
+  } catch (error) {
+    logger.warn('Google login failed', { error: error.message });
+    return errorResponse(
+      res,
+      error.message || 'Google login failed',
       error.statusCode || 401,
       error.errors || null,
     );

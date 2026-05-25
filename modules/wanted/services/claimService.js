@@ -1,5 +1,8 @@
 import bcrypt from 'bcrypt';
-import { Claim, WantedPost, WantedProfile, ChatRoom } from '../index.js';
+import { Claim } from '../models/Claim.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { WantedProfile } from '../models/WantedProfile.js';
+import { ChatRoom } from '../models/ChatRoom.js';
 import { Message } from '../models/Message.js';
 import { redis } from '../../../config/redis.js';
 import { env } from '../../../config/env.js';
@@ -132,7 +135,7 @@ async submitClaim(postId, userId, claimData) {
 
     return Claim.populate(claims, [
       { path: 'post', select: 'memoryText city year category' },
-      { path: 'claimantProfile', select: 'realName trustScore verifiedReconnector' },
+      { path: 'claimantProfile', select: 'realName trustScore verifiedReconnector avatarUrl' },
     ]);
   }
 
@@ -143,7 +146,7 @@ async submitClaim(postId, userId, claimData) {
         select: 'memoryText city year category status poster',
         populate: {
           path: 'posterProfile',
-          select: 'realName',
+          select: 'realName avatarUrl',
         },
       })
       .sort({ createdAt: -1 });

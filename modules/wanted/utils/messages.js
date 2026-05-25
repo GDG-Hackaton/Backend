@@ -91,6 +91,14 @@ export const messages = {
       en: 'This chat has expired',
       am: 'ይህ ቻት ጊዜው አልፎበታል'
     },
+    message_not_found: {
+      en: 'Message not found',
+      am: 'መልእክቱ አልተገኘም'
+    },
+    unauthorized_delete: {
+      en: 'You are not authorized to delete this message',
+      am: 'ይህንን መልእክት ለመሰረዝ አልተፈቀደልዎትም'
+    },
     
     // Video Call Errors
     video_call_not_available: {

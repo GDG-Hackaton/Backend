@@ -76,14 +76,14 @@ claimSchema.statics.canSubmitClaim = async function(postId, userId) {
 
 // Get pending claims for a poster
 claimSchema.statics.getPendingForPoster = async function(posterId) {
-  return this.find()
+  return this.find({ status: 'pending' })
     .populate({
       path: 'post',
       match: { poster: posterId },
     })
     .populate('claimantProfile', 'realName trustScore')
-    .where('status').equals('pending')
-    .sort('-createdAt');
+    .sort('-createdAt')
+    .then((claims) => claims.filter((claim) => Boolean(claim.post)));
 };
 
 export const Claim = mongoose.model('Claim', claimSchema);

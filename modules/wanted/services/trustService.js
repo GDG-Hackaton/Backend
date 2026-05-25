@@ -1,4 +1,6 @@
-import { WantedProfile, WantedPost, Claim } from '../index.js';
+import { WantedProfile } from '../models/WantedProfile.js';
+import { WantedPost } from '../models/WantedPost.js';
+import { Claim } from '../models/Claim.js';
 import { redis } from '../../../config/redis.js';
 
 class TrustService {

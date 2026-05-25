@@ -14,6 +14,10 @@ export const createProfileSchema = (lang = 'en') => z.object({
   displayName: z.string()
     .max(100, getError('max_length', lang, 100))
     .optional(),
+
+  avatarUrl: z.string().optional(),
+  identityPhotoUrl: z.string().optional(),
+  identityPhotoStatus: z.enum(['not_submitted', 'submitted', 'verified', 'rejected']).optional(),
   
   isEthiopianHeritage: z.boolean().default(true),
   

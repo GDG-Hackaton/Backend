@@ -80,6 +80,13 @@ export const env = {
     'http://localhost:5173',
 
   MONGODB_URI: process.env.MONGODB_URI,
+  MONGODB_URI_FALLBACK:
+    process.env.MONGODB_URI_FALLBACK || 'mongodb://127.0.0.1:27017/reunite',
+  MONGODB_CONNECT_RETRIES: parseInteger(process.env.MONGODB_CONNECT_RETRIES, 3),
+  MONGODB_CONNECT_RETRY_DELAY_MS: parseInteger(
+    process.env.MONGODB_CONNECT_RETRY_DELAY_MS,
+    1500,
+  ),
 
   REDIS_HOST: redisHost,
   REDIS_PORT: redisPort,
@@ -111,10 +118,6 @@ export const env = {
   TELEGRAM_ADMIN_CHAT_IDS: splitCsv(process.env.TELEGRAM_ADMIN_CHAT_IDS),
   TELEGRAM_ENABLED: hasValue(process.env.TELEGRAM_BOT_TOKEN),
 
-  ZEGOCLOUD_APP_ID: parseInteger(process.env.ZEGOCLOUD_APP_ID, 0),
-  ZEGOCLOUD_SERVER_SECRET: process.env.ZEGOCLOUD_SERVER_SECRET || '',
-  ZEGOCLOUD_WEBHOOK_SECRET: process.env.ZEGOCLOUD_WEBHOOK_SECRET || '',
-  ENABLE_VIDEO_CALLS: parseBoolean(process.env.ENABLE_VIDEO_CALLS, true),
 
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID || '',
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || '',
@@ -123,6 +126,9 @@ export const env = {
     hasValue(process.env.TWILIO_ACCOUNT_SID) &&
     hasValue(process.env.TWILIO_AUTH_TOKEN) &&
     hasValue(process.env.TWILIO_PHONE_NUMBER),
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
+  GOOGLE_AUTH_ENABLED: hasValue(process.env.GOOGLE_CLIENT_ID),
 
   UPLOAD_PATH: process.env.UPLOAD_PATH || './uploads',
   MAX_FILE_SIZE: parseInteger(process.env.MAX_FILE_SIZE, 5 * 1024 * 1024),
@@ -149,6 +155,15 @@ export const env = {
 
   LOG_LEVEL: process.env.LOG_LEVEL || (isProduction ? 'info' : 'debug'),
   SENTRY_DSN: process.env.SENTRY_DSN || '',
+
+  SCRAPER_ENABLED: parseBoolean(process.env.SCRAPER_ENABLED, isProduction),
+  SCRAPER_RUN_ON_STARTUP: parseBoolean(process.env.SCRAPER_RUN_ON_STARTUP, false),
+
+  CHAPA_SECRET_KEY: process.env.CHAPA_SECRET_KEY || "",
+  CHAPA_WEBHOOK_SECRET: process.env.CHAPA_WEBHOOK_SECRET || "",
+  TELEBIRR_APP_ID: process.env.TELEBIRR_APP_ID || "",
+  TELEBIRR_APP_KEY: process.env.TELEBIRR_APP_KEY || "",
+  TELEBIRR_WEBHOOK_SECRET: process.env.TELEBIRR_WEBHOOK_SECRET || "",
 };
 
 const validationErrors = [];
@@ -202,10 +217,6 @@ if (
   hasValue(env.TELEGRAM_WEBHOOK_URL)
 ) {
   validationWarnings.push('TELEGRAM_WEBHOOK_SECRET is not set. Telegram webhook verification is weaker than recommended.');
-}
-
-if (env.ENABLE_VIDEO_CALLS && (!env.ZEGOCLOUD_APP_ID || !hasValue(env.ZEGOCLOUD_SERVER_SECRET))) {
-  validationWarnings.push('Video calls are enabled but ZEGOCLOUD credentials are incomplete.');
 }
 
 for (const warning of validationWarnings) {

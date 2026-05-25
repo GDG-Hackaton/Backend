@@ -1,18 +1,52 @@
-import axios from 'axios';
-import { env } from '../config/env.js';
-import logger from '../utils/logger.js';
+import axios from "axios";
+import { env } from "../config/env.js";
+import logger from "../utils/logger.js";
 
 class TelegramChannelService {
+  escapeHtml(value = "") {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  getFrontendUrl(path = "") {
+    const base = String(env.FRONTEND_URL || "").replace(/\/+$/, "");
+    const normalizedPath = path ? `/${String(path).replace(/^\/+/, "")}` : "";
+    return `${base}${normalizedPath}`;
+  }
+
+  buildWantedLinks(postId) {
+    return {
+      postUrl: this.getFrontendUrl(`/wanted/post/${postId}`),
+      browseUrl: this.getFrontendUrl("/wanted"),
+    };
+  }
+
+  buildWantedReplyMarkup(postUrl, browseUrl) {
+    return {
+      inline_keyboard: [
+        [{ text: "ሙሉውን ለመመልከት | View This Post", url: postUrl }],
+        [{ text: "ሁሉንም ፍለጋዎችን ለማየት | Browse All Posts", url: browseUrl }],
+      ],
+    };
+  }
+
+  buildBrowseReplyMarkup(browseUrl) {
+    return {
+      inline_keyboard: [[{ text: "አሁኑኑ ያስሱ | Browse Now", url: browseUrl }]],
+    };
+  }
+
   get isConfigured() {
     return Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHANNEL_ID);
   }
-  
-  /**
-   * Send message to channel
-   */
+
   async sendToChannel(text, options = {}) {
     if (!this.isConfigured) {
-      logger.warn('Telegram not configured; skipping channel post');
+      logger.warn("Telegram not configured; skipping channel post");
       return null;
     }
 
@@ -22,7 +56,7 @@ class TelegramChannelService {
         {
           chat_id: env.TELEGRAM_CHANNEL_ID,
           text,
-          parse_mode: 'HTML',
+          parse_mode: "HTML",
           disable_web_page_preview: false,
           link_preview_options: {
             is_disabled: false,
@@ -30,185 +64,184 @@ class TelegramChannelService {
             show_above_text: true,
           },
           ...options,
-        }
+        },
       );
-      
-      logger.info('Posted message to Telegram channel', {
+
+      logger.info("Posted message to Telegram channel", {
         messageId: response.data.result?.message_id,
       });
       return response.data.result;
     } catch (error) {
-      logger.error('Failed to post to Telegram channel', {
+      logger.error("Failed to post to Telegram channel", {
         error: error.response?.data?.description || error.message,
       });
       return null;
     }
   }
 
-  /**
-   * Format and post new wanted post
-   */
   async postNewWantedPost(post, profile) {
-    const personName = post.personDetails?.personName || 'Someone';
-    const nickname = post.personDetails?.nickname ? `"${post.personDetails.nickname}"` : '';
-    const city = post.city || 'Unknown City';
-    const country = post.country || '';
+    const personName = this.escapeHtml(
+      post.personDetails?.personName || "Someone",
+    );
+    const nickname = post.personDetails?.nickname
+      ? `"${this.escapeHtml(post.personDetails.nickname)}"`
+      : "";
+    const city = this.escapeHtml(post.city || "Unknown City");
+    const country = this.escapeHtml(post.country || "");
     const location = country ? `${city}, ${country}` : city;
-    const year = post.year || '';
-    const timeframe = post.timeframe ? ` (${post.timeframe})` : '';
-    const memory = (post.memoryText?.en || post.memoryText?.am || '').slice(0, 200);
-    const postUrl = `${env.FRONTEND_URL}/wanted/post/${post._id}`;
-    const browseUrl = `${env.FRONTEND_URL}/wanted`;
-    
+    const year = this.escapeHtml(post.year || "");
+    const timeframe = post.timeframe
+      ? ` (${this.escapeHtml(post.timeframe)})`
+      : "";
+    const memorySource = post.memoryText?.en || post.memoryText?.am || "";
+    const memory = this.escapeHtml(memorySource.slice(0, 200));
+    const { postUrl, browseUrl } = this.buildWantedLinks(post._id);
+    const posterName = this.escapeHtml(
+      profile?.realName || "A community member",
+    );
+
     const categoryLabels = {
-      childhood_friend: '🧸 Childhood Friend | የልጅነት ጓደኛ',
-      old_neighbor: '🏠 Old Neighbor | የቀድሞ ጎረቤት',
-      former_colleague: '💼 Former Colleague | የቀድሞ የስራ ባልደረባ',
-      school_friend: '📚 School Friend | የትምህርት ቤት ጓደኛ',
-      community_member: '🤝 Community | የማህበረሰብ አባል',
-      event_connection: '🎉 Met at Event | በክስተት የተዋወቅን',
-      family_connection: '👨‍👩‍👧‍👦 Family | የቤተሰብ ግንኙነት',
-      other: '💫 Other | ሌላ',
+      childhood_friend: "Childhood Friend | የልጅነት ጓደኛ",
+      old_neighbor: "Old Neighbor | የቀድሞ ጎረቤት",
+      former_colleague: "Former Colleague | የቀድሞ የስራ ባልደረባ",
+      school_friend: "School Friend | የትምህርት ቤት ጓደኛ",
+      community_member: "Community | አብሮ አደግ",
+      event_connection: "Met at Event | ኢቨንት ላይ የተዋወቁ",
+      family_connection: "Family | የቤተሰብ ግንኙነት",
+      other: "Other | ሌላ",
     };
 
-    const category = categoryLabels[post.category] || '💫 Other | ሌላ';
+    const category = categoryLabels[post.category] || "Other | ሌላ";
 
     const message = [
-      // ── HEADER ──
       `🆕 <b>አዲስ ፍለጋ | NEW SEARCH</b>`,
       ``,
-      // ── PERSON INFO ──
-      `👤 <b>${personName}</b>${nickname ? ' ' + nickname : ''}`,
-      `🏷️ ${category}`,
-      `📍 ${location}`,
-      `📅 ${year}${timeframe}`,
+      `<b>ፈላጊ ${posterName}</b>  <b>ተፈላጊ ${personName}${nickname ? ` ${nickname}` : ""}</b>`,
+      `<b>${personName} is looking for ${personName}${nickname ? ` ${nickname}` : ""}</b>`,
+      `${category}`,
+      `${location}`,
+      `${year}${timeframe}`,
       ``,
-      // ── MEMORY ──
-      `📝 <b>ትዝታ | Memory:</b>`,
-      `<i>"${memory}${post.memoryText?.en?.length > 200 ? '...' : ''}"</i>`,
+      `<b>ያጋሩት ትዝታ | Shared Memory:</b>`,
+      `<i>"${memory}${memorySource.length > 200 ? "..." : ""}"</i>`,
       ``,
-      // ── CLICKABLE BUTTON ──
-      `🔗 <a href="${postUrl}">👆 ሙሉውን ለማግኘት | View This Post</a>`,
-      ``,
-      // ── SECONDARY LINK ──
-      `🔍 <a href="${browseUrl}">ሌሎች ፍለጋዎችን ያስሱ | Browse All Posts</a>`,
-      ``,
-      // ── HASHTAGS ──
-      `#Falagiye #Reunite #${city.replace(/\s+/g, '_')} #Ethiopia`,
-    ].join('\n');
+      `#Felagiye #Reunite #${city.replace(/\s+/g, "_")} #Ethiopia`,
+    ].join("\n");
 
     return this.sendToChannel(message, {
       link_preview_options: {
         is_disabled: false,
-      }
+      },
+      reply_markup: this.buildWantedReplyMarkup(postUrl, browseUrl),
     });
   }
 
-  /**
-   * Post reconnection celebration
-   */
   async postReconnection(post, successStory) {
-    const personName = post.personDetails?.personName || 'Someone';
-    const city = post.city || '';
-    const year = post.year || '';
-    const postUrl = `${env.FRONTEND_URL}/wanted/post/${post._id}`;
-    const browseUrl = `${env.FRONTEND_URL}/wanted`;
-    const story = successStory?.story?.en || successStory?.story?.am || '';
-    
-    const message = [
-      // ── CELEBRATION HEADER ──
-      `🎉🎉🎉 <b>ዳግም ተገናኝተዋል!</b>`,
-      `🎉🎉🎉 <b>REUNITED!</b>`,
-      ``,
-      // ── DETAILS ──
-      `❤️ <b>${personName}</b> እና የሚፈልጉት ሰው ተገናኝተዋል!`,
-      `❤️ <b>${personName}</b> has been reunited!`,
-      ``,
-      `📍 ${city}, ${year}`,
-      ``,
-      // ── STORY ──
-      story ? `💬 <i>"${story.slice(0, 250)}${story.length > 250 ? '...' : ''}"</i>` : '',
-      story ? `` : '',
-      // ── CTA ──
-      `🌟 <b>እርስዎም የሚፈልጉትን ሰው ያግኙ!</b>`,
-      `🌟 <b>Find who you're looking for too!</b>`,
-      ``,
-      // ── CLICKABLE LINKS ──
-      `📖 <a href="${postUrl}">👆 ሙሉ ታሪክ ያንብቡ | Read Full Story</a>`,
-      `🔍 <a href="${browseUrl}">ሌሎችንም ያስሱ | Browse Posts</a>`,
-      ``,
-      // ── HASHTAGS ──
-      `#Reunited #Success #Falagiye #Hope`,
-    ].join('\n');
+    const personName = this.escapeHtml(
+      post.personDetails?.personName || "Someone",
+    );
+    const city = this.escapeHtml(post.city || "");
+    const year = this.escapeHtml(post.year || "");
+    const { postUrl, browseUrl } = this.buildWantedLinks(post._id);
+    const storySource =
+      successStory?.story?.en || successStory?.story?.am || "";
+    const story = this.escapeHtml(storySource);
+    const posterName = this.escapeHtml(
+      successStory?.poster?.realName || "A community member",
+    );
 
-    return this.sendToChannel(message);
+    const message = [
+      `🎉 <b>ዳግም የተገናኙ!</b>`,
+      `🎉 <b>REUNITED!</b>`,
+      ``,
+      `<b>${posterName} ${personName} </b>  ተገናኝተዋል!`,
+      `<b>${posterName} ${personName}</b> have been reunited!`,
+      ``,
+      `$<b>${city}, ${new Date().getFullYear()} </b>`,
+      story
+        ? `<i>"${story.slice(0, 250)}${storySource.length > 250 ? "..." : ""}"</i>`
+        : "",
+      story ? `` : "",
+      `<b>እርስዎም የሚፈልጉትን ሰው ያግኙ!</b>`,
+      `<b>Find who you're looking for too!</b>`,
+      ``,
+      `#Reunited #Success #Felagiye #Hope`,
+    ].join("\n");
+
+    return this.sendToChannel(message, {
+      reply_markup: this.buildWantedReplyMarkup(postUrl, browseUrl),
+    });
   }
 
-  /**
-   * Post daily summary
-   */
   async postDailySummary() {
-    const { WantedPost } = await import('../modules/wanted/models/WantedPost.js');
-    const { WantedProfile } = await import('../modules/wanted/models/WantedProfile.js');
-    
-    const [activeCount, todayCount, totalReunited, totalProfiles] = await Promise.all([
-      WantedPost.countDocuments({ status: 'active' }),
-      WantedPost.countDocuments({ 
-        status: 'active',
-        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }
-      }),
-      WantedPost.countDocuments({ status: 'reconnected' }),
-      WantedProfile.countDocuments(),
-    ]);
+    const { WantedPost } =
+      await import("../modules/wanted/models/WantedPost.js");
+    const { WantedProfile } =
+      await import("../modules/wanted/models/WantedProfile.js");
 
-    const successRate = activeCount > 0 
-      ? Math.round((totalReunited / (activeCount + totalReunited)) * 100) 
-      : 0;
+    const [activeCount, todayCount, totalReunited, totalProfiles] =
+      await Promise.all([
+        WantedPost.countDocuments({ status: "active" }),
+        WantedPost.countDocuments({
+          status: "active",
+          createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        }),
+        WantedPost.countDocuments({ status: "reconnected" }),
+        WantedProfile.countDocuments(),
+      ]);
+
+    const successRate =
+      activeCount > 0
+        ? Math.round((totalReunited / (activeCount + totalReunited)) * 100)
+        : 0;
 
     const message = [
-      // ── HEADER ──
-      `📊 <b>ዕለታዊ ማጠቃለያ | DAILY SUMMARY</b>`,
-      `📅 ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`,
+      `<b>ዕለታዊ ማጠቃለያ | DAILY SUMMARY</b>`,
+      `${new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })}`,
       ``,
-      // ── STATS ──
-      `🔍 <b>ንቁ ፍለጋዎች | Active:</b> ${activeCount}`,
+      `🔍 <b>በፍለጋ ላይ ያሉ | Active:</b> ${activeCount}`,
       `🆕 <b>ዛሬ የተጨመሩ | New Today:</b> ${todayCount}`,
-      `🎉 <b>የተገናኙ | Reunited:</b> ${totalReunited}`,
-      `👥 <b>ተቀላቃዮች | Members:</b> ${totalProfiles}`,
-      `📈 <b>የስኬት መጠን | Success Rate:</b> ${successRate}%`,
+      `<b>የተገናኙ | Reunited:</b> ${totalReunited}`,
+      `<b>አባላት | Members:</b> ${totalProfiles}`,
+      `<b>የተሳኩ ፊላጋዎች መጠን | Success Rate:</b> ${successRate}%`,
       ``,
-      // ── FEATURED POSTS ──
-      `🔥 <b>የቅርብ ጊዜ ፍለጋዎች | Recent Searches:</b>`,
-    ].join('\n');
+      `<b>የቅርብ ጊዜ ፍለጋዎች | Recent Searches:</b>`,
+    ].join("\n");
 
-    // Add recent posts
-    const recentPosts = await WantedPost.find({ status: 'active' })
+    const recentPosts = await WantedPost.find({ status: "active" })
       .sort({ createdAt: -1 })
       .limit(3)
       .lean();
 
     let fullMessage = message;
-    
+
     if (recentPosts.length > 0) {
-      recentPosts.forEach((p, i) => {
-        const name = p.personDetails?.personName || 'Someone';
-        const city = p.city || '';
-        const url = `${env.FRONTEND_URL}/wanted/post/${p._id}`;
-        fullMessage += `\n${i + 1}. <a href="${url}">${name}</a> - ${city}`;
+      recentPosts.forEach((post, index) => {
+        const name = this.escapeHtml(
+          post.personDetails?.personName || "Someone",
+        );
+        const city = this.escapeHtml(post.city || "");
+        const url = this.getFrontendUrl(`/wanted/post/${post._id}`);
+        fullMessage += `\n${index + 1}. <a href="${url}">${name}</a> - ${city}`;
       });
     }
 
     fullMessage += [
       ``,
-      `💫 <b>እርስዎም ማገናኘት ይችላሉ!</b>`,
+      `💫 <b>እርስዎም የኛ አባል በመሆን ሰዎችን ማገናኘት ይችላሉ!</b>`,
       `💫 <b>You can help reconnect people!</b>`,
       ``,
-      `🔗 <a href="${env.FRONTEND_URL}/wanted">👆 አሁኑኑ ያስሱ | Browse Now</a>`,
-      ``,
-      `#Falagiye #DailyStats #Reunite`,
-    ].join('\n');
+      `#Felagiye #DailyStats #Reunite`,
+    ].join("\n");
 
-    return this.sendToChannel(fullMessage);
+    return this.sendToChannel(fullMessage, {
+      reply_markup: this.buildBrowseReplyMarkup(this.getFrontendUrl("/wanted")),
+    });
   }
 }
 

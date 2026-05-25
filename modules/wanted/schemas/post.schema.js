@@ -54,7 +54,7 @@ export const browsePostsSchema = (lang = 'en') => z.object({
   country: z.string().transform(val => val === '' ? undefined : val).optional(),
   year: z.string().optional().transform(val => {
     if (!val || val === '') return undefined;
-    const parsed = parseInt(val, 10);
+    const parsed = parseInt(val, 20);
     return isNaN(parsed) ? undefined : parsed;
   }),
   category: z.preprocess(
@@ -73,12 +73,12 @@ export const browsePostsSchema = (lang = 'en') => z.object({
   search: z.string().transform(val => val === '' ? undefined : val).optional(),
   page: z.preprocess(
     (val) => (val === '' || !val ? '1' : val),
-    z.string().transform(val => parseInt(val, 10) || 1)
+    z.string().transform(val => parseInt(val, 20) || 1)
   ).default('1'),
   limit: z.preprocess(
-    (val) => (val === '' || !val ? '20' : val),
-    z.string().transform(val => parseInt(val, 10) || 20)
-  ).default('20'),
+    (val) => (val === '' || !val ? '30' : val),
+    z.string().transform(val => parseInt(val, 30) || 30)
+  ).default('30'),
   status: z.preprocess(
     (val) => (val === '' ? undefined : val),
     z.enum(['active', 'claimed', 'reconnected', 'expired']).optional()
